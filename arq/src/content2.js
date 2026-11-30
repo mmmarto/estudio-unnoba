@@ -91,7 +91,7 @@ DATA.teoria = DATA.teoria.concat([
     '<b>Modelo SIMD / SIMT:</b> una instrucción sobre muchos datos (los 32 hilos de un warp).',
     '<b>Cálculo matemático rápido:</b> las matrices y las <b>convoluciones</b> son la base tanto de los filtros de imagen y video como de las redes neuronales.',
     '<b>Alta eficiencia por operación</b> (energía y costo) en tareas repetitivas.']) +
-    '<p><b>Ejemplo:</b> un filtro de convolución sobre una imagen aplica el mismo cálculo a cada píxel de forma independiente: la GPU reparte los píxeles entre sus núcleos. Una imagen de 1920×1080 son 2.073.600 píxeles; con 16 SM de 32 cores (512 en total) hacen falta unos 4.050 ciclos, mientras que una CPU de 4 núcleos necesita unos 518.400 (en el simulador de la pestaña Simuladores).</p>',
+    '<p><b>Ejemplo:</b> un filtro de convolución sobre una imagen aplica el mismo cálculo a cada píxel de forma independiente: la GPU reparte los píxeles entre sus núcleos. Una imagen de 1920×1080 son 2.073.600 píxeles; con 16 SM de 32 cores (512 en total) hacen falta unos 4.050 ciclos, mientras que una CPU de 4 núcleos necesita unos 518.400.</p>',
   simple:'<ul><li>Misma operación sobre muchos datos independientes</li><li>Paralelismo masivo (miles de núcleos) · SIMD</li><li>Matrices y convoluciones → filtros e IA</li><li>Eficiente en energía y costo por operación</li></ul>',
   ej:'',
   warn:'No digas que "la GPU es más rápida que la CPU" a secas: es más rápida en tareas <b>paralelas y repetitivas</b>. En tareas secuenciales o con mucha lógica, gana la CPU.',
@@ -122,7 +122,7 @@ DATA.teoria = DATA.teoria.concat([
     '<b>Eficiencia energética</b> y tiempo de ejecución de un programa concreto.']) +
     '<p><b>¿Son todas objetivas?</b> No. MIPS depende del tipo de instrucciones y del conjunto de instrucciones (un CISC y un RISC no son comparables), y MFLOPS solo sirve para punto flotante. <b>La más objetiva es SPEC</b>: mide el tiempo con programas reales y comparables, no una cifra teórica del procesador.</p>',
   simple:'<ul><li><b>T = Ic × CPI × τ</b> · <b>MIPS = f / (CPI × 10⁶)</b> · <b>MFLOPS</b></li><li><b>SPEC</b>: programas de referencia</li><li>No todas son objetivas: MIPS cambia según el set de instrucciones</li><li>Más objetiva: <b>SPEC</b> (tiempo con programas reales)</li></ul>',
-  ej:'<p>Un procesador de 2 GHz con CPI = 2 hace 2×10⁹ / 2 = 1.000 MIPS. Para un programa de 10<sup>9</sup> instrucciones, T = 10<sup>9</sup> × 2 × 0,5 ns = 1 s. Probalo en la calculadora.</p>',
+  ej:'<p>Un procesador de 2 GHz con CPI = 2 hace 2×10⁹ / 2 = 1.000 MIPS. Para un programa de 10<sup>9</sup> instrucciones, T = 10<sup>9</sup> × 2 × 0,5 ns = 1 s.</p>',
   warn:'Un final resuelto contesta "Geekbench" y "tiempo de ejecución de programas reales" como lo más objetivo. La filmina dice <b>SPEC</b>.',
   items:['MIPS','MFLOPS','Benchmarks estándar (SPEC)','Tiempo de ejecución (T = Ic × CPI × τ)','No todas son objetivas y por qué','La más objetiva: SPEC'] },
 
