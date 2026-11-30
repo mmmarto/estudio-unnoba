@@ -48,9 +48,9 @@ DATA.toman = [
 /* ============ PLAN ============ */
 DATA.plan = [
   ['Día 1', 'Memoria y caché', 'Es el tema que no falta nunca. Tarjetas 05 a 12: acceso, caché y niveles, principal vs caché, tipos, reemplazo, escritura, localidad. Una tarjeta, cerrás, escribís de memoria, comparás.'],
-  ['Día 2', 'Coherencia y multiprocesadores', 'Tarjetas de coherencia, MESI, multiprocesador, cómo acceden a memoria y multicomputador. Dedicale 15 minutos al simulador de MESI: la coherencia aparece en los 4 finales.'],
+  ['Día 2', 'Coherencia y multiprocesadores', 'Tarjetas de coherencia, MESI, multiprocesador, cómo acceden a memoria y multicomputador. La coherencia aparece en los 4 finales.'],
   ['Día 3', 'E/S, DMA y buses', 'Funciones, técnicas de E/S, DMA completo (partes, ventajas, dónde está), bus, ancho y punto a punto.'],
-  ['Día 4', 'Von Neumann, Harvard, ciclo y GPU', 'Dibujá Harvard y Von Neumann de memoria. Hacé andar el simulador del ciclo de instrucción. GPU: CPU vs GPU, SM y por qué sirve para imágenes.'],
+  ['Día 4', 'Von Neumann, Harvard, ciclo y GPU', 'Dibujá Harvard y Von Neumann de memoria. Repasá el recorrido de una instrucción con sus registros. GPU: CPU vs GPU, SM y por qué sirve para imágenes.'],
   ['Día 5', 'Simulacro', 'Un simulacro de 4 secciones, unos 10 minutos por consigna, escribiendo a mano. Después corregí con los checks y anotá qué se cayó.'],
   ['Día 6', 'Barrido final', 'Pestaña Esqueletos de punta a punta (tapás, escribís, destapás), performance y las trampas. Las secciones valen todo o nada: ningún tema se queda en blanco.']
 ];
@@ -136,7 +136,7 @@ DATA.teoria = [
     '<p><b>Micro-operaciones del ciclo de extracción:</b> T1: MAR ← (PC) · T2: MBR ← Memoria, PC ← (PC) + 1 · T3: IR ← (MBR).</p>' +
     '<p><b>Registros:</b> PC (dirección de la próxima instrucción), IR (instrucción en ejecución), MAR (dirección de memoria a la que se accede), MBR (dato leído o por escribir), registros de propósito general o acumulador, y el registro de estado (flags).</p>',
   simple:'<ul><li>Extracción → decodificación → operandos → ejecución → escritura → interrupciones</li><li>T1: MAR ← PC · T2: MBR ← Mem, PC ← PC+1 · T3: IR ← MBR</li><li>Registros: <b>PC · IR · MAR · MBR</b> · AC / generales · estado (flags)</li><li>Bus de direcciones (MAR) · bus de control (lectura) · bus de datos (MBR)</li></ul>',
-  ej:'<p><b>Ejemplo de la filmina</b> (instrucciones de 16 bits: 4 de CODOP y 12 de dirección). PC = 300. En 300 está <code>1940</code>: cargar AC desde la dirección 940. En 301, <code>5941</code>: sumar a AC el dato de la 941. En 302, <code>2941</code>: guardar AC en la 941. Con 3 en la 940 y 2 en la 941, la 941 termina valiendo 5. Podés verlo paso a paso en la pestaña Simuladores.</p>',
+  ej:'<p><b>Ejemplo de la filmina</b> (instrucciones de 16 bits: 4 de CODOP y 12 de dirección). PC = 300. En 300 está <code>1940</code>: cargar AC desde la dirección 940. En 301, <code>5941</code>: sumar a AC el dato de la 941. En 302, <code>2941</code>: guardar AC en la 941. Con 3 en la 940 y 2 en la 941, la 941 termina valiendo 5.</p>',
   warn:'<b>PC no es IR.</b> El PC apunta a la próxima instrucción y se incrementa durante la extracción; el IR tiene la instrucción actual (la filmina del procesador describe mal el IR). Y el recorrido siempre pasa por MAR y MBR cuando se toca la memoria.',
   items:['Extracción: PC → MAR → bus de direcciones → memoria → bus de datos → MBR → IR, y PC se incrementa','Decodificación en la unidad de control','Captación de operandos y ejecución en la ALU','Escritura del resultado e interrupciones','Registros nombrados: PC, IR, MAR, MBR (y acumulador / estado)'] },
 
@@ -214,7 +214,6 @@ DATA.teoria = [
     '<b>LFU</b> (Least Frequently Used, menos frecuentemente usado): reemplaza el bloque con <b>menos referencias</b>. Se implementa con un contador por línea.',
     '<b>Aleatorio:</b> elige una línea al azar. Rinde apenas peor que LRU y LFU.']),
   simple:'<ul><li><b>LRU</b> → hace más tiempo que no se usa</li><li><b>FIFO</b> → el que entró primero</li><li><b>LFU</b> → el menos usado en cantidad</li><li><b>Aleatorio</b></li><li>Mapeo directo: no hay elección · lo demás: en hardware</li></ul>',
-  ej:'<p>Probalo en la pestaña Simuladores: cargá una secuencia de bloques y compará cuántas fallas tiene cada algoritmo.</p>',
   warn:'LRU mira <b>cuándo</b> se usó por última vez, FIFO mira <b>cuándo entró</b>, LFU mira <b>cuántas veces</b> se usó. Un bloque que entró hace mucho pero se usa siempre: FIFO lo saca, LRU y LFU no.',
   items:['LRU (menos recientemente usado)','FIFO (el primero en entrar)','LFU (el menos frecuentemente usado)','Aleatorio','Se implementan en hardware / en mapeo directo no hay elección'] },
 
@@ -272,7 +271,6 @@ DATA.teoria = [
       ['<b>Acierto de escritura</b>', 'En <b>M</b>: escribe. En <b>E</b>: escribe y pasa a <b>M</b>. En <b>S</b>: avisa por el bus, las otras copias pasan a <b>I</b>, escribe y pasa a <b>M</b>'],
       ['<b>Falla de escritura</b>', 'Emite RWITM (lectura con intención de modificar). Si otra la tiene en M, la escribe en memoria y pasa a I. Las copias E y S pasan a I. La línea se carga y queda en <b>M</b>']]),
   simple:'<ul><li><b>M</b> modificada, solo acá · <b>E</b> limpia, solo acá · <b>S</b> limpia, puede estar en otras · <b>I</b> inválida</li><li>Leer con falla: nadie la tiene → <b>E</b> · alguien la tiene → todos <b>S</b></li><li>Escribir: siempre termina en <b>M</b> y las demás copias pasan a <b>I</b></li></ul>',
-  ej:'<p>El simulador de la pestaña Simuladores aplica estas reglas paso a paso con tres procesadores.</p>',
   warn:'Después de cualquier escritura, <b>solo una caché tiene la línea</b> (en M) y la memoria principal queda desactualizada hasta que esa línea se reemplace o alguien la lea.',
   items:['Los cuatro estados: Modificado, Exclusivo, Compartido, Inválido','Qué significa cada uno','Falla de lectura: a E si nadie la tiene, a S si alguien la tiene','Escritura: pasa a M e invalida las otras copias'] },
 
@@ -295,7 +293,6 @@ DATA.teoria = [
     '<b>Ancho del bus de datos → cuántos accesos hacen falta por instrucción</b> y, por lo tanto, el rendimiento. Cuanto más ancho, más bits por acceso.']) +
     '<p>Ejemplo: bus de datos de 8 bits e instrucciones de 16 bits → el procesador debe acceder a memoria <b>dos veces</b> por cada ciclo de instrucción. Con 16 líneas de direcciones se direccionan 2<sup>16</sup> = 65.536 posiciones.</p>',
   simple:'<ul><li>Ancho = cantidad de líneas (bits a la vez)</li><li>Direcciones: <b>2ⁿ</b> posiciones → <b>memoria máxima</b></li><li>Datos: bits por acceso → <b>accesos por instrucción</b> y rendimiento</li></ul>',
-  ej:'<p>Probalo con las calculadoras de la pestaña Simuladores.</p>',
   warn:'El bus de direcciones <b>no</b> influye en la velocidad de transferencia sino en cuánta memoria se puede direccionar. El de datos es el que influye en el rendimiento.',
   items:['Ancho = cantidad de líneas','Direcciones: 2ⁿ posiciones, capacidad máxima de memoria','Datos: accesos por instrucción y rendimiento','Un ejemplo numérico'] },
 

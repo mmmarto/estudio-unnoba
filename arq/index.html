@@ -286,12 +286,11 @@ main,section{grid-template-columns:minmax(0,1fr)}
     <div class="eyebrow">UNNOBA · Organización y Arquitectura de Computadoras</div>
     <h1>Guía para el final de Arquitectura de Computadoras</h1>
     <div class="when"><span id="mesa">Mesa de final · fecha a confirmar</span><span class="count" id="countdown"></span></div>
-    <p class="prose muted">Teoría ordenada por lo que más se repite en 4 finales distintos (45 preguntas), esqueletos para memorizar, simuladores del ciclo de instrucción, de MESI y de reemplazo de caché, calculadoras de performance, buses y GPU, quizzes, los finales y un simulacro. Lo que tildes como dominado queda guardado en este navegador.</p>
+    <p class="prose muted">Teoría ordenada por lo que más se repite en 4 finales distintos (45 preguntas), esqueletos para memorizar, quizzes, los finales y un simulacro. Lo que tildes como dominado queda guardado en este navegador.</p>
   </header>
   <div class="tabs" role="tablist" aria-label="Secciones de la guía">
     <button class="tab" role="tab" id="tab-teoria" aria-controls="teoria" aria-selected="true">Teoría<span class="n">tarjetas</span></button>
     <button class="tab" role="tab" id="tab-esqueletos" aria-controls="esqueletos" aria-selected="false">Esqueletos<span class="n">de memoria</span></button>
-    <button class="tab" role="tab" id="tab-simuladores" aria-controls="simuladores" aria-selected="false">Simuladores<span class="n">ciclo · MESI · caché</span></button>
     <button class="tab" role="tab" id="tab-quizzes" aria-controls="quizzes" aria-selected="false">Quizzes<span class="n">preguntas</span></button>
     <button class="tab" role="tab" id="tab-finales" aria-controls="finales" aria-selected="false">Finales<span class="n">4 resueltos</span></button>
     <button class="tab" role="tab" id="tab-simulacro" aria-controls="simulacro" aria-selected="false">Simulacro<span class="n">nuevo</span></button>
@@ -299,152 +298,10 @@ main,section{grid-template-columns:minmax(0,1fr)}
 </div>
 <div class="panel" id="teoria" role="tabpanel" aria-labelledby="tab-teoria"></div>
 <div class="panel" id="esqueletos" role="tabpanel" aria-labelledby="tab-esqueletos" hidden></div>
-<div class="panel" id="simuladores" role="tabpanel" aria-labelledby="tab-simuladores" hidden></div>
 <div class="panel" id="quizzes" role="tabpanel" aria-labelledby="tab-quizzes" hidden></div>
 <div class="panel" id="finales" role="tabpanel" aria-labelledby="tab-finales" hidden></div>
 <div class="panel" id="simulacro" role="tabpanel" aria-labelledby="tab-simulacro" hidden></div>
 <footer>Armada con el material de la cátedra (filminas T1 a T8) y 4 finales: el del 10 de febrero de 2025 (Junín), dos más y el del archivo arq2. Las resoluciones son mías y no de la cátedra: ante una duda entre la filmina y un final resuelto, seguí la filmina. En la pestaña Teoría, la tabla de errores muestra los que circulan en el material.</footer>
-<script>
-/* lib.js — algoritmos de la guía de Arquitectura. Puro, sin DOM: lo usan app.js y los tests de Node. */
-var AR = (function () {
-'use strict';
-
-/* ============ MESI ============ */
-/* Una sola línea de caché y n procesadores. st[i] ∈ M, E, S, I. memOk = la memoria principal tiene el dato vigente. */
-function mesiNew(n) { var st = []; for (var i = 0; i < n; i++) st.push('I'); return { st: st, memOk: true, n: n }; }
-function mesiClone(m) { return { st: m.st.slice(), memOk: m.memOk, n: m.n }; }
-var NAME = { M: 'Modificado', E: 'Exclusivo', S: 'Compartido', I: 'Inválido' };
-function mesiStep(m0, op, i) {
-  var m = mesiClone(m0), log = [], P = function (k) { return 'P' + (k + 1); }, st = m.st, n = m.n, j;
-  var others = []; for (j = 0; j < n; j++) if (j !== i && st[j] !== 'I') others.push(j);
-  var mod = -1; for (j = 0; j < n; j++) if (j !== i && st[j] === 'M') mod = j;
-  var bus = false;
-  if (op === 'R') {
-    if (st[i] !== 'I') {
-      log.push('Acierto de lectura en ' + P(i) + ': lee su copia y el estado no cambia (' + st[i] + ').');
-    } else {
-      bus = true;
-      log.push('Falla de lectura en ' + P(i) + ': pide la línea por el bus y los demás la vigilan (snoop).');
-      if (mod >= 0) {
-        log.push(P(mod) + ' tiene la copia modificada: bloquea la lectura de memoria, entrega la línea y la memoria se actualiza. ' + P(mod) + ' pasa de M a S.');
-        st[mod] = 'S'; m.memOk = true; st[i] = 'S';
-        log.push(P(i) + ' pasa de I a S.');
-      } else if (others.length) {
-        others.forEach(function (k) { if (st[k] === 'E') log.push(P(k) + ' tenía la línea exclusiva: avisa que la comparte y pasa de E a S.'); else log.push(P(k) + ' ya la tenía compartida: avisa que la comparte y sigue en S.'); st[k] = 'S'; });
-        st[i] = 'S'; log.push(P(i) + ' lee la línea de memoria principal y pasa de I a S.');
-      } else {
-        st[i] = 'E'; log.push('Nadie más la tiene: ' + P(i) + ' lee de memoria principal y pasa de I a E.');
-      }
-    }
-  } else {
-    if (st[i] === 'M') {
-      log.push('Acierto de escritura en ' + P(i) + ' con la línea en M: escribe en su caché y el estado sigue en M.');
-    } else if (st[i] === 'E') {
-      st[i] = 'M'; m.memOk = false;
-      log.push('Acierto de escritura con la línea en E: ' + P(i) + ' ya es el único dueño, escribe sin usar el bus y pasa de E a M.');
-    } else if (st[i] === 'S') {
-      bus = true;
-      log.push('Acierto de escritura con la línea en S: antes de escribir, ' + P(i) + ' debe tener exclusividad y avisa por el bus.');
-      others.forEach(function (k) { st[k] = 'I'; log.push(P(k) + ' invalida su copia (S pasa a I).'); });
-      st[i] = 'M'; m.memOk = false;
-      log.push(P(i) + ' escribe y pasa de S a M.');
-    } else {
-      bus = true;
-      log.push('Falla de escritura en ' + P(i) + ': emite lectura con intención de modificar (RWITM).');
-      if (mod >= 0) {
-        log.push(P(mod) + ' tiene la copia modificada: la escribe en memoria principal y pasa de M a I. ' + P(i) + ' vuelve a emitir RWITM y lee la línea de memoria.');
-        st[mod] = 'I'; m.memOk = true;
-      }
-      others.forEach(function (k) { if (k !== mod) { log.push(P(k) + ' invalida su copia (' + st[k] + ' pasa a I).'); st[k] = 'I'; } });
-      st[i] = 'M'; m.memOk = false;
-      log.push(P(i) + ' modifica la línea y la marca M (I pasa a M).');
-    }
-  }
-  return { m: m, log: log, bus: bus };
-}
-function mesiRun(n, ops) { var m = mesiNew(n), out = []; ops.forEach(function (o) { var r = mesiStep(m, o.op, o.p); m = r.m; out.push(r); }); return { m: m, steps: out }; }
-
-/* ============ Reemplazo de caché (completamente asociativa) ============ */
-/* LFU: cuenta referencias mientras el bloque está en caché; ante empate se saca el que entró primero. */
-function replace(seq, cap, pol) {
-  var cache = [], steps = [], hits = 0;
-  seq.forEach(function (b, t) {
-    var ix = -1; cache.forEach(function (e, k) { if (e.b === b) ix = k; });
-    var hit = ix >= 0, ev = null;
-    if (hit) { hits++; cache[ix].last = t; cache[ix].cnt++; }
-    else {
-      if (cache.length >= cap) {
-        var v = 0;
-        for (var k = 1; k < cache.length; k++) {
-          if (pol === 'LRU' ? cache[k].last < cache[v].last : pol === 'LFU' ? (cache[k].cnt < cache[v].cnt || (cache[k].cnt === cache[v].cnt && cache[k].in < cache[v].in)) : cache[k].in < cache[v].in) v = k;
-        }
-        ev = cache[v].b; cache.splice(v, 1);
-      }
-      cache.push({ b: b, in: t, last: t, cnt: 1 });
-    }
-    steps.push({ b: b, hit: hit, ev: ev, cache: cache.map(function (e) { return e.b; }) });
-  });
-  return { steps: steps, hits: hits, misses: seq.length - hits };
-}
-
-/* ============ Performance ============ */
-function tiempo(ic, cpi, fHz) { return ic * cpi / fHz; }              /* T = Ic × CPI × τ, con τ = 1/f */
-function mips(fHz, cpi) { return fHz / (cpi * 1e6); }                  /* MIPS = f / (CPI × 10^6) */
-function tiempoRef(ic, p, m, k, fHz) { return ic * (p + m * k) / fHz; } /* T = Ic × [p + (m × k)] × τ */
-function fmtT(s) {
-  if (s >= 1) return +s.toPrecision(4) + ' s';
-  if (s >= 1e-3) return +(s * 1e3).toPrecision(4) + ' ms';
-  if (s >= 1e-6) return +(s * 1e6).toPrecision(4) + ' µs';
-  return +(s * 1e9).toPrecision(4) + ' ns';
-}
-
-/* ============ Buses ============ */
-function capacidad(n) { return Math.pow(2, n); }
-function accesos(instrBits, datosBits) { return Math.ceil(instrBits / datosBits); }
-function fmtMem(pos) { return pos.toLocaleString('es-AR') + ' posiciones'; }
-
-/* ============ GPU ============ */
-function ciclosGPU(px, sm, cores) { return Math.ceil(px / (sm * cores)); }
-
-/* ============ Máquina de la filmina (ciclo de instrucción) ============ */
-/* Instrucción de 16 bits: 4 bits de CODOP + 12 de dirección. 1 = cargar AC, 2 = almacenar AC, 5 = sumar a AC. */
-var OPS = { 1: 'Cargar AC desde memoria', 2: 'Almacenar AC en memoria', 5: 'Sumar a AC un dato de memoria' };
-function hex(x, d) { var s = (x & 0xFFFF).toString(16).toUpperCase(); while (s.length < d) s = '0' + s; return s; }
-function runProgram(mem0, pc0, nInstr) {
-  var mem = {}, k; for (k in mem0) mem[k] = mem0[k];
-  var r = { PC: pc0, IR: 0, MAR: 0, MBR: 0, AC: 0 }, steps = [];
-  function snap(txt, ph, chg) { steps.push({ txt: txt, ph: ph, regs: { PC: r.PC, IR: r.IR, MAR: r.MAR, MBR: r.MBR, AC: r.AC }, chg: chg || [], mem: JSON.parse(JSON.stringify(mem)) }); }
-  snap('Estado inicial. El PC apunta a la primera instrucción.', 'inicio');
-  for (var n = 0; n < nInstr; n++) {
-    r.MAR = r.PC; snap('Ciclo de extracción T1: MAR ← PC. La dirección de la próxima instrucción va al MAR (y de ahí al bus de direcciones).', 'extracción', ['MAR']);
-    r.MBR = mem[r.MAR] || 0; r.PC = r.PC + 1; snap('T2: MBR ← Memoria[MAR] y PC ← PC + 1. La memoria devuelve la instrucción por el bus de datos y el PC ya apunta a la que sigue.', 'extracción', ['MBR', 'PC']);
-    r.IR = r.MBR; snap('T3: IR ← MBR. La instrucción queda en el registro de instrucción.', 'extracción', ['IR']);
-    var op = (r.IR >> 12) & 0xF, ad = r.IR & 0xFFF;
-    snap('Decodificación: CODOP = ' + hex(op, 1) + ' → ' + (OPS[op] || 'operación desconocida') + '; dirección = ' + hex(ad, 3) + '.', 'decodificación');
-    r.MAR = ad;
-    if (op === 1) {
-      snap('Ejecución T1: MAR ← IR[dirección] = ' + hex(ad, 3) + '.', 'ejecución', ['MAR']);
-      r.MBR = mem[ad] || 0; snap('T2: MBR ← Memoria[' + hex(ad, 3) + '] = ' + hex(r.MBR, 4) + '.', 'ejecución', ['MBR']);
-      r.AC = r.MBR; snap('T3: AC ← MBR. El acumulador ahora vale ' + hex(r.AC, 4) + '.', 'ejecución', ['AC']);
-    } else if (op === 5) {
-      snap('Ejecución T1: MAR ← IR[dirección] = ' + hex(ad, 3) + '.', 'ejecución', ['MAR']);
-      r.MBR = mem[ad] || 0; snap('T2: MBR ← Memoria[' + hex(ad, 3) + '] = ' + hex(r.MBR, 4) + '.', 'ejecución', ['MBR']);
-      var old = r.AC; r.AC = (r.AC + r.MBR) & 0xFFFF; snap('T3: AC ← AC + MBR = ' + hex(old, 4) + ' + ' + hex(r.MBR, 4) + ' = ' + hex(r.AC, 4) + ' (la ALU hace la suma).', 'ejecución', ['AC']);
-    } else if (op === 2) {
-      snap('Ejecución T1: MAR ← IR[dirección] = ' + hex(ad, 3) + '.', 'ejecución', ['MAR']);
-      r.MBR = r.AC; snap('T2: MBR ← AC = ' + hex(r.AC, 4) + '.', 'ejecución', ['MBR']);
-      mem[ad] = r.MBR; snap('T3: Memoria[' + hex(ad, 3) + '] ← MBR. El dato queda guardado en memoria.', 'ejecución', ['MEM']);
-    }
-  }
-  return { steps: steps, regs: r, mem: mem };
-}
-
-return { mesiNew: mesiNew, mesiStep: mesiStep, mesiRun: mesiRun, NAME: NAME, replace: replace, tiempo: tiempo, mips: mips, tiempoRef: tiempoRef, fmtT: fmtT,
-  capacidad: capacidad, accesos: accesos, fmtMem: fmtMem, ciclosGPU: ciclosGPU, runProgram: runProgram, hex: hex, OPS: OPS };
-})();
-if (typeof module !== 'undefined') module.exports = AR;
-
-</script>
 <script>
 /* content.js — teoría de la guía de Arquitectura (parte 1). Editar acá para agregar/cambiar material.
    Cada tarjeta de DATA.teoria es UNA pregunta de final: def = respuesta modelo, simple = esqueleto para memorizar,
@@ -496,9 +353,9 @@ DATA.toman = [
 /* ============ PLAN ============ */
 DATA.plan = [
   ['Día 1', 'Memoria y caché', 'Es el tema que no falta nunca. Tarjetas 05 a 12: acceso, caché y niveles, principal vs caché, tipos, reemplazo, escritura, localidad. Una tarjeta, cerrás, escribís de memoria, comparás.'],
-  ['Día 2', 'Coherencia y multiprocesadores', 'Tarjetas de coherencia, MESI, multiprocesador, cómo acceden a memoria y multicomputador. Dedicale 15 minutos al simulador de MESI: la coherencia aparece en los 4 finales.'],
+  ['Día 2', 'Coherencia y multiprocesadores', 'Tarjetas de coherencia, MESI, multiprocesador, cómo acceden a memoria y multicomputador. La coherencia aparece en los 4 finales.'],
   ['Día 3', 'E/S, DMA y buses', 'Funciones, técnicas de E/S, DMA completo (partes, ventajas, dónde está), bus, ancho y punto a punto.'],
-  ['Día 4', 'Von Neumann, Harvard, ciclo y GPU', 'Dibujá Harvard y Von Neumann de memoria. Hacé andar el simulador del ciclo de instrucción. GPU: CPU vs GPU, SM y por qué sirve para imágenes.'],
+  ['Día 4', 'Von Neumann, Harvard, ciclo y GPU', 'Dibujá Harvard y Von Neumann de memoria. Repasá el recorrido de una instrucción con sus registros. GPU: CPU vs GPU, SM y por qué sirve para imágenes.'],
   ['Día 5', 'Simulacro', 'Un simulacro de 4 secciones, unos 10 minutos por consigna, escribiendo a mano. Después corregí con los checks y anotá qué se cayó.'],
   ['Día 6', 'Barrido final', 'Pestaña Esqueletos de punta a punta (tapás, escribís, destapás), performance y las trampas. Las secciones valen todo o nada: ningún tema se queda en blanco.']
 ];
@@ -584,7 +441,7 @@ DATA.teoria = [
     '<p><b>Micro-operaciones del ciclo de extracción:</b> T1: MAR ← (PC) · T2: MBR ← Memoria, PC ← (PC) + 1 · T3: IR ← (MBR).</p>' +
     '<p><b>Registros:</b> PC (dirección de la próxima instrucción), IR (instrucción en ejecución), MAR (dirección de memoria a la que se accede), MBR (dato leído o por escribir), registros de propósito general o acumulador, y el registro de estado (flags).</p>',
   simple:'<ul><li>Extracción → decodificación → operandos → ejecución → escritura → interrupciones</li><li>T1: MAR ← PC · T2: MBR ← Mem, PC ← PC+1 · T3: IR ← MBR</li><li>Registros: <b>PC · IR · MAR · MBR</b> · AC / generales · estado (flags)</li><li>Bus de direcciones (MAR) · bus de control (lectura) · bus de datos (MBR)</li></ul>',
-  ej:'<p><b>Ejemplo de la filmina</b> (instrucciones de 16 bits: 4 de CODOP y 12 de dirección). PC = 300. En 300 está <code>1940</code>: cargar AC desde la dirección 940. En 301, <code>5941</code>: sumar a AC el dato de la 941. En 302, <code>2941</code>: guardar AC en la 941. Con 3 en la 940 y 2 en la 941, la 941 termina valiendo 5. Podés verlo paso a paso en la pestaña Simuladores.</p>',
+  ej:'<p><b>Ejemplo de la filmina</b> (instrucciones de 16 bits: 4 de CODOP y 12 de dirección). PC = 300. En 300 está <code>1940</code>: cargar AC desde la dirección 940. En 301, <code>5941</code>: sumar a AC el dato de la 941. En 302, <code>2941</code>: guardar AC en la 941. Con 3 en la 940 y 2 en la 941, la 941 termina valiendo 5.</p>',
   warn:'<b>PC no es IR.</b> El PC apunta a la próxima instrucción y se incrementa durante la extracción; el IR tiene la instrucción actual (la filmina del procesador describe mal el IR). Y el recorrido siempre pasa por MAR y MBR cuando se toca la memoria.',
   items:['Extracción: PC → MAR → bus de direcciones → memoria → bus de datos → MBR → IR, y PC se incrementa','Decodificación en la unidad de control','Captación de operandos y ejecución en la ALU','Escritura del resultado e interrupciones','Registros nombrados: PC, IR, MAR, MBR (y acumulador / estado)'] },
 
@@ -662,7 +519,6 @@ DATA.teoria = [
     '<b>LFU</b> (Least Frequently Used, menos frecuentemente usado): reemplaza el bloque con <b>menos referencias</b>. Se implementa con un contador por línea.',
     '<b>Aleatorio:</b> elige una línea al azar. Rinde apenas peor que LRU y LFU.']),
   simple:'<ul><li><b>LRU</b> → hace más tiempo que no se usa</li><li><b>FIFO</b> → el que entró primero</li><li><b>LFU</b> → el menos usado en cantidad</li><li><b>Aleatorio</b></li><li>Mapeo directo: no hay elección · lo demás: en hardware</li></ul>',
-  ej:'<p>Probalo en la pestaña Simuladores: cargá una secuencia de bloques y compará cuántas fallas tiene cada algoritmo.</p>',
   warn:'LRU mira <b>cuándo</b> se usó por última vez, FIFO mira <b>cuándo entró</b>, LFU mira <b>cuántas veces</b> se usó. Un bloque que entró hace mucho pero se usa siempre: FIFO lo saca, LRU y LFU no.',
   items:['LRU (menos recientemente usado)','FIFO (el primero en entrar)','LFU (el menos frecuentemente usado)','Aleatorio','Se implementan en hardware / en mapeo directo no hay elección'] },
 
@@ -720,7 +576,6 @@ DATA.teoria = [
       ['<b>Acierto de escritura</b>', 'En <b>M</b>: escribe. En <b>E</b>: escribe y pasa a <b>M</b>. En <b>S</b>: avisa por el bus, las otras copias pasan a <b>I</b>, escribe y pasa a <b>M</b>'],
       ['<b>Falla de escritura</b>', 'Emite RWITM (lectura con intención de modificar). Si otra la tiene en M, la escribe en memoria y pasa a I. Las copias E y S pasan a I. La línea se carga y queda en <b>M</b>']]),
   simple:'<ul><li><b>M</b> modificada, solo acá · <b>E</b> limpia, solo acá · <b>S</b> limpia, puede estar en otras · <b>I</b> inválida</li><li>Leer con falla: nadie la tiene → <b>E</b> · alguien la tiene → todos <b>S</b></li><li>Escribir: siempre termina en <b>M</b> y las demás copias pasan a <b>I</b></li></ul>',
-  ej:'<p>El simulador de la pestaña Simuladores aplica estas reglas paso a paso con tres procesadores.</p>',
   warn:'Después de cualquier escritura, <b>solo una caché tiene la línea</b> (en M) y la memoria principal queda desactualizada hasta que esa línea se reemplace o alguien la lea.',
   items:['Los cuatro estados: Modificado, Exclusivo, Compartido, Inválido','Qué significa cada uno','Falla de lectura: a E si nadie la tiene, a S si alguien la tiene','Escritura: pasa a M e invalida las otras copias'] },
 
@@ -743,7 +598,6 @@ DATA.teoria = [
     '<b>Ancho del bus de datos → cuántos accesos hacen falta por instrucción</b> y, por lo tanto, el rendimiento. Cuanto más ancho, más bits por acceso.']) +
     '<p>Ejemplo: bus de datos de 8 bits e instrucciones de 16 bits → el procesador debe acceder a memoria <b>dos veces</b> por cada ciclo de instrucción. Con 16 líneas de direcciones se direccionan 2<sup>16</sup> = 65.536 posiciones.</p>',
   simple:'<ul><li>Ancho = cantidad de líneas (bits a la vez)</li><li>Direcciones: <b>2ⁿ</b> posiciones → <b>memoria máxima</b></li><li>Datos: bits por acceso → <b>accesos por instrucción</b> y rendimiento</li></ul>',
-  ej:'<p>Probalo con las calculadoras de la pestaña Simuladores.</p>',
   warn:'El bus de direcciones <b>no</b> influye en la velocidad de transferencia sino en cuánta memoria se puede direccionar. El de datos es el que influye en el rendimiento.',
   items:['Ancho = cantidad de líneas','Direcciones: 2ⁿ posiciones, capacidad máxima de memoria','Datos: accesos por instrucción y rendimiento','Un ejemplo numérico'] },
 
@@ -909,7 +763,7 @@ DATA.teoria = DATA.teoria.concat([
     '<b>Modelo SIMD / SIMT:</b> una instrucción sobre muchos datos (los 32 hilos de un warp).',
     '<b>Cálculo matemático rápido:</b> las matrices y las <b>convoluciones</b> son la base tanto de los filtros de imagen y video como de las redes neuronales.',
     '<b>Alta eficiencia por operación</b> (energía y costo) en tareas repetitivas.']) +
-    '<p><b>Ejemplo:</b> un filtro de convolución sobre una imagen aplica el mismo cálculo a cada píxel de forma independiente: la GPU reparte los píxeles entre sus núcleos. Una imagen de 1920×1080 son 2.073.600 píxeles; con 16 SM de 32 cores (512 en total) hacen falta unos 4.050 ciclos, mientras que una CPU de 4 núcleos necesita unos 518.400 (en el simulador de la pestaña Simuladores).</p>',
+    '<p><b>Ejemplo:</b> un filtro de convolución sobre una imagen aplica el mismo cálculo a cada píxel de forma independiente: la GPU reparte los píxeles entre sus núcleos. Una imagen de 1920×1080 son 2.073.600 píxeles; con 16 SM de 32 cores (512 en total) hacen falta unos 4.050 ciclos, mientras que una CPU de 4 núcleos necesita unos 518.400.</p>',
   simple:'<ul><li>Misma operación sobre muchos datos independientes</li><li>Paralelismo masivo (miles de núcleos) · SIMD</li><li>Matrices y convoluciones → filtros e IA</li><li>Eficiente en energía y costo por operación</li></ul>',
   ej:'',
   warn:'No digas que "la GPU es más rápida que la CPU" a secas: es más rápida en tareas <b>paralelas y repetitivas</b>. En tareas secuenciales o con mucha lógica, gana la CPU.',
@@ -940,7 +794,7 @@ DATA.teoria = DATA.teoria.concat([
     '<b>Eficiencia energética</b> y tiempo de ejecución de un programa concreto.']) +
     '<p><b>¿Son todas objetivas?</b> No. MIPS depende del tipo de instrucciones y del conjunto de instrucciones (un CISC y un RISC no son comparables), y MFLOPS solo sirve para punto flotante. <b>La más objetiva es SPEC</b>: mide el tiempo con programas reales y comparables, no una cifra teórica del procesador.</p>',
   simple:'<ul><li><b>T = Ic × CPI × τ</b> · <b>MIPS = f / (CPI × 10⁶)</b> · <b>MFLOPS</b></li><li><b>SPEC</b>: programas de referencia</li><li>No todas son objetivas: MIPS cambia según el set de instrucciones</li><li>Más objetiva: <b>SPEC</b> (tiempo con programas reales)</li></ul>',
-  ej:'<p>Un procesador de 2 GHz con CPI = 2 hace 2×10⁹ / 2 = 1.000 MIPS. Para un programa de 10<sup>9</sup> instrucciones, T = 10<sup>9</sup> × 2 × 0,5 ns = 1 s. Probalo en la calculadora.</p>',
+  ej:'<p>Un procesador de 2 GHz con CPI = 2 hace 2×10⁹ / 2 = 1.000 MIPS. Para un programa de 10<sup>9</sup> instrucciones, T = 10<sup>9</sup> × 2 × 0,5 ns = 1 s.</p>',
   warn:'Un final resuelto contesta "Geekbench" y "tiempo de ejecución de programas reales" como lo más objetivo. La filmina dice <b>SPEC</b>.',
   items:['MIPS','MFLOPS','Benchmarks estándar (SPEC)','Tiempo de ejecución (T = Ic × CPI × τ)','No todas son objetivas y por qué','La más objetiva: SPEC'] },
 
@@ -1071,7 +925,6 @@ DATA.quiz = [
  /* Buses */
  { t:'Bus', r:'bus_que', q:'¿Cuáles son los 3 buses del bus del sistema?', o:['PCI, USB y SATA', 'Datos, direcciones y control', 'Entrada, salida y memoria', 'L1, L2 y L3'], a:[1], e:'PCI, USB y SATA son tipos de bus o interfaces.' },
  { t:'Bus', r:'bus_ancho', q:'El ancho del bus de <b>direcciones</b> determina…', o:['La velocidad de transferencia', 'La capacidad máxima de memoria direccionable', 'La cantidad de dispositivos de E/S', 'El tamaño de la caché'], a:[1], e:'Con n líneas se direccionan 2ⁿ posiciones.' },
- { t:'Bus', r:'bus_ancho', q:'Un bus de datos de 8 bits y una instrucción de 16 bits: ¿cuántos accesos a memoria hacen falta para buscar la instrucción?', o:['1', '2', '4', '8'], a:[1], e:'16 / 8 = 2 accesos por instrucción: por eso el ancho del bus de datos influye en el rendimiento.' },
  { t:'Bus', r:'bus_p2p', q:'¿Qué características tiene la interconexión punto a punto? (elegí todas las que correspondan)', o:['Elimina el arbitraje del bus compartido', 'Usa protocolo en capas', 'Los datos viajan en paquetes', 'Todos los dispositivos comparten un único bus'], a:[0, 1, 2], e:'El bus compartido único es lo que reemplaza. Ejemplo: PCI Express.' },
  /* E/S */
  { t:'E/S', r:'es_tipos', q:'En la E/S <b>programada</b>, la CPU…', o:['Sigue con otras tareas hasta que la interrumpen', 'Espera y consulta el estado del módulo una y otra vez', 'No participa', 'Solo configura y es avisada al final'], a:[1], e:'Pierde mucho tiempo esperando. Lo de "sigue y la interrumpen" es la E/S por interrupción; lo de "solo configura" es el DMA.' },
@@ -1108,7 +961,6 @@ DATA.quiz = [
 /* app.js — interfaz de la guía de Arquitectura */
 (function () {
 'use strict';
-var L = AR;
 var $ = function (s, r) { return (r || document).querySelector(s); };
 var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 function h(tag, attrs, html) {
@@ -1129,14 +981,12 @@ function blk(x) {
   return /<(ol|ul|div|pre|table|p)[ >]/.test(x) ? '<div class="rich">' + x + '</div>' : '<p>' + x + '</p>';
 }
 function sameSet(a, b) { return a.length === b.length && a.every(function (x) { return b.indexOf(x) >= 0; }); }
-function parseNums(s) { return String(s).split(/[\s,;]+/).filter(Boolean).map(Number).filter(function (x) { return !isNaN(x); }); }
-function num(id) { var v = String($(id).value).replace(',', '.'); return v === '' ? NaN : parseFloat(v); }
 function card(id) { for (var i = 0; i < DATA.teoria.length; i++) if (DATA.teoria[i].id === id) return DATA.teoria[i]; return null; }
 function plain(s) { return String(s).replace(/<[^>]+>/g, ''); }
 function cardTitle(id) { var c = card(id); return c ? plain(c.t) : id; }
 
 /* ============ TABS ============ */
-var TABS = ['teoria', 'esqueletos', 'simuladores', 'quizzes', 'finales', 'simulacro'];
+var TABS = ['teoria', 'esqueletos', 'quizzes', 'finales', 'simulacro'];
 var rendered = {};
 var RENDER = {};
 function showTab(id, anchor) {
@@ -1278,116 +1128,6 @@ RENDER.esqueletos = function () {
   draw();
 };
 
-/* ============ SIMULADORES ============ */
-function hx(x, d) { return L.hex(x, d); }
-function simCiclo(root) {
-  var A = 3, B = 2, steps = [], i = 0;
-  root.innerHTML = '<div><div class="eyebrow">Simulador 1</div><h3>Ciclo de instrucción, paso a paso</h3></div><p>Máquina de la filmina: instrucciones de 16 bits (4 de CODOP y 12 de dirección). Programa: <code>300: 1940</code> (cargar AC desde 940), <code>301: 5941</code> (sumar el dato de 941), <code>302: 2941</code> (guardar AC en 941). Todo en hexadecimal. Cambiá los datos y mirá cómo se mueve cada registro.</p>' +
-    '<div class="sim-bar"><label>Dato en 940<input class="in" id="ci-a" type="number" min="0" max="9999" value="3" style="width:8ch"></label><label>Dato en 941<input class="in" id="ci-b" type="number" min="0" max="9999" value="2" style="width:8ch"></label><button class="btn" id="ci-rs">Reiniciar</button></div>' +
-    '<div class="stepbox" id="ci-box"></div><div class="actions"><button class="btn" id="ci-prev">← Anterior</button><button class="btn primary" id="ci-next">Siguiente →</button><button class="btn" id="ci-end">Hasta el final</button><span class="muted" id="ci-n"></span></div>';
-  function load() {
-    A = Math.max(0, Math.min(9999, parseInt($('#ci-a', root).value, 10) || 0)); B = Math.max(0, Math.min(9999, parseInt($('#ci-b', root).value, 10) || 0));
-    var r = L.runProgram({ 0x300: 0x1940, 0x301: 0x5941, 0x302: 0x2941, 0x940: A, 0x941: B }, 0x300, 3);
-    steps = r.steps; i = 0; draw();
-  }
-  function draw() {
-    var s = steps[i], prev = i > 0 ? steps[i - 1] : null;
-    var regs = ['PC', 'IR', 'MAR', 'MBR', 'AC'].map(function (k) {
-      var chg = s.chg.indexOf(k) >= 0;
-      return '<div class="reg' + (chg ? ' chg' : '') + '"><b>' + k + '</b><span>' + hx(s.regs[k], k === 'PC' || k === 'MAR' ? 3 : 4) + '</span></div>';
-    }).join('');
-    var addrs = [0x300, 0x301, 0x302, 0x940, 0x941];
-    var mem = '<div class="tbl"><table class="memt"><thead><tr><th>Dirección</th><th>Contenido</th><th>Qué es</th></tr></thead><tbody>' + addrs.map(function (a) {
-      var changed = prev && prev.mem[a] !== s.mem[a];
-      var kind = a < 0x400 && a >= 0x300 ? 'instrucción' : 'dato';
-      return '<tr' + (changed ? ' class="chg"' : '') + '><td>' + hx(a, 3) + '</td><td>' + hx(s.mem[a] || 0, 4) + '</td><td>' + kind + '</td></tr>';
-    }).join('') + '</tbody></table></div>';
-    $('#ci-box', root).innerHTML = '<div class="phase">' + esc(s.ph) + '</div><div class="stepmsg">' + esc(s.txt) + '</div><div class="regs">' + regs + '</div>' + mem;
-    $('#ci-n', root).textContent = 'Paso ' + (i + 1) + ' de ' + steps.length;
-    $('#ci-prev', root).disabled = i === 0; $('#ci-next', root).disabled = i === steps.length - 1;
-  }
-  $('#ci-next', root).addEventListener('click', function () { if (i < steps.length - 1) { i++; draw(); } });
-  $('#ci-prev', root).addEventListener('click', function () { if (i > 0) { i--; draw(); } });
-  $('#ci-end', root).addEventListener('click', function () { i = steps.length - 1; draw(); });
-  $('#ci-rs', root).addEventListener('click', load);
-  $('#ci-a', root).addEventListener('change', load); $('#ci-b', root).addEventListener('change', load);
-  load();
-}
-
-function simMesi(root) {
-  var N = 3, m = L.mesiNew(N), log = [];
-  root.innerHTML = '<div><div class="eyebrow">Simulador 2</div><h3>MESI con tres procesadores</h3></div><p>Una sola línea de memoria. Apretá una operación y mirá cómo cambia el estado en cada caché y qué dice el protocolo.</p>' +
-    '<div class="mesi" id="me-st"></div><div class="actions" id="me-btn">' + [0, 1, 2].map(function (p) { return '<button class="btn" data-op="R" data-p="' + p + '">P' + (p + 1) + ' lee</button><button class="btn primary" data-op="W" data-p="' + p + '">P' + (p + 1) + ' escribe</button>'; }).join('') + '<button class="btn" id="me-rs">Reiniciar</button></div>' +
-    '<ol class="mlog" id="me-log"></ol>' +
-    '<div class="sc"><div class="eyebrow">Ejercicio</div><h4>Predecí los estados</h4><div id="me-ex"></div></div>';
-  function draw() {
-    $('#me-st', root).innerHTML = m.st.map(function (s, p) { return '<div class="mcard ' + s + '"><small>Caché de P' + (p + 1) + '</small><div class="big">' + s + '</div><small>' + L.NAME[s] + '</small></div>'; }).join('') +
-      '<div class="mcard"><small>Memoria principal</small><div class="big" style="font-size:1.1rem">' + (m.memOk ? 'válida' : 'desactualizada') + '</div><small>' + (m.memOk ? 'igual a la caché' : 'hay una copia M') + '</small></div>';
-    $('#me-log', root).innerHTML = log.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
-  }
-  $('#me-btn', root).addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-op]'); if (!b) return;
-    var r = L.mesiStep(m, b.dataset.op, +b.dataset.p); m = r.m; log = r.log; draw();
-  });
-  $('#me-rs', root).addEventListener('click', function () { m = L.mesiNew(N); log = []; draw(); });
-  var ex = null;
-  function newEx() {
-    var ops = [], k = 3 + rnd(2);
-    for (var j = 0; j < k; j++) ops.push({ op: pick(['R', 'R', 'W']), p: rnd(N) });
-    var r = L.mesiRun(N, ops);
-    ex = { ops: ops, res: r };
-    $('#me-ex', root).innerHTML = '<p>Las cachés empiezan inválidas (I). Se ejecuta, en orden: <b>' + ops.map(function (o) { return 'P' + (o.p + 1) + (o.op === 'R' ? ' lee' : ' escribe'); }).join(' → ') + '</b>. ¿Cómo queda cada una?</p>' +
-      '<div class="sim-bar">' + [0, 1, 2].map(function (p) { return '<label>P' + (p + 1) + '<select data-p="' + p + '"><option value="">…</option><option>M</option><option>E</option><option>S</option><option>I</option></select></label>'; }).join('') + '<button class="btn primary" id="me-chk">Corregir</button><button class="btn" id="me-new">Otro</button></div><div id="me-fb"></div>';
-    $('#me-chk', root).addEventListener('click', function () {
-      var ok = 0, all = true;
-      $$('select[data-p]', root).forEach(function (s) { var g = s.value === r.m.st[+s.dataset.p]; if (s.value === '') all = false; if (g) ok++; s.classList.toggle('ok', g); s.classList.toggle('bad', !g); });
-      if (!all) return;
-      $('#me-fb', root).innerHTML = '<div class="q-fb ' + (ok === N ? 'ok' : 'bad') + '"><b>' + (ok === N ? 'Correcto.' : ok + ' de ' + N + '.') + '</b> Estados finales: ' + r.m.st.map(function (s, p) { return 'P' + (p + 1) + ' = ' + s; }).join(', ') + '.<ol class="mlog">' + r.steps.map(function (s, j) { return '<li><b>' + (j + 1) + '.</b> ' + s.log.map(esc).join(' ') + '</li>'; }).join('') + '</ol></div>';
-    });
-    $('#me-new', root).addEventListener('click', newEx);
-  }
-  draw(); newEx();
-}
-
-function simReemplazo(root) {
-  root.innerHTML = '<div><div class="eyebrow">Simulador 3</div><h3>Algoritmos de reemplazo de caché</h3></div><p>Escribí la secuencia de bloques que pide la CPU y la cantidad de marcos de la caché. Se comparan FIFO, LRU y LFU (en LFU, si hay empate se reemplaza el que entró primero). Con la secuencia de ejemplo y 3 marcos: FIFO 10 fallas, LRU 9.</p>' +
-    '<div class="sim-bar"><label>Secuencia de bloques<input class="in wide" id="re-s" type="text" value="7 0 1 2 0 3 0 4 2 3 0 3 2"></label><label>Marcos<input class="in" id="re-c" type="number" min="1" max="8" value="3" style="width:7ch"></label><label>Mostrar<select id="re-p"><option>FIFO</option><option selected>LRU</option><option>LFU</option></select></label><button class="btn primary" id="re-go">Simular</button></div><div id="re-out"></div>';
-  function run() {
-    var seq = parseNums($('#re-s', root).value), cap = Math.max(1, Math.min(8, parseInt($('#re-c', root).value, 10) || 3)), pol = $('#re-p', root).value;
-    if (!seq.length) { $('#re-out', root).innerHTML = '<p class="muted">Escribí al menos un bloque.</p>'; return; }
-    var all = { FIFO: L.replace(seq, cap, 'FIFO'), LRU: L.replace(seq, cap, 'LRU'), LFU: L.replace(seq, cap, 'LFU') }, r = all[pol];
-    var head = '<tr><th>Pedido</th>' + seq.map(function (b) { return '<th>' + b + '</th>'; }).join('') + '</tr>';
-    var rows = '';
-    for (var k = 0; k < cap; k++) rows += '<tr><th>Marco ' + (k + 1) + '</th>' + r.steps.map(function (s) { return '<td>' + (s.cache[k] !== undefined ? s.cache[k] : '') + '</td>'; }).join('') + '</tr>';
-    rows += '<tr><th>Resultado</th>' + r.steps.map(function (s) { return '<td class="' + (s.hit ? 'hit' : 'miss') + '">' + (s.hit ? 'acierto' : 'falla') + '</td>'; }).join('') + '</tr>';
-    rows += '<tr><th>Sale</th>' + r.steps.map(function (s) { return '<td>' + (s.ev !== null ? s.ev : '') + '</td>'; }).join('') + '</tr>';
-    $('#re-out', root).innerHTML = '<div class="tbl"><table class="rtbl"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>' +
-      '<div class="tbl"><table><thead><tr><th>Algoritmo</th><th>Aciertos</th><th>Fallas</th><th>Tasa de aciertos</th></tr></thead><tbody>' + ['FIFO', 'LRU', 'LFU'].map(function (k) { return '<tr' + (k === pol ? ' class="chg"' : '') + '><td><b>' + k + '</b></td><td>' + all[k].hits + '</td><td>' + all[k].misses + '</td><td>' + Math.round(all[k].hits / seq.length * 100) + ' %</td></tr>'; }).join('') + '</tbody></table></div>';
-  }
-  $('#re-go', root).addEventListener('click', run); $('#re-p', root).addEventListener('change', run); run();
-}
-
-function simCalc(root) {
-  root.innerHTML = '<div><div class="eyebrow">Simulador 4</div><h3>Calculadoras de performance, buses y GPU</h3></div><div class="calc">' +
-    '<div class="sc"><h4>Tiempo de ejecución y MIPS</h4><div class="sim-bar"><label>Instrucciones (Ic)<input class="in" id="ca-ic" type="number" value="1000000000" style="width:15ch"></label><label>CPI<input class="in" id="ca-cpi" type="number" step="0.1" value="2" style="width:8ch"></label><label>Frecuencia (GHz)<input class="in" id="ca-f" type="number" step="0.1" value="2" style="width:8ch"></label></div><div class="out" id="ca-o1"></div><p class="muted">T = Ic × CPI × τ, con τ = 1 / f · MIPS = f / (CPI × 10⁶)</p></div>' +
-    '<div class="sc"><h4>Buses</h4><div class="sim-bar"><label>Líneas de direcciones<input class="in" id="ca-n" type="number" min="1" max="64" value="16" style="width:8ch"></label><label>Bits por instrucción<input class="in" id="ca-ib" type="number" value="16" style="width:8ch"></label><label>Ancho del bus de datos<input class="in" id="ca-db" type="number" value="8" style="width:8ch"></label></div><div class="out" id="ca-o2"></div><p class="muted">Posiciones = 2ⁿ · accesos por instrucción = ⌈bits de la instrucción / ancho del bus de datos⌉</p></div>' +
-    '<div class="sc"><h4>GPU: filtro sobre una imagen</h4><div class="sim-bar"><label>Píxeles<input class="in" id="ca-px" type="number" value="2073600" style="width:12ch"></label><label>SM<input class="in" id="ca-sm" type="number" value="16" style="width:7ch"></label><label>Cores por SM<input class="in" id="ca-co" type="number" value="32" style="width:7ch"></label><label>Núcleos de la CPU<input class="in" id="ca-cpu" type="number" value="4" style="width:7ch"></label></div><div class="out" id="ca-o3"></div><p class="muted">Se supone un píxel por core por ciclo: ciclos = ⌈píxeles / (SM × cores)⌉.</p></div></div>';
-  function run() {
-    var ic = num('#ca-ic'), cpi = num('#ca-cpi'), f = num('#ca-f');
-    $('#ca-o1', root).innerHTML = (ic > 0 && cpi > 0 && f > 0) ? 'T = ' + L.fmtT(L.tiempo(ic, cpi, f * 1e9)) + ' · ' + (+L.mips(f * 1e9, cpi).toPrecision(5)).toLocaleString('es-AR') + ' MIPS' : 'Completá los tres datos con valores positivos.';
-    var n = parseInt($('#ca-n', root).value, 10), ib = num('#ca-ib'), db = num('#ca-db');
-    $('#ca-o2', root).innerHTML = (n > 0 && n <= 64 && ib > 0 && db > 0) ? n + ' líneas → ' + L.fmtMem(L.capacidad(n)) + ' · ' + ib + ' bits sobre un bus de ' + db + ' bits → ' + L.accesos(ib, db) + ' accesos por instrucción' : 'Completá los datos.';
-    var px = num('#ca-px'), sm = num('#ca-sm'), co = num('#ca-co'), cp = num('#ca-cpu');
-    $('#ca-o3', root).innerHTML = (px > 0 && sm > 0 && co > 0 && cp > 0) ? 'GPU: ' + L.ciclosGPU(px, sm, co).toLocaleString('es-AR') + ' ciclos (' + (sm * co) + ' cores) · CPU: ' + L.ciclosGPU(px, 1, cp).toLocaleString('es-AR') + ' ciclos (' + cp + ' núcleos)' : 'Completá los datos.';
-  }
-  $$('input', root).forEach(function (i) { i.addEventListener('input', run); }); run();
-}
-RENDER.simuladores = function () {
-  var P = $('#simuladores');
-  P.innerHTML = '<div class="wrap"><main><section id="sim1"></section><section id="sim2"></section><section id="sim3"></section><section id="sim4"></section></main></div>';
-  simCiclo($('#sim1', P)); simMesi($('#sim2', P)); simReemplazo($('#sim3', P)); simCalc($('#sim4', P));
-};
-
 /* ============ QUIZZES ============ */
 function quizCard(q, num, onAnswer) {
   var multi = q.a.length > 1;
@@ -1413,44 +1153,14 @@ function quizCard(q, num, onAnswer) {
   });
   return cd;
 }
-function uniqueOpts(correct, cands, n) {
-  var o = [correct];
-  shuffle(cands).forEach(function (c) { if (o.length < n && o.indexOf(c) < 0) o.push(c); });
-  return o;
-}
-function mkGen(t, q, correct, cands, e) {
-  var o = shuffle(uniqueOpts(String(correct), cands.map(String), 4));
-  return { t: 'Generada · ' + t, q: q, o: o, a: [o.indexOf(String(correct))], e: e };
-}
-function fmtN(x) { return x.toLocaleString('es-AR'); }
-var GENQ = [
-  function () { var n = pick([8, 10, 12, 16, 20, 24, 32]), c = L.capacidad(n);
-    return mkGen('Buses', 'Un procesador tiene un bus de direcciones de <b>' + n + '</b> líneas. ¿Cuántas posiciones de memoria puede direccionar?', L.fmtMem(c), [L.fmtMem(L.capacidad(n - 1)), L.fmtMem(L.capacidad(n + 1)), L.fmtMem(n * n), L.fmtMem(n * 2), L.fmtMem(L.capacidad(n / 2))], 'Con n líneas se direccionan 2ⁿ posiciones: 2^' + n + ' = ' + fmtN(c) + '.'); },
-  function () { var db = pick([8, 16, 32]), ib = pick([16, 32, 64].filter(function (x) { return x > db; })), c = L.accesos(ib, db);
-    return mkGen('Buses', 'Un bus de datos de <b>' + db + '</b> bits y instrucciones de <b>' + ib + '</b> bits. ¿Cuántos accesos a memoria hacen falta por instrucción?', c, [c * 2, c + 1, Math.max(1, c - 1), c * 4, ib], 'Accesos = bits de la instrucción / ancho del bus de datos = ' + ib + ' / ' + db + ' = ' + c + '.'); },
-  function () { var ic = pick([1, 2, 5, 10]) * 1e9, cpi = pick([1, 2, 4]), f = pick([1, 2, 4]), t = L.tiempo(ic, cpi, f * 1e9);
-    return mkGen('Performance', 'Un programa tiene <b>' + fmtN(ic) + '</b> instrucciones, CPI = <b>' + cpi + '</b>, frecuencia <b>' + f + ' GHz</b>. ¿Cuánto tarda (T = Ic × CPI × τ)?', L.fmtT(t), [L.fmtT(t * 2), L.fmtT(t / 2), L.fmtT(t * 4), L.fmtT(t / 4), L.fmtT(ic / (f * 1e9))], 'T = ' + fmtN(ic) + ' × ' + cpi + ' × (1 / ' + f + ' GHz) = ' + L.fmtT(t) + '.'); },
-  function () { var cpi = pick([1, 2, 4, 5]), f = pick([1, 2, 2.5, 4]), m = L.mips(f * 1e9, cpi);
-    return mkGen('Performance', 'Un procesador de <b>' + f + ' GHz</b> con CPI = <b>' + cpi + '</b>. ¿Cuántos MIPS rinde?', fmtN(+m.toFixed(2)) + ' MIPS', [fmtN(+(m * 2).toFixed(2)) + ' MIPS', fmtN(+(m / 2).toFixed(2)) + ' MIPS', fmtN(+(m * cpi).toFixed(2)) + ' MIPS', fmtN(+(m * 10).toFixed(2)) + ' MIPS'], 'MIPS = f / (CPI × 10⁶) = ' + fmtN(f * 1e9) + ' / (' + cpi + ' × 10⁶) = ' + fmtN(+m.toFixed(2)) + '.'); },
-  function () { var px = pick([1280 * 720, 1920 * 1080, 2560 * 1440]), sm = pick([8, 16, 32]), co = pick([32, 64]), c = L.ciclosGPU(px, sm, co);
-    return mkGen('GPU', 'Un filtro se aplica a una imagen de <b>' + fmtN(px) + '</b> píxeles en una GPU con <b>' + sm + '</b> SM de <b>' + co + '</b> cores cada uno (un píxel por core por ciclo). ¿Cuántos ciclos hacen falta?', fmtN(c), [fmtN(c * 2), fmtN(Math.ceil(px / sm)), fmtN(Math.ceil(px / co)), fmtN(px), fmtN(Math.ceil(c / 2))], 'Ciclos = ⌈píxeles / (SM × cores)⌉ = ⌈' + fmtN(px) + ' / ' + (sm * co) + '⌉ = ' + fmtN(c) + '.'); },
-  function () { var ops = [], k = 2 + rnd(2); for (var j = 0; j < k; j++) ops.push({ op: pick(['R', 'R', 'W']), p: rnd(3) });
-    var who = rnd(3), r = L.mesiRun(3, ops), fin = r.m.st[who];
-    return mkGen('MESI', 'Tres cachés empiezan en I. Se ejecuta: <b>' + ops.map(function (o) { return 'P' + (o.p + 1) + (o.op === 'R' ? ' lee' : ' escribe'); }).join(' → ') + '</b>. ¿En qué estado queda la línea en P' + (who + 1) + '?', fin, ['M', 'E', 'S', 'I'], r.steps.map(function (s, j) { return (j + 1) + '. ' + s.log.join(' '); }).join(' ')); },
-  function () { var seq = []; for (var j = 0; j < 10; j++) seq.push(rnd(5)); var cap = 3, pol = pick(['FIFO', 'LRU']), r = L.replace(seq, cap, pol);
-    return mkGen('Reemplazo', 'Caché de <b>' + cap + '</b> marcos, política <b>' + pol + '</b>, pedidos: <b>' + seq.join(' ') + '</b>. ¿Cuántas fallas hay?', r.misses, [r.misses + 1, Math.max(0, r.misses - 1), r.misses + 2, Math.max(0, r.misses - 2), seq.length], 'Fallas: ' + r.steps.map(function (s) { return s.b + (s.hit ? ' acierto' : ' falla'); }).join(', ') + '. Total: ' + r.misses + '.'); },
-  function () { var op = pick([1, 2, 5]), ad = 0x100 + rnd(0x800), ins = (op << 12) | ad, name = L.OPS[op];
-    return mkGen('Ciclo de instrucción', 'En la máquina de la filmina (4 bits de CODOP y 12 de dirección), el IR contiene <b>' + hx(ins, 4) + '</b> (hexadecimal). ¿Qué hace?', name + ' ' + hx(ad, 3), [L.OPS[1] + ' ' + hx(ad, 3), L.OPS[2] + ' ' + hx(ad, 3), L.OPS[5] + ' ' + hx(ad, 3), name + ' ' + hx(ad ^ 0x111, 3), L.OPS[op === 1 ? 5 : 1] + ' ' + hx(ins & 0xFFF ^ 0x0F0, 3)].filter(function (x, ix, a) { return a.indexOf(x) === ix; }), 'CODOP = ' + hx(op, 1) + ' → ' + name + ' · dirección = ' + hx(ad, 3) + '.'); }
-];
-function genQuestion() { return pick(GENQ)(); }
 RENDER.quizzes = function () {
   var P = $('#quizzes');
   var temas = ['Todas'].concat(DATA.quiz.map(function (q) { return q.t; }).filter(function (v, i, a) { return a.indexOf(v) === i; }));
   var score = { ok: 0, n: 0 }, topic = 'Todas';
-  P.innerHTML = '<div class="wrap"><main><section><div><div class="eyebrow">Autoevaluación</div><h2>Preguntas tipo final</h2></div><p class="lead">' + DATA.quiz.length + ' preguntas armadas con lo que se repite en los finales, más un generador con números nuevos. Elegí la opción (o las opciones, si la pregunta lo dice) y apretá Corregir.</p>' +
+  P.innerHTML = '<div class="wrap"><main><section><div><div class="eyebrow">Autoevaluación</div><h2>Preguntas tipo final</h2></div><p class="lead">' + DATA.quiz.length + ' preguntas armadas con lo que se repite en los finales. Elegí la opción (o las opciones, si la pregunta lo dice) y apretá Corregir.</p>' +
     '<div class="q-head"><div class="filters" id="q-filters">' + temas.map(function (t, i) { return '<button class="chip" data-t="' + t + '" aria-pressed="' + (i === 0) + '">' + t + '</button>'; }).join('') + '</div><div class="q-score" id="q-score">0 de 0</div></div>' +
     '<div class="actions"><button class="btn" id="q-shuf">Mezclar</button><button class="btn" id="q-reset">Reiniciar</button></div><div class="quiz" id="q-list"></div></section>' +
-    '<section><div><div class="eyebrow">Sin fin</div><h2>Generador de preguntas</h2></div><p class="lead">Cada una sale con datos distintos: capacidad de un bus de direcciones, accesos por instrucción, tiempo de ejecución, MIPS, ciclos de una GPU, estados de MESI, fallas de FIFO y LRU, y decodificación de una instrucción.</p><div class="actions"><button class="btn primary" id="gq-new">Pregunta nueva</button><span class="muted" id="gq-sc"></span></div><div id="gq-box" class="quiz"></div></section></main></div>';
+    '</main></div>';
   var order = DATA.quiz.map(function (q, i) { return i; });
   function upd() { $('#q-score').textContent = score.ok + ' de ' + score.n + ' bien'; }
   function draw() {
@@ -1463,9 +1173,6 @@ RENDER.quizzes = function () {
   });
   $('#q-shuf').addEventListener('click', function () { order = shuffle(order); draw(); });
   $('#q-reset').addEventListener('click', function () { score = { ok: 0, n: 0 }; upd(); draw(); });
-  var gs = { ok: 0, n: 0 };
-  function gnew() { var box = $('#gq-box'); box.innerHTML = ''; box.appendChild(quizCard(genQuestion(), gs.n + 1, function (ok) { gs.n++; if (ok) gs.ok++; $('#gq-sc').textContent = gs.ok + ' de ' + gs.n + ' bien'; })); }
-  $('#gq-new').addEventListener('click', gnew); gnew();
   draw(); upd();
 };
 
