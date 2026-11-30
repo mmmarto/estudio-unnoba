@@ -21,12 +21,13 @@ function blk(x) {
   return /<(ol|ul|div|pre|table|p)[ >]/.test(x) ? '<div class="rich">' + x + '</div>' : '<p>' + x + '</p>';
 }
 function sameSet(a, b) { return a.length === b.length && a.every(function (x) { return b.indexOf(x) >= 0; }); }
-function card(id) { for (var i = 0; i < DATA.teoria.length; i++) if (DATA.teoria[i].id === id) return DATA.teoria[i]; return null; }
+function card(id) { var all = DATA.teoria.concat(DATA.extra || []); for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; return null; }
+function isExtra(id) { return (DATA.extra || []).some(function (c) { return c.id === id; }); }
 function plain(s) { return String(s).replace(/<[^>]+>/g, ''); }
 function cardTitle(id) { var c = card(id); return c ? plain(c.t) : id; }
 
 /* ============ TABS ============ */
-var TABS = ['teoria', 'esqueletos', 'quizzes', 'finales', 'simulacro'];
+var TABS = ['teoria', 'desarrollo', 'extra', 'esqueletos', 'quizzes', 'finales', 'simulacro'];
 var rendered = {};
 var RENDER = {};
 function showTab(id, anchor) {
@@ -129,10 +130,66 @@ function refChips(ids) {
 document.addEventListener('click', function (e) {
   var a = e.target.closest('a[data-card]'); if (!a) return;
   e.preventDefault();
+  if (isExtra(a.dataset.card)) { showTab('extra', 'c-' + a.dataset.card); return; }
   var f = $('#teoria .chip[data-f="todas"]');
   if (rendered.teoria && f) f.click();
   showTab('teoria', 'c-' + a.dataset.card);
 });
+
+/* ============ DESARROLLO ============ */
+function words(html) { return plain(html).split(/\s+/).filter(Boolean).length; }
+RENDER.desarrollo = function () {
+  var P = $('#desarrollo');
+  var done = store('des') || [];
+  var units = DATA.desarrollo.map(function (d) { return d.unit; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+  var html = '<section><div><div class="eyebrow">Para desarrollar</div><h2>Respuestas largas, por sección del final</h2></div>' +
+    '<p class="lead">Cuando piden «explique» o «desarrolle», la tarjeta de la teoría no alcanza. Acá cada bloque junta las preguntas que en los finales salen en la misma sección (que vale todo o nada) y las responde como texto corrido, del largo que conviene escribir. Primero mirá el guion e intentá escribirla en papel; después abrí la respuesta y compará.</p>' +
+    '<div class="filters" id="d-fil"><button class="chip" data-u="todas" aria-pressed="true">Todas</button>' + units.map(function (u) { return '<button class="chip" data-u="' + esc(u) + '" aria-pressed="false">' + esc(u) + '</button>'; }).join('') +
+    '<button class="btn" id="d-open">Abrir todas</button></div></section>';
+  html += '<div class="concepts">' + DATA.desarrollo.map(function (d) {
+    var dn = done.indexOf(d.id) >= 0;
+    return '<article class="concept' + (dn ? ' done' : '') + '" id="' + d.id + '" data-u="' + esc(d.unit) + '"><div class="concept-head"><div><div class="eyebrow">' + esc(d.unit) + ' · aparece en ' + esc(d.fin) + ' finales · unas ' + (Math.round(words(d.txt) / 50) * 50) + ' palabras</div><h3>' + d.t + '</h3></div>' +
+      '<label class="mark"><input type="checkbox" data-id="' + d.id + '"' + (dn ? ' checked' : '') + '> La escribo sin mirar</label></div>' +
+      '<div class="body"><div class="blk enunciado"><div class="blk-k">Cómo lo preguntan</div>' + d.qs.map(function (q) { return '<p>' + esc(q) + '</p>'; }).join('') + '</div>' +
+      '<div class="blk"><div class="blk-k">Guion: el orden para escribirla</div><div class="rich"><ol>' + d.guion.map(function (g) { return '<li>' + g + '</li>'; }).join('') + '</ol></div></div>' +
+      '<details><summary>Ver respuesta desarrollada</summary><div class="uc-ex"><div class="rich">' + d.txt + '</div>' + (d.ojo ? '<div class="warn"><b>Ojo.</b> ' + d.ojo + '</div>' : '') + refChips(d.ref) + '</div></details></div></article>';
+  }).join('') + '</div>';
+  P.innerHTML = '<div class="wrap"><main>' + html + '</main></div>';
+  P.addEventListener('click', function (e) {
+    var b = e.target.closest('#d-fil .chip');
+    if (b) {
+      $$('#d-fil .chip', P).forEach(function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
+      $$('.concept', P).forEach(function (a) { a.classList.toggle('hidden-by-filter', b.dataset.u !== 'todas' && a.dataset.u !== b.dataset.u); });
+    }
+    if (e.target.id === 'd-open') {
+      var ds = $$('details', P), open = ds.some(function (x) { return !x.open; });
+      ds.forEach(function (x) { x.open = open; }); e.target.textContent = open ? 'Cerrar todas' : 'Abrir todas';
+    }
+  });
+  P.addEventListener('change', function (e) {
+    var t = e.target; if (!t.matches('.mark input')) return;
+    var id = t.dataset.id, i = done.indexOf(id);
+    if (t.checked && i < 0) done.push(id); if (!t.checked && i >= 0) done.splice(i, 1);
+    store('des', done); t.closest('.concept').classList.toggle('done', t.checked);
+  });
+};
+
+/* ============ MÁS TEMAS ============ */
+RENDER.extra = function () {
+  var P = $('#extra');
+  var done = store('extra') || [];
+  P.innerHTML = '<div class="wrap"><main><section><div><div class="eyebrow">Fuera de los 4 finales</div><h2>Temas de las filminas que todavía no tomaron</h2></div>' +
+    '<p class="lead">Ninguno apareció en los finales que tenemos, pero están en el material y son los candidatos si cambian las preguntas o si toman multiple choice. Primero asegurá la pestaña Teoría; esto va después. Las preguntas de quiz de estos temas ya están en la pestaña Quizzes.</p></section>' +
+    '<div class="concepts">' + DATA.extra.map(cardHtml).join('') + '</div></main></div>';
+  function apply() { $$('.concept', P).forEach(function (a) { var d = done.indexOf(a.id.slice(2)) >= 0; a.classList.toggle('done', d); $('input', a).checked = d; }); }
+  P.addEventListener('change', function (e) {
+    var t = e.target; if (!t.matches('.mark input')) return;
+    var id = t.dataset.id, i = done.indexOf(id);
+    if (t.checked && i < 0) done.push(id); if (!t.checked && i >= 0) done.splice(i, 1);
+    store('extra', done); apply();
+  });
+  apply();
+};
 
 /* ============ ESQUELETOS ============ */
 RENDER.esqueletos = function () {
