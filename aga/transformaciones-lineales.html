@@ -12,19 +12,12 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <style>
-:root{
-  --paper:#F7F9FC; --sheet:#FFFFFF; --ink:#18223A; --muted:#566079;
-  --pen:#1E4FC2; --pen-soft:#E8EFFD; --rule:#D8DFEB; --grid:#E6EBF3;
-  --warn:#A2341E; --warn-soft:#FBEDE8; --ok:#1D6B4F; --ok-soft:#E6F3EC;
+:root{color-scheme:dark;
+    --paper:#000000; --sheet:#0E1014; --ink:#E4E9F3; --muted:#A3AEC4;
+    --pen:#8EAEFF; --pen-soft:#1C2A4A; --rule:#262B36; --grid:#0B0D12;
+    --warn:#F29A82; --warn-soft:#3A2220; --ok:#7FD1AE; --ok-soft:#18332A;
   --serif:"Newsreader","Iowan Old Style",Georgia,serif;
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --paper:#0F1522; --sheet:#151D2E; --ink:#E4E9F3; --muted:#A3AEC4;
-    --pen:#8EAEFF; --pen-soft:#1C2A4A; --rule:#2A3550; --grid:#222C42;
-    --warn:#F29A82; --warn-soft:#3A2220; --ok:#7FD1AE; --ok-soft:#18332A;
-  }
 }
 *{box-sizing:border-box}
 html{scroll-padding-top:16px}
@@ -816,7 +809,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
   if (window.mermaid) {
-    mermaid.initialize({ startOnLoad:false, theme: dark ? "dark" : "neutral", fontFamily:"IBM Plex Sans, sans-serif", flowchart:{ htmlLabels:true, curve:"basis" } });
+    mermaid.initialize({ startOnLoad:false, theme: "dark", fontFamily:"IBM Plex Sans, sans-serif", flowchart:{ htmlLabels:true, curve:"basis" } });
     mermaid.run({ querySelector: ".mermaid" });
   }
 });
