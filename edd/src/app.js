@@ -27,11 +27,11 @@ function parseNums(s) { return String(s).split(/[\s,;]+/).filter(Boolean).map(Nu
 function shuffleUnique(n, lo, hi) { var a = []; for (var i = lo; i <= hi; i++) a.push(i); return shuffle(a).slice(0, n); }
 
 /* ============ TABS ============ */
-var TABS = ['teoria', 'casos', 'complejidad', 'arboles', 'hash', 'grafos', 'quizzes', 'finales', 'tps', 'simulacro'];
+var TABS = ['saber', 'teoria', 'casos', 'complejidad', 'arboles', 'hash', 'grafos', 'quizzes', 'finales', 'tps', 'simulacro'];
 var rendered = {};
 var RENDER = {};
 function showTab(id, anchor) {
-  if (TABS.indexOf(id) < 0) id = 'teoria';
+  if (TABS.indexOf(id) < 0) id = 'saber';
   TABS.forEach(function (t) {
     var on = t === id;
     $('#tab-' + t).setAttribute('aria-selected', on ? 'true' : 'false');
@@ -46,7 +46,7 @@ function initTabs() {
     $('#tab-' + t).addEventListener('click', function () { showTab(t); window.scrollTo(0, 0); });
   });
   window.addEventListener('hashchange', function () { showTab(location.hash.replace('#', '')); });
-  showTab(location.hash.replace('#', '') || 'teoria');
+  showTab(location.hash.replace('#', '') || 'saber');
 }
 
 /* ============ FECHA DE LA MESA ============ */
@@ -671,6 +671,268 @@ RENDER.simulacro = function () {
     total();
   }
   $('#sim-new').addEventListener('click', build); build();
+};
+
+/* ============ QUÉ SABER: lista de lo que hay que saber, con práctica por punto ============ */
+var TABNAME = { casos: 'Casos', complejidad: 'Generador de T(n)', arboles: 'Simulador ABB y AVL', hash: 'Simulador hash', grafos: 'Simulador de grafos' };
+function nums(a) { return a.map(String); }
+function distinctNums(correct, cands, n) { return uniqueOpts(String(correct), nums(cands).filter(function (x) { return +x >= 0; }), n || 4); }
+function mkNum(t, q, correct, cands, e) { var o = distinctNums(correct, cands); o = shuffle(o); return { t: t, q: q, o: o, a: [o.indexOf(String(correct))], e: e }; }
+function randKeys(n) { return shuffleUnique(n, 1, 99); }
+function abbOf(keys) { return simTree('abb', keys, []).root; }
+function treeSvg(root, fe) { return drawTree(root, { fe: !!fe }); }
+function letters(n) { return 'ABCDEFGH'.slice(0, n).split(''); }
+/* grafo conexo al azar: árbol de expansión + aristas extra */
+function randGraph(nv, extra, weighted) {
+  var V = letters(nv), lines = [], used = {};
+  function add(a, b) { var k = [a, b].sort().join(''); if (a === b || used[k]) return false; used[k] = 1; lines.push(a + ' ' + b + (weighted ? ' ' + (1 + rnd(9)) : '')); return true; }
+  var order = shuffle(V.slice(1)), inTree = ['A'];
+  order.forEach(function (v) { add(pick(inTree), v); inTree.push(v); });
+  var tries = 0; while (extra > 0 && tries++ < 50) if (add(pick(V), pick(V))) extra--;
+  var g = L.parseGraph(lines.join('\n'), false); if (weighted) g.weighted = true;
+  return { g: g, txt: lines };
+}
+function edgeList(G) { return '<p class="muted">Aristas: ' + G.txt.map(function (l) { var p = l.split(' '); return p[0] + '–' + p[1] + (p[2] ? ' (' + p[2] + ')' : ''); }).join(', ') + '</p>'; }
+function hops(g, s) { var d = {}; d[s] = 0; var q = [s]; while (q.length) { var u = q.shift(); g.adj[u].forEach(function (e) { if (!(e.to in d)) { d[e.to] = d[u] + 1; q.push(e.to); } }); } return d; }
+
+var PRACT = {
+  loop: function (ids) { var l = pick(L.LOOPS.filter(function (x) { return ids.indexOf(x.id) >= 0; }));
+    return mkGen('orden de un código', '¿Cuál es el orden de complejidad del siguiente código?<pre><code>' + esc(l.code) + '</code></pre>', l.O, L.BIGO.slice(), 'T(n) = ' + l.T + '. ' + l.why); },
+  pasos: function (ids) { var l = pick(L.LOOPS.filter(function (x) { return ids.indexOf(x.id) >= 0; })), n = pick([4, 6, 8, 10, 16]), c = L.loopCount(l, n);
+    return mkNum('cantidad de pasos', 'Con n = ' + n + ', ¿cuántas veces se ejecuta la instrucción de adentro?<pre><code>' + esc(l.code) + '</code></pre>', c, [c + n, c * 2, c - n, c + 1, n * n, n, c - 1], 'T(n) = ' + l.T + ' → con n = ' + n + ' da <b>' + c + '</b>. Orden: ' + l.O + '. ' + l.why); },
+  ordenar: function () {
+    var idx = shuffle([0, 1, 2, 3, 4, 6]).slice(0, 4), ok = idx.slice().sort(function (a, b) { return a - b; });
+    var fmt = function (a) { return a.map(function (i) { return L.BIGO[i]; }).join(' &lt; '); };
+    var cands = []; for (var k = 0; k < 8; k++) cands.push(fmt(shuffle(ok)));
+    cands.push(fmt(ok.slice().reverse()));
+    return mkGen('ordenar órdenes', '¿Cuál es el orden correcto, del que crece <b>más lento</b> al que crece <b>más rápido</b>?', fmt(ok), cands, 'De menor a mayor: O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(n³) &lt; O(2ⁿ). Con n = 1024: log n = 10, n log n ≈ 10.000, n² ≈ 1 millón y 2ⁿ es inimaginable.'); },
+  fib: function () {
+    if (Math.random() < 0.4) {
+      var it = Math.random() < 0.5;
+      return mkGen('Fibonacci', '¿Cuál es el orden de complejidad de calcular F(n) de Fibonacci <b>' + (it ? 'en forma iterativa' : 'en forma recursiva') + '</b>?<pre><code>' + (it ? 'func fib(n int) int {\n    a, b := 0, 1\n    for i := 0; i &lt; n; i++ { a, b = b, a+b }\n    return a\n}' : 'func fib(n int) int {\n    if n &lt;= 1 { return n }\n    return fib(n-1) + fib(n-2)\n}') + '</code></pre>', it ? 'O(n)' : 'O(2ⁿ)', ['O(1)', 'O(log n)', 'O(n)', 'O(n²)', 'O(2ⁿ)'], it ? 'Un ciclo de n vueltas con pasos constantes: T(n) = c·n + d → O(n).' : 'T(n) = T(n−1) + T(n−2) + c: cada llamado genera dos más y el árbol de llamadas tiene unos n niveles → crece como 2ⁿ (exactamente como φⁿ ≈ 1,6ⁿ, que se acota por O(2ⁿ)).');
+    }
+    var n = 4 + rnd(4), C = [1, 1], F = [0, 1];
+    for (var i = 2; i <= n; i++) { C.push(C[i - 1] + C[i - 2] + 1); F.push(F[i - 1] + F[i - 2]); }
+    return mkNum('llamadas de Fibonacci', 'Con la versión recursiva <code>fib(n) = fib(n−1) + fib(n−2)</code> (casos base n ≤ 1), ¿cuántos llamados en total a <code>fib</code> se hacen para calcular <b>fib(' + n + ')</b>, contando el primero?', C[n], [n, n + 1, F[n], Math.pow(2, n), C[n] - 1, C[n - 1], 2 * n], 'Llamados(n) = llamados(n−1) + llamados(n−2) + 1, con llamados(0) = llamados(1) = 1: ' + C.slice(0, n + 1).join(', ') + '. Para fib(' + n + ') son <b>' + C[n] + '</b>, mientras que la iterativa haría solo ' + n + ' vueltas. Así se ve el crecimiento exponencial.'); },
+  recO: function () { var r = pick(REC_EX);
+    return mkGen('complejidad de una recursiva', 'Esta función resuelve: <i>' + r.q + '</i> ¿Qué orden de complejidad tiene?' + '<pre><code>' + esc(r.s) + '</code></pre>', r.o, ['O(1)', 'O(log n)', 'O(n)', 'O(n²)', 'O(2ⁿ)'], 'Cada elemento (nodo de la lista o del árbol) se visita una sola vez y en cada llamado se hace trabajo constante: T(n) = T(n−1) + c en la lista, T(n) = T(izq) + T(der) + c en el árbol → <b>O(n)</b>. No es O(2ⁿ) como Fibonacci porque acá los dos llamados recorren partes <b>distintas</b> del árbol, sin repetir trabajo.'); },
+  casoNo: function () { var c = pick(DATA.casos.filter(function (x) { return x.no; }));
+    return { flash: true, t: 'Descartar · ' + c.t, q: c.q + '<p class="muted">La estructura correcta es <b>' + c.a + '</b>. ¿Qué otra opción descartarías y por qué?</p>', a: '<p><b>Qué descartar:</b> ' + c.no + '</p><p><b>Por qué la elegida:</b> ' + c.why + '</p>' }; },
+  undo: function () {
+    var W = shuffle(['hola', 'mundo', 'final', 'pila', 'cola', 'árbol', 'grafo', 'hash']), wi = 0, ops = [], D = [], hasUndo = false;
+    for (var i = 0; i < 7; i++) {
+      var r = Math.random(), op;
+      if (i < 2 || (r < 0.4 && wi < W.length)) op = ['esc', W[wi++]]; else if (r < 0.75) op = ['des']; else op = ['reh'];
+      if (op[0] === 'des') hasUndo = true; ops.push(op);
+    }
+    if (!hasUndo) ops[3] = ['des'];
+    function run(v) { var D = [], R = []; ops.forEach(function (o) {
+      if (o[0] === 'esc') { D.push(o[1]); if (v !== 'noVaciar') R = []; }
+      else if (o[0] === 'des') { if (D.length) { var x = v === 'cola' ? D.shift() : D.pop(); R.push(x); } }
+      else if (v !== 'sinRehacer' && R.length) D.push(R.pop());
+    }); return D.length ? D.join(' ') : '(documento vacío)'; }
+    var ok = run('ok');
+    var txt = ops.map(function (o, i) { return (i + 1) + '. ' + (o[0] === 'esc' ? 'escribir "' + o[1] + '"' : o[0] === 'des' ? 'deshacer' : 'rehacer'); }).join('<br>');
+    var cands = [run('noVaciar'), run('sinRehacer'), run('cola'), ops.filter(function (o) { return o[0] === 'esc'; }).map(function (o) { return o[1]; }).join(' ')];
+    var D2 = ok.split(' '); if (D2.length > 1) cands.push(D2.slice(0, -1).join(' '));
+    cands.push('(documento vacío)');
+    return mkGen('deshacer y rehacer', 'Un editor guarda cada palabra escrita como una acción y usa <b>dos pilas</b> (deshacer y rehacer). Empieza vacío y se hace:<p>' + txt + '</p>¿Cómo queda el documento?', ok, cands,
+      'Escribir apila en "deshacer" y <b>vacía "rehacer"</b>; deshacer pasa el tope de "deshacer" a "rehacer"; rehacer lo devuelve. Resultado: <b>' + ok + '</b>.'); },
+  pila: function () { return seqSim(true); },
+  cola: function () { return seqSim(false); },
+  abbPadre: function () { var keys = randKeys(8), r = abbOf(keys), k = keys[2 + rnd(6)], n = r, par = null, path = [];
+    while (n && n.v !== k) { path.push(n.v + (k < n.v ? ' → izq' : ' → der')); par = n; n = k < n.v ? n.l : n.r; }
+    return mkNum('construir un ABB', 'Se insertan en un ABB vacío, en este orden: <b>' + keys.join(', ') + '</b>. ¿Quién queda como <b>padre</b> del ' + k + '?', par.v, keys.filter(function (x) { return x !== k && x !== par.v; }),
+      'Al insertar el ' + k + ' se compara desde la raíz: ' + path.join(', ') + ' → queda como hijo ' + (k < par.v ? 'izquierdo' : 'derecho') + ' del <b>' + par.v + '</b>.' + treeSvg(r)); },
+  abbAlt: function () { var keys = randKeys(8 + rnd(2)), r = abbOf(keys), h = L.height(r) - 1;
+    if (Math.random() < 0.5) return mkNum('altura de un ABB', 'Se insertan en un ABB vacío: <b>' + keys.join(', ') + '</b>. ¿Cuál es la <b>altura</b> del árbol, medida en aristas (una hoja sola tiene altura 0)?', h, [h + 1, h - 1, h + 2, keys.length - 1, Math.ceil(Math.log2(keys.length))], 'La altura es la cantidad de aristas del camino más largo de la raíz a una hoja: <b>' + h + '</b> (' + (h + 1) + ' niveles).' + treeSvg(r));
+    var k = keys[1 + rnd(keys.length - 1)], d = L.depthOf(r, k);
+    return mkNum('profundidad de un nodo', 'Se insertan en un ABB vacío: <b>' + keys.join(', ') + '</b>. ¿Cuál es la <b>profundidad</b> del ' + k + ' (aristas desde la raíz)?', d, [d + 1, d - 1, h, d + 2, h - d], 'Desde la raíz ' + r.v + ' hasta el ' + k + ' hay <b>' + d + '</b> aristas (está en el nivel ' + (d + 1) + ').' + treeSvg(r)); },
+  recorrido: function () { return GENQ[5](); },
+  deducir: function () { var keys = randKeys(7), r = abbOf(keys), S = { Preorden: L.pre(r), Inorden: L.ino(r), Postorden: L.post(r) }, names = Object.keys(S), w = pick(names), seq = S[w], none = false;
+    if (Math.random() < 0.2) { var s2 = shuffle(keys); if ([S.Preorden, S.Inorden, S.Postorden].every(function (x) { return x.join() !== s2.join(); })) { seq = s2; none = true; w = 'Ninguno de los tres'; } }
+    var o = ['Preorden', 'Inorden', 'Postorden', 'Ninguno de los tres'];
+    return { t: 'Generada · deducir el recorrido', q: 'Dado este árbol, ¿a qué recorrido corresponde la lista <code>' + seq.join(', ') + '</code>?' + treeSvg(r), o: o, a: [o.indexOf(w)],
+      e: (none ? 'No es ninguno: ' : '') + 'Preorden ' + S.Preorden.join(' ') + ' · inorden ' + S.Inorden.join(' ') + ' · postorden ' + S.Postorden.join(' ') + '. Truco: si la raíz (' + r.v + ') va <b>primera</b> es preorden, si va <b>última</b> es postorden y si la lista sale ordenada es inorden.' }; },
+  degenera: function () { var n = 5 + rnd(5), asc = Math.random() < 0.5, keys = []; for (var i = 1; i <= n; i++) keys.push(i * 10); if (!asc) keys.reverse();
+    return mkNum('ABB degenerado', 'Se insertan en un ABB <b>sin balanceo</b> las claves ' + keys.join(', ') + ' (en ese orden). ¿Qué altura tiene (en aristas) y, por lo tanto, cuántas comparaciones hace en el peor caso una búsqueda? Elegí la altura.', n - 1, [Math.floor(Math.log2(n)), n, Math.ceil(n / 2), 1, n - 2], 'Como llegan ' + (asc ? 'ordenadas de menor a mayor, cada una queda como hijo derecho' : 'ordenadas de mayor a menor, cada una queda como hijo izquierdo') + ' de la anterior: el árbol es una <b>lista</b> de altura n − 1 = <b>' + (n - 1) + '</b>. Buscar, insertar y eliminar pasan a O(n). Un AVL con las mismas claves tendría altura ' + (L.height(L.build(keys, true).root) - 1) + '.' + treeSvg(abbOf(keys))); },
+  esavl: function () { var keys = randKeys(7 + rnd(2)), r = Math.random() < 0.5 ? L.build(keys, true).root : abbOf(keys), un = L.unbalanced(r), o = ['Sí, es AVL', 'No, no es AVL'];
+    return { t: 'Generada · ¿es AVL?', q: '¿Este ABB cumple la propiedad de AVL?' + treeSvg(r), o: o, a: [un.length ? 1 : 0],
+      e: (un.length ? 'No: ' + un.map(function (x) { return 'el ' + x.v + ' tiene FE ' + (x.fe > 0 ? '+' : '') + x.fe; }).join(', ') + ' (las alturas de sus subárboles difieren en más de 1).' : 'Sí: en todos los nodos las alturas de los subárboles difieren en 1 como máximo.') + ' Mirá cada nodo, no solo la raíz. Con los factores de equilibrio:' + treeSvg(r, true) }; },
+  rot: function () { return GENQ[4](); },
+  avlins: function () { var keys, b, tries = 0;
+    do { keys = randKeys(6); b = L.build(keys, true); tries++; } while (tries < 40 && b.steps.filter(function (s) { return s.log.length; }).length === 0);
+    var r = b.root, ok = L.pre(r).join(' '), abb = abbOf(keys);
+    var rots = b.steps.filter(function (s) { return s.log.length; }).map(function (s) { return 'al insertar ' + s.v + ': ' + s.log.map(function (l) { return l.rot.toLowerCase() + ' en ' + l.nodo + ' (caso ' + l.caso + ')'; }).join(', '); });
+    return mkGen('inserción en AVL', 'Se insertan en un <b>AVL</b> vacío, en este orden: <b>' + keys.join(', ') + '</b>. ¿Cuál es el <b>preorden</b> del árbol final?', ok, [L.pre(abb).join(' '), L.ino(r).join(' '), L.post(r).join(' '), shuffle(L.pre(r)).join(' ')],
+      'Rotaciones: ' + rots.join('; ') + '. El primer número del preorden siempre es la raíz final (' + r.v + '). El de un ABB sin balanceo sería ' + L.pre(abb).join(' ') + '.' + treeSvg(r, true)); },
+  nodosmax: function () { return GENQ[6](); },
+  denso: function () { var dense = Math.random() < 0.5, n, d;
+    if (dense) { n = pick([20, 30, 50, 100]); d = Math.round((n - 1) * (0.6 + rnd(3) / 10)); } else { n = pick([1000, 5000, 10000, 50000]); d = 2 + rnd(4); }
+    var m = n * d / 2, max = n * (n - 1) / 2, o = ['Disperso: conviene lista de adyacencia', 'Denso: conviene matriz de adyacencia', 'Disperso: conviene matriz de adyacencia', 'Denso: conviene lista de adyacencia'];
+    return { t: 'Generada · denso o disperso', q: 'Una red tiene <b>' + n.toLocaleString('es-AR') + '</b> vértices y cada uno se conecta, en promedio, con <b>' + d + '</b> otros (grafo no dirigido). ¿Es denso o disperso y qué representación conviene?', o: o, a: [dense ? 1 : 0],
+      e: 'Aristas ≈ n·d/2 = ' + m.toLocaleString('es-AR') + ' sobre un máximo de n(n−1)/2 = ' + max.toLocaleString('es-AR') + ' (' + (100 * m / max).toFixed(m / max < 0.01 ? 3 : 0) + ' %). ' + (dense ? 'Está cerca del máximo: es <b>denso</b>. La matriz ocupa n² = ' + (n * n).toLocaleString('es-AR') + ' celdas, casi todas útiles, y responde "¿son adyacentes?" en O(1).' : 'Es una fracción mínima: es <b>disperso</b>. La matriz ocuparía n² = ' + (n * n).toLocaleString('es-AR') + ' celdas casi todas vacías; la lista usa O(n + m) ≈ ' + (n + 2 * m).toLocaleString('es-AR') + ' entradas.') }; },
+  matriz: function () { return GENQ[7](); },
+  bfs: function () { var G = randGraph(6, 2), ord = L.bfs(G.g, 'A').order.join(' '), dfo = L.dfs(G.g, 'A').order.join(' ');
+    return mkGen('recorrido BFS', 'Recorré este grafo con <b>BFS</b> desde A, visitando los vecinos en orden alfabético. ¿En qué orden se visitan los vértices?' + drawGraph(G.g) + edgeList(G), ord, [dfo, G.g.verts.join(' '), 'A ' + shuffle(G.g.verts.slice(1)).join(' '), 'A ' + shuffle(G.g.verts.slice(1)).join(' ')],
+      'BFS usa una cola: primero todos los vecinos de A, después los vecinos de esos, por niveles. Orden: <b>' + ord + '</b>. (DFS daría ' + dfo + '.)'); },
+  saltos: function () { var G, d, t, tries = 0; do { G = randGraph(7, 3); d = hops(G.g, 'A'); t = G.g.verts.filter(function (v) { return d[v] >= 2; }); } while (!t.length && tries++ < 30); t = pick(t);
+    var path = []; var bs = L.bfs(G.g, 'A');
+    return mkNum('camino con menos conexiones', '¿Cuál es la menor cantidad de aristas para ir de A a <b>' + t + '</b>? ¿Qué algoritmo lo encuentra?' + drawGraph(G.g) + edgeList(G), d[t], [d[t] + 1, d[t] - 1, d[t] + 2, G.g.verts.length - 1],
+      '<b>BFS</b> desde A recorre por niveles: nivel 1 = vecinos de A, nivel 2 = vecinos de esos, etc. ' + t + ' aparece en el nivel <b>' + d[t] + '</b>, así que el camino más corto en cantidad de conexiones tiene ' + d[t] + ' aristas. DFS no sirve para esto: puede encontrar un camino más largo.'); },
+  dijkstra: function () { var G, dj, t, alt, tries = 0;
+    do { G = randGraph(6, 3, true); dj = L.dijkstra(G.g, 'A'); var h = hops(G.g, 'A'); t = pick(G.g.verts.slice(1));
+      var p = (function () { var prev = {}, q = ['A'], seen = { A: 1 }; while (q.length) { var u = q.shift(); G.g.adj[u].forEach(function (e) { if (!seen[e.to]) { seen[e.to] = 1; prev[e.to] = { u: u, w: e.w }; q.push(e.to); } }); } var s = 0, v = t; while (v !== 'A') { s += prev[v].w; v = prev[v].u; } return s; })();
+      alt = p; tries++; } while (tries < 40 && alt === dj.dist[t]);
+    var path = L.pathTo(dj.prev, 'A', t);
+    return mkNum('Dijkstra', 'Los números son distancias. ¿Cuál es la <b>distancia mínima</b> de A a <b>' + t + '</b>?' + drawGraph(G.g) + edgeList(G), dj.dist[t], [alt, dj.dist[t] + 1, dj.dist[t] + 2, dj.dist[t] - 1, alt + 1],
+      'Con <b>Dijkstra</b> desde A (siempre se fija el vértice no visitado de menor distancia y se actualizan sus vecinos): camino <b>' + path.join(' → ') + '</b>, distancia <b>' + dj.dist[t] + '</b>.' + (alt !== dj.dist[t] ? ' El camino con menos aristas (el que da BFS) pesa ' + alt + ': por eso con distancias no alcanza con BFS.' : '')); },
+  dfs: function () { var G = randGraph(6, 2), dfo = L.dfs(G.g, 'A').order.join(' '), ord = L.bfs(G.g, 'A').order.join(' ');
+    return mkGen('recorrido DFS', 'Recorré este grafo con <b>DFS</b> desde A, visitando los vecinos en orden alfabético. ¿En qué orden se visitan los vértices?' + drawGraph(G.g) + edgeList(G), dfo, [ord, G.g.verts.join(' '), 'A ' + shuffle(G.g.verts.slice(1)).join(' '), 'A ' + shuffle(G.g.verts.slice(1)).join(' ')],
+      'DFS avanza todo lo posible por el primer vecino no visitado y recién retrocede cuando no puede seguir (usa una pila o recursión). Orden: <b>' + dfo + '</b>. (BFS daría ' + ord + '.)'); },
+  hashpos: function () { return GENQ[2](); },
+  carga: function () { return GENQ[3](); },
+  probe: function () { var m = pick([7, 11, 13]), mode = pick(['lin', 'cuad', 'dob']), names = { lin: 'sondeo lineal', cuad: 'sondeo cuadrático', dob: 'doble hash' }, keys, res, st, tries = 0;
+    do { keys = []; var base = shuffleUnique(4, 10, 99); keys = base.slice(); var h0 = base[rnd(4)] % m; keys.push(h0 + m * (2 + rnd(6))); res = L.hashInsert(m, keys, mode); st = res.steps[res.steps.length - 1]; tries++; }
+    while (tries < 60 && (st.pos === null || st.probes.length < 2 || keys.slice(0, 4).indexOf(keys[4]) >= 0));
+    var k = keys[4], fn = mode === 'lin' ? '(h + i) mod ' + m : mode === 'cuad' ? '(h + i²) mod ' + m : '(h + i·h₂(k)) mod ' + m + ', con h₂(k) = 1 + (k mod ' + (m - 1) + ') = ' + st.h2;
+    return mkNum(names[mode], 'Tabla de tamaño ' + m + ', h(k) = k mod ' + m + ', colisiones con <b>' + names[mode] + '</b>: ' + fn + '. Se insertan en orden ' + keys.join(', ') + '. ¿En qué posición queda el <b>' + k + '</b>?', st.pos, [st.h, (st.h + 1) % m, st.probes[1], (st.pos + 1) % m, (st.h + 2) % m, (st.h + 4) % m],
+      'h(' + k + ') = ' + st.h + '. Posiciones probadas: ' + st.probes.join(' → ') + ' → queda en la <b>' + st.pos + '</b>. Antes quedaron: ' + res.steps.slice(0, 4).map(function (s) { return s.k + '→' + s.pos; }).join(', ') + '.'); },
+  acceso: function () { var Q = [
+      ['Acceder al elemento de la posición i de un <b>arreglo</b>', 'O(1)', 'Se calcula la dirección directamente (inicio + i · tamaño).'],
+      ['Acceder al elemento de la posición i de una <b>lista enlazada</b>', 'O(n)', 'Hay que recorrer desde el primer nodo siguiendo i punteros.'],
+      ['Insertar al <b>inicio</b> de una lista enlazada', 'O(1)', 'Se crea el nodo y se lo apunta al primero: no se mueve nada.'],
+      ['Insertar al <b>inicio</b> de un arreglo', 'O(n)', 'Hay que correr todos los elementos un lugar.'],
+      ['Eliminar un elemento del <b>medio</b> de un arreglo', 'O(n)', 'Hay que correr los elementos que están a la derecha.'],
+      ['Insertar en una lista enlazada <b>teniendo ya el nodo anterior</b>', 'O(1)', 'Solo se reacomodan dos punteros. Lo caro es llegar a ese nodo (O(n)).'],
+      ['Buscar un valor en una lista enlazada <b>no ordenada</b>', 'O(n)', 'En el peor caso se recorren todos los nodos.']], x = pick(Q);
+    return mkGen('arreglo vs lista', '¿Qué costo tiene esta operación? ' + x[0] + '.', x[1], ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'], x[2], true); },
+  bm: function () { var m = 3 + rnd(6), c = Math.ceil(m / 2), Q = [
+      ['máximo de claves por nodo', m - 1, 'Un nodo tiene como máximo m hijos y m − 1 claves.'],
+      ['mínimo de claves de un nodo que no es la raíz', c - 1, 'Mínimo de hijos ⌈m/2⌉ = ' + c + ', y siempre hay una clave menos que hijos: ⌈m/2⌉ − 1 = ' + (c - 1) + '.'],
+      ['mínimo de hijos de un nodo interno que no es la raíz', c, '⌈m/2⌉ = ⌈' + m + '/2⌉ = ' + c + '.'],
+      ['máximo de hijos por nodo', m, 'El orden m es justamente la cantidad máxima de hijos.'],
+      ['mínimo de claves de la raíz (si el árbol no está vacío)', 1, 'La raíz es la excepción: puede tener una sola clave (y 2 hijos si no es hoja).']], x = pick(Q);
+    return mkNum('árbol B', 'En un árbol B de <b>orden ' + m + '</b>, ¿cuál es el ' + x[0] + '?', x[1], [m - 1, c - 1, c, m, m + 1, 1, 2, Math.floor(m / 2)], x[2] + ' Con m = ' + m + ': entre ' + (c - 1) + ' y ' + (m - 1) + ' claves por nodo (la raíz, desde 1). Si un nodo llega a ' + m + ' claves, se divide.'); }
+};
+function seqSim(isPila) {
+  var ops = [], k = 0, n = 0;
+  for (var i = 0; i < 8; i++) { if (n === 0 || Math.random() < 0.6) { k++; ops.push(['in', k * 10]); n++; } else { ops.push(['out']); n--; } }
+  function run(lifo) { var a = [], last = null; ops.forEach(function (o) { if (o[0] === 'in') a.push(o[1]); else last = lifo ? a.pop() : a.shift(); }); return { a: a, last: last }; }
+  var me = run(isPila), other = run(!isPila), name = isPila ? 'pila' : 'cola';
+  var verb = isPila ? ['apilar', 'desapilar'] : ['encolar', 'desencolar'];
+  var txt = ops.map(function (o) { return o[0] === 'in' ? verb[0] + '(' + o[1] + ')' : verb[1] + '()'; }).join(', ');
+  var show = function (r) { return r.a.length ? r.a.join(', ') : '(vacía)'; };
+  var lbl = isPila ? 'de abajo hacia el tope' : 'del frente al final';
+  return mkGen(isPila ? 'pila' : 'cola', 'Sobre una ' + name + ' vacía se hace: <code>' + txt + '</code>. ¿Cómo queda la ' + name + ', ' + lbl + '?', show(me), [show(other), me.a.slice().reverse().join(', ') || '(vacía)', show({ a: me.a.slice(1) }), show({ a: me.a.concat([k * 10 + 10]) })],
+    (isPila ? 'Pila (LIFO): desapilar saca el <b>último</b> que entró.' : 'Cola (FIFO): desencolar saca el <b>primero</b> que entró.') + ' Queda: <b>' + show(me) + '</b>. ' + (isPila ? 'Con una cola' : 'Con una pila') + ' quedaría ' + show(other) + '.');
+}
+/* una práctica concreta a partir de su especificación */
+function makePractice(spec) {
+  if (typeof spec === 'object') return { flash: true, t: 'De memoria', q: spec.q, a: spec.a };
+  var i = spec.indexOf(':'), kind = spec.slice(0, i), arg = spec.slice(i + 1);
+  if (kind === 'g') { var j = arg.indexOf(':'), name = j < 0 ? arg : arg.slice(0, j), ids = j < 0 ? null : arg.slice(j + 1).split(' '); var q = PRACT[name](ids); if (q.t && q.t.indexOf('Generada') < 0 && !q.flash) q.t = 'Generada · ' + q.t; return q; }
+  if (kind === 'qz') { var qs = DATA.quiz.filter(function (x) { return x.t === arg; }); return qs.length ? pick(qs) : PRACT.casoNo(); }
+  if (kind === 'cs') { var cs = arg === '*' ? DATA.casos : DATA.casos.filter(function (x) { return x.t === arg; }), c = pick(cs.length ? cs : DATA.casos);
+    return { flash: true, t: 'Caso · ' + c.t + (c.de ? ' (' + c.de + ')' : ''), q: c.q + '<p class="muted">Pensá la estructura, el costo de las operaciones y qué descartarías.</p>', a: '<p><b>Estructura:</b> ' + c.a + '</p><p><b>Por qué:</b> ' + c.why + '</p>' + (c.no ? '<p><b>Qué descartar:</b> ' + c.no + '</p>' : '') }; }
+  if (kind === 'rec') { var r = REC_EX[+arg];
+    return { flash: true, t: 'Escribila en papel', q: r.q + ' Indicá caso base, caso recursivo y complejidad.', a: '<pre><code>' + esc(r.s) + '</code></pre><p><b>Caso base:</b> la estructura vacía (<code>nil</code>)' + (/hojas/.test(r.q) ? ' y, además, la hoja (sin hijos), que cuenta 1' : '') + '. <b>Caso recursivo:</b> ' + (/árbol/.test(r.q) ? 'se resuelve para cada subárbol y se combinan los resultados' : 'se resuelve para el resto de la lista (<code>n.sig</code>) y se suma lo del nodo actual') + '. <b>Complejidad:</b> ' + r.o + ', cada nodo se visita una vez.</p>' }; }
+  return PRACT.casoNo();
+}
+function flashCard(q, num, onAnswer) {
+  var card = h('div', { class: 'q-card' });
+  card.innerHTML = '<div class="q-num">' + num + '</div><div class="q-body"><div class="eyebrow">' + esc(q.t || '') + '</div><div class="q-q">' + q.q + '</div>' +
+    '<textarea class="ta" rows="4" placeholder="Escribí tu respuesta como en el final (opcional, se borra al cambiar de pregunta)"></textarea>' +
+    '<div class="q-actions"><button class="btn primary fc-show">Ver respuesta modelo</button></div><div class="fc-ans" hidden><div class="q-fb">' + q.a + '</div>' +
+    '<div class="actions"><span class="muted">¿Tu respuesta tenía lo importante?</span><button class="btn fc-ok">Sí, la sabía</button><button class="btn fc-bad">Me faltó</button></div></div></div>';
+  $('.fc-show', card).addEventListener('click', function () { $('.fc-ans', card).hidden = false; this.hidden = true; });
+  function grade(ok) { $$('.fc-ans .btn', card).forEach(function (b) { b.disabled = true; }); $('.fc-ans .q-fb', card).className = 'q-fb ' + (ok ? 'ok' : 'bad'); if (onAnswer) onAnswer(ok); }
+  $('.fc-ok', card).addEventListener('click', function () { grade(true); });
+  $('.fc-bad', card).addEventListener('click', function () { grade(false); });
+  return card;
+}
+RENDER.saber = function () {
+  var P = $('#saber');
+  var st = store('saber') || {};
+  var all = []; DATA.saber.forEach(function (g) { g.items.forEach(function (it) { it.g = g; all.push(it); }); });
+  var byId = {}; all.forEach(function (it) { byId[it.id] = it; });
+  var filter = 'todos', counter = 0;
+  function S(id) { return st[id] || (st[id] = { ok: 0, bad: 0, streak: 0, dom: false }); }
+  function status(id) { var s = st[id]; if (!s || (!s.ok && !s.bad && !s.dom)) return ['', 'sin practicar'];
+    if (s.dom) return ['ok', 'lo sé'];
+    if (s.streak === 0 && s.bad) return ['alta', 'repasar'];
+    return ['acc', s.ok + ' bien · ' + s.bad + ' mal']; }
+  var html = '<section><div><div class="eyebrow">Qué saber</div><h2>Todo lo que hay que saber hacer para el final</h2></div>' +
+    '<p class="lead">Cada punto es algo concreto que te pueden pedir, ordenado por lo que más se repite en los 8 finales. Apretá <b>Practicar</b> para que te tome ese punto: las preguntas numéricas (T(n), árboles, hash, grafos) salen con datos nuevos cada vez y se corrigen solas; las de teoría las respondés de memoria y comparás con la respuesta modelo. Con <b>2 bien seguidas</b> el punto se marca como sabido (también lo podés tildar a mano). Tu progreso queda guardado en este navegador.</p>' +
+    '<div class="sb-prog" id="sb-prog"></div>' +
+    '<div class="actions"><button class="btn primary" id="sb-mix">Práctica mezclada</button><span class="muted">elige al azar entre lo que todavía no sabés, primero lo que marcaste para repasar</span></div><div id="sb-mixbox"></div>' +
+    '<div class="filters" id="sb-fil" role="group" aria-label="Filtrar"><span class="eyebrow">Mostrar</span><button class="chip" data-f="todos" aria-pressed="true">Todos</button><button class="chip" data-f="pend" aria-pressed="false">Lo que no sé</button><button class="chip" data-f="rep" aria-pressed="false">Para repasar</button></div></section>';
+  html += DATA.saber.map(function (g, gi) {
+    return '<section class="sb-group" id="sb-' + g.id + '"><div class="sb-ghead"><div><div class="eyebrow">' + (gi + 1) + ' · ' + esc(g.freq) + '</div><h2>' + g.t + '</h2></div><span class="tag ' + g.prio + '">' + g.prio + '</span><span class="q-score sb-gcount" data-g="' + g.id + '"></span></div><div class="sb-list">' +
+      g.items.map(function (it) {
+        return '<article class="sb-item" id="sb-i-' + it.id + '" data-id="' + it.id + '"><div class="sb-row"><label class="sb-chk"><input type="checkbox" data-id="' + it.id + '" aria-label="Lo sé"></label><div class="sb-txt"><p>' + it.s + '</p><div class="sb-meta"><span class="pill sb-st"></span>' +
+          (it.ref || []).map(function (id) { return '<a class="pill acc" href="#teoria" data-card="' + id + '">' + esc(cardTitle(id)) + '</a>'; }).join('') +
+          (it.tab ? '<a class="pill" href="#' + it.tab + '" data-tab="' + it.tab + '">' + TABNAME[it.tab] + ' →</a>' : '') + '</div></div><button class="btn sb-go" data-id="' + it.id + '">Practicar</button></div><div class="sb-box" hidden></div></article>';
+      }).join('') + '</div></section>';
+  }).join('');
+  P.innerHTML = '<div class="wrap"><main>' + html + '</main></div>';
+
+  function save() { store('saber', st); }
+  function record(id, ok) { var s = S(id); if (ok) { s.ok++; s.streak++; if (s.streak >= 2) s.dom = true; } else { s.bad++; s.streak = 0; s.dom = false; } save(); paint(); }
+  function paint() {
+    var tot = all.length, dom = 0;
+    all.forEach(function (it) {
+      var el = $('#sb-i-' + it.id), s = st[it.id], d = !!(s && s.dom), sv = status(it.id);
+      if (d) dom++;
+      el.classList.toggle('done', d); $('.sb-chk input', el).checked = d;
+      var pl = $('.sb-st', el); pl.className = 'pill sb-st ' + sv[0]; pl.textContent = sv[1];
+      var show = filter === 'todos' || (filter === 'pend' && !d) || (filter === 'rep' && s && !d && s.bad && s.streak === 0);
+      el.classList.toggle('hidden-by-filter', !show);
+    });
+    DATA.saber.forEach(function (g) { var n = g.items.filter(function (it) { return st[it.id] && st[it.id].dom; }).length; $('.sb-gcount[data-g="' + g.id + '"]', P).textContent = n + ' de ' + g.items.length;
+      $('#sb-' + g.id).classList.toggle('hidden-by-filter', g.items.every(function (it) { return $('#sb-i-' + it.id).classList.contains('hidden-by-filter'); })); });
+    $('#sb-prog').innerHTML = '<div class="sb-bar"><span style="width:' + Math.round(100 * dom / tot) + '%"></span></div><div class="q-score">' + dom + ' de ' + tot + ' puntos sabidos</div>' +
+      '<div class="sb-gbars">' + DATA.saber.map(function (g) { var n = g.items.filter(function (it) { return st[it.id] && st[it.id].dom; }).length; return '<a href="#saber" data-jump="sb-' + g.id + '" class="sb-gb"><span>' + g.t + '</span><span class="sb-bar sm"><span style="width:' + Math.round(100 * n / g.items.length) + '%"></span></span><span class="muted">' + n + '/' + g.items.length + '</span></a>'; }).join('') + '</div>';
+  }
+  function practice(it, box, mix) {
+    box.hidden = false; box.innerHTML = '';
+    var q = makePractice(pick(it.p)); counter++;
+    if (mix) { var head = h('div', { class: 'sb-mixhead' }); head.innerHTML = '<div class="eyebrow">' + esc(it.g.t) + '</div><p><b>' + it.s + '</b></p>'; box.appendChild(head); }
+    var card = q.flash ? flashCard(q, counter, function (ok) { record(it.id, ok); }) : quizCard(q, counter, function (ok) { record(it.id, ok); });
+    box.appendChild(card);
+    var act = h('div', { class: 'actions' });
+    act.innerHTML = '<button class="btn primary sb-next">' + (mix ? 'Siguiente punto' : 'Otra pregunta de este punto') + '</button>' + (mix ? '<button class="btn sb-same">Otra de este punto</button>' : '') + '<button class="btn sb-close">Cerrar</button>';
+    box.appendChild(act);
+    $('.sb-next', act).addEventListener('click', function () { if (mix) mixNext(); else practice(it, box); });
+    if (mix) $('.sb-same', act).addEventListener('click', function () { practice(it, box, true); });
+    $('.sb-close', act).addEventListener('click', function () { box.hidden = true; box.innerHTML = ''; });
+  }
+  var lastMix = null;
+  function mixNext() {
+    var pend = all.filter(function (it) { return !(st[it.id] && st[it.id].dom); });
+    if (!pend.length) pend = all;
+    var rep = pend.filter(function (it) { var s = st[it.id]; return s && s.bad && s.streak === 0; });
+    var pool = rep.length && Math.random() < 0.6 ? rep : pend;
+    var alta = pool.filter(function (it) { return it.g.prio === 'alta'; });
+    if (alta.length && Math.random() < 0.7) pool = alta;
+    if (pool.length > 1) pool = pool.filter(function (it) { return it !== lastMix; });
+    var it = pick(pool); lastMix = it;
+    practice(it, $('#sb-mixbox'), true);
+  }
+  P.addEventListener('click', function (e) {
+    var b = e.target.closest('.sb-go');
+    if (b) { var it = byId[b.dataset.id]; practice(it, $('.sb-box', $('#sb-i-' + it.id))); return; }
+    if (e.target.closest('#sb-mix')) { mixNext(); $('#sb-mixbox').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+    var c = e.target.closest('#sb-fil .chip');
+    if (c) { filter = c.dataset.f; $$('#sb-fil .chip', P).forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); }); paint(); return; }
+    var t = e.target.closest('a[data-tab]'); if (t) { e.preventDefault(); showTab(t.dataset.tab); window.scrollTo(0, 0); return; }
+    var j = e.target.closest('a[data-jump]'); if (j) { e.preventDefault(); var el = document.getElementById(j.dataset.jump); if (el) el.scrollIntoView({ behavior: 'smooth' }); }
+  });
+  P.addEventListener('change', function (e) {
+    var t = e.target; if (!t.matches('.sb-chk input')) return;
+    var s = S(t.dataset.id); s.dom = t.checked; if (t.checked && s.streak < 2) s.streak = 2; if (!t.checked) s.streak = 0; save(); paint();
+  });
+  paint();
 };
 
 /* ============ INICIO ============ */
