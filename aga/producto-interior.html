@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Producto interno y proyecciones para el final</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+/* Layout: columna de lectura de 880px sobre papel cuadriculado; cada concepto = texto corto + gráfico manipulable + preguntas rápidas. */
+:root{
+  --bg:#e6eaee; --surface:#f2f4f6; --ink:#1a232d; --muted:#556272; --line:#c9d1da;
+  --accent:#1f4fd8; --accent-soft:#e6ecfd;
+  --nu:#c2410c; --im:#0f766e; --warn:#b45309; --e1:#c2410c; --e2:#2b8a3e;
+  --good:#1a7f3c; --bad:#b42318;
+  --serif:'Newsreader',Georgia,serif; --sans:'IBM Plex Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1218; --surface:#161d26; --ink:#e5eaf0; --muted:#9aa7b6; --line:#2c3846;
+    --accent:#7ea6ff; --accent-soft:#1c2a47;
+    --nu:#ff9a63; --im:#4fd1c0; --warn:#f0b45a; --e1:#ff9a63; --e2:#6fd28a;
+    --good:#5bd184; --bad:#ff7b6e;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1218; --surface:#161d26; --ink:#e5eaf0; --muted:#9aa7b6; --line:#2c3846;
+  --accent:#7ea6ff; --accent-soft:#1c2a47;
+  --nu:#ff9a63; --im:#4fd1c0; --warn:#f0b45a; --e1:#ff9a63; --e2:#6fd28a;
+  --good:#5bd184; --bad:#ff7b6e;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);
+  color:var(--ink);font:16px/1.6 var(--sans);-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px 80px}
+header.top{padding:44px 0 18px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:600 clamp(30px,6vw,46px)/1.1 var(--serif);margin:10px 0 12px;text-wrap:balance}
+h2{font:600 clamp(24px,4.5vw,32px)/1.15 var(--serif);margin:0 0 6px;text-wrap:balance}
+h3{font:600 17px/1.3 var(--sans);margin:22px 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:18px;color:var(--muted);max-width:60ch}
+nav.toc{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);margin:0 -18px;padding:8px 18px;display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
+nav.toc a{font:500 13px var(--sans);color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+nav.toc button{margin-left:auto;font:500 13px var(--sans);color:var(--ink);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;flex:none}
+nav.toc button:hover,nav.toc button:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+section.sec{margin-top:46px;scroll-margin-top:58px}
+.sec-n{font:500 13px var(--mono);color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+.card.def{border-left:4px solid var(--accent)}
+.card.warn{border-left:4px solid var(--warn)}
+.card.recipe{border-left:4px solid var(--im)}
+.card h4{margin:0 0 6px;font:600 13px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.card ol,.card ul{margin:6px 0 0;padding-left:22px}
+.card li{margin:3px 0}
+code,.m{font-family:var(--mono);font-size:.92em}
+.nu{color:var(--nu);font-weight:600}.im{color:var(--im);font-weight:600}.ac{color:var(--accent);font-weight:600}
+table.t{border-collapse:collapse;width:100%;font-size:15px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.t th{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.scroll{overflow-x:auto}
+/* matrices */
+.mx{display:inline-block;vertical-align:middle;margin:0 .2em;padding:.05em .45em;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:5px;line-height:1.35}
+.mx-in{display:inline-grid;gap:.1em .85em;text-align:center}
+.mx-in i{font-style:normal;font-family:var(--mono);font-size:.95em}
+/* graphic widgets */
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin:16px 0}
+.fig-title{font:600 14px var(--sans);margin:0 0 2px}
+.fig-sub{font-size:14px;color:var(--muted);margin:0 0 10px;max-width:70ch}
+.fig-row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.fig-row>.pane{flex:1 1 300px;min-width:0}
+svg.pl{width:100%;height:auto;display:block;touch-action:none;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+svg.pl text{fill:var(--muted);font:11px var(--mono)}
+svg.pl .gl{stroke:var(--line);stroke-width:1}
+svg.pl .ax{stroke:var(--muted);stroke-width:1.4}
+svg.pl .tg{stroke:var(--accent);stroke-width:1;opacity:.45}
+svg.pl .sq0{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3}
+svg.pl .sq1{fill:var(--accent);fill-opacity:.16;stroke:var(--accent);stroke-width:1.6}
+svg.pl .F0{fill:var(--muted);fill-opacity:.35;stroke:none}
+svg.pl .F1{fill:var(--accent);fill-opacity:.55;stroke:var(--accent);stroke-width:1}
+svg.pl .nuline{stroke:var(--nu);stroke-width:2.4;stroke-dasharray:7 5}
+svg.pl .imline{stroke:var(--im);stroke-width:3.4;opacity:.85}
+svg.pl .ae1{stroke:var(--e1);fill:var(--e1);stroke-width:2.4}
+svg.pl .ae2{stroke:var(--e2);fill:var(--e2);stroke-width:2.4}
+svg.pl .au{stroke:var(--e1);fill:var(--e1);stroke-width:2.4}
+svg.pl .av{stroke:var(--e2);fill:var(--e2);stroke-width:2.4}
+svg.pl .aw{stroke:var(--ink);fill:var(--ink);stroke-width:1.6}
+svg.pl .dash{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3;fill:none}
+svg.pl .ring{fill:none;stroke:var(--ink);stroke-width:2.4}
+svg.pl .dot{fill:var(--accent);stroke:var(--surface);stroke-width:1.5}
+svg.pl .sqm{fill:none;stroke:var(--warn);stroke-width:2.4}
+svg.pl .dotm{fill:var(--warn);stroke:var(--surface);stroke-width:1.5}
+svg.pl .bgrid{stroke:var(--accent);stroke-width:1.2;opacity:.55}
+svg.pl .handle{fill:var(--surface);stroke:var(--accent);stroke-width:2.4;cursor:grab}
+svg.pl .kerp{stroke:var(--nu);stroke-width:2.6;fill:none}
+svg.pl .kerf{fill:var(--nu);fill-opacity:.2;stroke:var(--nu);stroke-width:1.4}
+svg.pl .imf{fill:var(--im);fill-opacity:.14}
+svg.pl .ptm{fill:var(--accent);stroke:var(--surface);stroke-width:1.5}
+svg.pl .eon{stroke:var(--accent);fill:var(--accent);stroke-width:3.2}
+svg.pl .eoff{stroke:var(--line);fill:var(--line);stroke-width:2}
+svg.pl text.lon{fill:var(--accent);font-weight:600}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px;margin:10px 0}
+.ctrl label{font:500 13px var(--mono);display:flex;flex-direction:column;gap:2px;color:var(--muted)}
+.ctrl label b{color:var(--ink);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=number],select{font:500 14px var(--mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);width:100%;min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+button.b{font:500 13px var(--sans);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button.b:hover{border-color:var(--accent);color:var(--accent)}
+button.b.on{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button.b.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) button.b.pri,:root:not([data-theme="light"]) button.b.on{color:#0b1220}}
+:root[data-theme="dark"] button.b.pri,:root[data-theme="dark"] button.b.on{color:#0b1220}
+.readout{font:14px/1.7 var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.readout .k{color:var(--muted)}
+.chip{display:inline-block;font:600 12px var(--mono);padding:2px 9px;border-radius:999px;border:1px solid var(--line);margin:0 4px 4px 0}
+.chip.yes{color:var(--good);border-color:var(--good)}
+.chip.no{color:var(--bad);border-color:var(--bad)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font:13px var(--mono);color:var(--muted);margin:8px 0 0}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+/* quick checks */
+.checks{display:grid;gap:10px;margin:16px 0}
+.check{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.check .q{font-weight:500;margin:0 0 8px}
+.check .opts{display:grid;gap:6px}
+.check button.o{text-align:left;font:15px var(--sans);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.check button.o:hover:not(:disabled){border-color:var(--accent)}
+.check button.o.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.check button.o.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
+.check .why{margin:8px 0 0;font-size:14px;color:var(--muted)}
+.tag{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+/* exercise bank */
+.bank-head{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:12px 0}
+.prog{font:500 14px var(--mono);color:var(--muted)}
+.tier{margin:0 0 10px}
+.tier-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:4px}
+.tier-h b{font:600 13px var(--sans)}
+.tier-h span{font:400 12px var(--sans);color:var(--muted)}
+.tabrow{display:flex;gap:6px;flex-wrap:wrap}
+.pri{font:600 11px var(--mono);padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.pri.must{background:color-mix(in srgb,var(--bad) 14%,var(--surface));color:var(--ink);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+.pri.imp{background:color-mix(in srgb,var(--warn) 18%,var(--surface));color:var(--ink)}
+#plan ol{margin:6px 0 0;padding-left:20px}
+#plan li{margin:4px 0;max-width:none}
+.tabs{margin:10px 0 14px}
+.tabs button{font:500 13px var(--sans);padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tabs button:hover{border-color:var(--accent)}
+.tabs button.sel{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.tabs button small{font:500 11px var(--mono);color:var(--muted);margin-left:6px}
+.fam .famh{font:600 20px var(--serif,var(--sans));margin:4px 0 4px}
+.fam .famline{font:500 13px var(--mono);color:var(--muted);margin:0 0 6px;max-width:none}
+.fam .famex{font:600 15px var(--sans);margin:18px 0 4px}
+details.fd{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:8px 0;padding:8px 14px}
+details.fd summary{cursor:pointer;font:600 14px var(--sans)}
+details.fd ul,details.fd ol{margin:8px 0 4px;padding-left:20px}
+details.fd li{margin:4px 0;max-width:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.chips button{width:40px;height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:500 14px var(--mono);cursor:pointer;position:relative}
+.chips button.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.chips button.ok{background:color-mix(in srgb,var(--good) 18%,var(--surface))}
+.chips button.hard{background:color-mix(in srgb,var(--warn) 22%,var(--surface))}
+.chips button.fail{background:color-mix(in srgb,var(--bad) 18%,var(--surface))}
+.chips button small{position:absolute;right:3px;bottom:1px;font-size:8px;color:var(--muted)}
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.ex-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.lvl{font:600 11px var(--mono);padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.ex .stmt{font-size:17px;margin:6px 0 14px}
+.ex .stmt p{max-width:none}
+.reveal{border-left:3px solid var(--line);padding:6px 0 6px 14px;margin:10px 0}
+.reveal.hint{border-color:var(--warn)}
+.reveal.step{border-color:var(--accent)}
+.reveal.final{border-color:var(--good);background:color-mix(in srgb,var(--good) 8%,transparent)}
+.reveal .lab{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.mark{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.steps-note{font-size:13px;color:var(--muted);margin:8px 0 0}
+footer{margin-top:50px;font-size:13px;color:var(--muted)}
+@media (max-width:520px){.card,.fig,.ex{padding:12px}.chips button{width:36px;height:36px}}
+/* v2 · legibilidad: enunciado destacado, partes a) b) c) separadas, pasos numerados, botones y fichas más grandes */
+:root{--paper:#f8f9fb;--rule:#d3dae3;--tint:#eef2fb}
+:root[data-theme="dark"]{--paper:#1a222c;--rule:#33414f;--tint:#1b2638}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#1a222c;--rule:#33414f;--tint:#1b2638}}
+body{font-size:17px;line-height:1.7}
+p{max-width:66ch}
+.lead{font-size:19px}
+.mx{margin:0 .3em;padding:.1em .55em;font-size:1.06em}
+.mx-in{gap:.15em 1em}
+/* panel del ejercicio */
+.ex{background:var(--paper);border:1px solid var(--rule);border-top:4px solid var(--accent);border-radius:14px;padding:24px 28px 20px;box-shadow:0 1px 3px rgba(20,30,45,.07)}
+.ex-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.ex-meta .lvl,.ex-meta .pri{font-size:12px}
+h4.extitle{font:600 20px/1.3 var(--serif);margin:6px 0 4px;color:var(--ink)}
+.ex .same{font:400 14px/1.5 var(--sans);color:var(--muted);margin:0 0 14px}
+.ex .stmt{background:var(--tint);border:1px solid color-mix(in srgb,var(--accent) 22%,var(--rule));border-left:5px solid var(--accent);border-radius:10px;padding:16px 20px;margin:14px 0 18px;font-size:18px}
+.ex .stmt .intro{font-size:19px;line-height:1.7;margin:0 0 12px;max-width:none}
+.ex .stmt .intro:last-child{margin-bottom:0}
+.ex .stmt .part{display:grid;grid-template-columns:34px 1fr;gap:4px;align-items:baseline;margin:0 0 10px;font-size:18px;line-height:1.75}
+.ex .stmt .part:last-child{margin-bottom:0}
+.ex .stmt .pl{font:600 16px var(--mono);color:var(--accent)}
+.ex .stmt .part>div{max-width:none}
+/* pistas y pasos */
+.reveal{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;border:0;border-radius:10px;padding:12px 14px;margin:12px 0;background:color-mix(in srgb,var(--accent) 5%,var(--paper));border:1px solid color-mix(in srgb,var(--accent) 18%,var(--rule))}
+.reveal.hint{background:color-mix(in srgb,var(--warn) 9%,var(--paper));border-color:color-mix(in srgb,var(--warn) 35%,var(--rule))}
+.reveal.final{background:color-mix(in srgb,var(--good) 10%,var(--paper));border-color:color-mix(in srgb,var(--good) 40%,var(--rule))}
+.reveal .num{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font:600 14px var(--mono)}
+.reveal.hint .num{background:var(--warn)}
+.reveal.final .num{background:var(--good)}
+:root[data-theme="dark"] .reveal .num{color:#0b1220}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .reveal .num{color:#0b1220}}
+.reveal .body{font-size:17px;line-height:1.85;min-width:0}
+.reveal .lab{display:block;font:600 11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:2px 0 3px}
+/* botones y fichas */
+.btns{gap:10px;margin:14px 0 6px}
+button.b{font:500 15px var(--sans);padding:10px 16px;min-height:42px;border-radius:10px}
+.mark{gap:10px;margin-top:18px;padding-top:16px}
+.mark button.b{min-height:40px}
+.chips{gap:8px;margin:10px 0 18px}
+.chips button{width:46px;height:46px;border-radius:10px;font-size:15px;border-width:2px}
+.chips button small{font-size:11px;right:4px;bottom:2px}
+.steps-note{font-size:14px;margin:10px 0 0}
+/* apartados */
+.fam .famh{font:600 26px/1.2 var(--serif);margin:8px 0 6px}
+.fam .famline{font:500 13px/1.6 var(--mono);margin:0 0 10px}
+.fam .famex{font:600 17px var(--sans);margin:24px 0 6px}
+details.fd{padding:10px 16px;border-radius:12px}
+details.fd summary{font:600 15px var(--sans)}
+details.fd li{font-size:16px;line-height:1.65}
+.tabs button{font:500 14px var(--sans);padding:8px 14px}
+.tier-h b{font:600 14px var(--sans)}
+.tier-h span{font-size:13px}
+@media (max-width:520px){
+  .ex{padding:16px 14px 14px}
+  .ex .stmt{padding:12px 12px 12px 14px;font-size:17px}
+  .ex .stmt .intro{font-size:18px}
+  .ex .stmt .part{grid-template-columns:28px 1fr;font-size:17px}
+  .reveal{grid-template-columns:28px 1fr;gap:10px;padding:10px 10px}
+  .reveal .num{width:26px;height:26px;font-size:13px}
+  .reveal .body{font-size:16.5px}
+  h4.extitle{font-size:18px}
+  .chips button{width:42px;height:42px}
+}
+
+/* autovalores */
+svg.pl .evl{stroke:var(--im);stroke-width:2.4;stroke-dasharray:7 5;opacity:.9}
+svg.pl .evl2{stroke:var(--nu);stroke-width:2.4;stroke-dasharray:7 5;opacity:.9}
+svg.pl .vin{stroke:var(--accent);fill:var(--accent);stroke-width:2.6}
+svg.pl .vout{stroke:var(--e1);fill:var(--e1);stroke-width:2.6}
+svg.pl .vok{stroke:var(--good);fill:var(--good);stroke-width:3.4}
+svg.pl .ell{fill:var(--accent);fill-opacity:.12;stroke:var(--accent);stroke-width:1.6}
+svg.pl .circ{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3}
+svg.pl .rt{fill:none;stroke:var(--ink);stroke-width:1.4}
+.proof{margin:10px 0;padding:10px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}
+.proof summary{cursor:pointer;font:600 15px var(--sans)}
+.proof ol{margin:8px 0 4px;padding-left:22px}.proof li{margin:4px 0}
+table.inv{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+table.inv th,table.inv td{border:1px solid var(--rule);padding:7px 10px;text-align:left}
+table.inv th{background:var(--tint);font:600 13px var(--mono)}
+table.mg{border-collapse:collapse;width:100%;font:14px var(--mono);margin-top:6px}
+table.mg th,table.mg td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+td.okc{color:var(--good);font-weight:600}td.nok{color:var(--bad);font-weight:600}
+svg.pl .cv{fill:none;stroke:var(--accent);stroke-width:2.8}
+svg.pl .cvf{fill:var(--accent);fill-opacity:.1;stroke:var(--accent);stroke-width:2.8}
+svg.pl .box{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3}
+svg.pl .lnr{stroke:var(--nu);stroke-width:2.4}
+.numin{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:8px 0}
+.numin label{font:12px var(--mono);color:var(--muted)}
+.numin input{width:100%;box-sizing:border-box;font:15px var(--mono);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+</style>
+</head>
+<body>
+<a href="./" style="position:fixed;top:10px;right:12px;z-index:9999;font:500 13px 'IBM Plex Sans',system-ui,sans-serif;background:#18223A;color:#fff;padding:6px 12px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">← AGA</a>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Álgebra y Geometría Analítica · UNNOBA · Final</div>
+  <h1>Producto interno y proyecciones, para dibujarlos y practicarlos</h1>
+  <p class="lead">Cada idea tiene un gráfico que podés mover y preguntas rápidas. Al final hay ejercicios agrupados por tipo, tal como salieron en los 21 finales que revisamos, y marcados según cuáles hacer sí o sí.</p>
+  <div class="card">
+    <h4>Qué te toca en el final</h4>
+    <p style="margin-bottom:6px">Esta unidad apareció en 19 de los 21 finales, casi siempre como un ejercicio (unos 10 puntos). Se reparte en tres pedidos que se repiten:</p>
+    <ol>
+      <li><b>Proyección ortogonal</b> de un vector sobre un subespacio (plano dado por ecuación, núcleo o imagen de una transformación, espacio generado): 10 de 21 finales.</li>
+      <li><b>Complemento ortogonal y bases ortogonales u ortonormales</b> (Gram-Schmidt): 7 de 21 finales.</li>
+      <li><b>Demostraciones cortas</b>: ortonormal ⇒ LI, S⊥ es subespacio, la proyección es lineal, ‖u − v‖ = √2, y algún verdadero o falso: 7 de 21 finales.</li>
+    </ol>
+    <p style="margin:8px 0 0"><b>Con poco tiempo:</b> la sección 6 arranca mostrando solo los «Sí o sí» (★). Con las secciones 2, 4 y 5 leídas y 12 ejercicios cubrís casi todo lo que salió.</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Secciones">
+  <a href="#s1">1 · Producto interno</a><a href="#s2">2 · Proyectar sobre un vector</a><a href="#s3">3 · Ortonormal y ortogonal</a><a href="#s4">4 · Complemento y subespacios</a><a href="#s5">5 · Gram-Schmidt</a><a href="#s6">6 · Ejercicios por tipo</a><button type="button" id="themeBtn">Tema</button>
+</nav>
+
+<section class="sec" id="s1">
+  <div class="sec-n">01</div>
+  <h2>Producto interno, norma y ortogonalidad</h2>
+  <p>En ℝⁿ el producto interno es <code>⟨u, v⟩ = u₁v₁ + u₂v₂ + … + uₙvₙ</code>. De ahí salen la norma <code>‖u‖ = √⟨u, u⟩</code>, el ángulo y la ortogonalidad.</p>
+  <div class="card def"><h4>Lo que vas a usar siempre</h4>
+    <p style="margin:0 0 6px"><b>u ⊥ v</b> si y solo si <code>⟨u, v⟩ = 0</code> (el vector nulo es ortogonal a todos).</p>
+    <p style="margin:0 0 6px"><b>Ángulo:</b> <code>cos θ = ⟨u, v⟩ / (‖u‖·‖v‖)</code>. Si el producto es positivo el ángulo es agudo, si es negativo es obtuso.</p>
+    <p style="margin:0"><b>Norma de una suma:</b> <code>‖u + v‖² = ‖u‖² + 2⟨u, v⟩ + ‖v‖²</code>. Si u ⊥ v queda Pitágoras.</p></div>
+  <div class="fig" id="g1">
+    <p class="fig-title">Gráfico 1 · Producto interno y ángulo</p>
+    <p class="fig-sub">Arrastrá la punta de u (azul) o de v (naranja). Mirá cómo el producto interno cambia de signo al pasar los 90° y se hace 0 justo cuando son perpendiculares.</p>
+    <div class="fig-row">
+      <div class="pane"><svg class="pl" id="g1svg" viewBox="0 0 360 360" role="img" aria-label="Dos vectores en el plano con su ángulo"></svg></div>
+      <div class="pane"><div class="readout" id="g1out"></div><div class="ctrl" id="g1pre" style="margin-top:8px"></div></div>
+    </div>
+  </div>
+  <div class="checks" id="ck1"></div>
+</section>
+
+<section class="sec" id="s2">
+  <div class="sec-n">02</div>
+  <h2>Proyectar un vector sobre otro</h2>
+  <p>La proyección de v sobre u es el vector sobre la recta de u que está «más cerca» de v. Lo que sobra, <code>v − p</code>, es perpendicular a u.</p>
+  <div class="card def"><h4>Fórmula</h4>
+    <p style="margin:0 0 6px"><code>proy_u(v) = ⟨v, u⟩ / ⟨u, u⟩ · u</code></p>
+    <p style="margin:0">Si ‖u‖ = 1 queda <code>⟨v, u⟩·u</code>. Ojo: en general <code>proy_u(v) ≠ proy_v(u)</code>, y la que se pide siempre es sobre el vector del <b>segundo</b> lugar (el que está abajo en la fracción).</p></div>
+  <div class="fig" id="g2">
+    <p class="fig-title">Gráfico 2 · Proyección de v sobre u</p>
+    <p class="fig-sub">Movés v y u. La proyección p (verde) queda sobre la recta de u. El segmento punteado v − p es siempre perpendicular a u: comprobalo con el producto de abajo.</p>
+    <div class="fig-row">
+      <div class="pane"><svg class="pl" id="g2svg" viewBox="0 0 360 360" role="img" aria-label="Proyección de v sobre u"></svg></div>
+      <div class="pane"><div class="readout" id="g2out"></div></div>
+    </div>
+    <div class="legend"><span style="color:var(--accent)">→ v</span><span style="color:var(--e1)">→ u</span><span style="color:var(--good)">→ p = proy_u(v)</span><span>- - v − p</span></div>
+  </div>
+  <div class="checks" id="ck2"></div>
+</section>
+
+<section class="sec" id="s3">
+  <div class="sec-n">03</div>
+  <h2>Conjuntos ortogonales, ortonormales y matrices ortogonales</h2>
+  <p>Un conjunto es <b>ortogonal</b> si sus vectores son perpendiculares de a pares, y <b>ortonormal</b> si además todos miden 1. Una matriz es <b>ortogonal</b> si sus columnas son una base ortonormal; equivale a <code>Qᵗ·Q = I</code>.</p>
+  <div class="card recipe"><h4>Dos demostraciones que salieron varias veces</h4>
+    <ol style="margin:0">
+      <li><b>Ortonormal ⇒ LI.</b> Partí de <code>α₁v₁ + … + αₙvₙ = 0</code>. Hacé el producto interno de los dos miembros con un vᵢ cualquiera. Todos los términos se anulan salvo <code>αᵢ‖vᵢ‖² = αᵢ</code>, que tiene que ser 0. Como pasa para todo i, los α son 0.</li>
+      <li><b>Det de una ortogonal es ±1.</b> De <code>Q·Qᵗ = I</code> sale <code>|Q|·|Qᵗ| = 1</code>, o sea <code>|Q|² = 1</code>. (Es la misma que usás en la unidad de autovalores.)</li>
+    </ol></div>
+  <div class="fig" id="g3">
+    <p class="fig-title">Gráfico 3 · Matriz ortogonal 2×2</p>
+    <p class="fig-sub">Las columnas de Q (azul y naranja) siempre miden 1 y son perpendiculares: forman una base ortonormal. Cambiá el ángulo y probá la opción «reflejar»: el determinante pasa de 1 a −1, nunca a otro valor.</p>
+    <div class="fig-row">
+      <div class="pane"><svg class="pl" id="g3svg" viewBox="0 0 360 360" role="img" aria-label="Columnas de una matriz ortogonal"></svg></div>
+      <div class="pane"><div class="ctrl" id="g3ctl"></div><div class="readout" id="g3out"></div></div>
+    </div>
+  </div>
+  <div class="checks" id="ck3"></div>
+</section>
+
+<section class="sec" id="s4">
+  <div class="sec-n">04</div>
+  <h2>Complemento ortogonal y proyección sobre un subespacio</h2>
+  <p>El <b>complemento ortogonal</b> S⊥ son todos los vectores perpendiculares a todo vector de S. Es un subespacio, <code>dim S + dim S⊥ = dim V</code> y <code>S ∩ S⊥ = {0}</code>. Cada v se escribe de una sola manera como <code>v = proy_S(v) + proy_S⊥(v)</code> (teorema de la proyección).</p>
+  <div class="card recipe"><h4>Cuatro atajos que ahorran cuentas</h4>
+    <ol style="margin:0">
+      <li><b>S es un plano de ℝ³ dado por ax + by + cz = 0:</b> el vector normal (a, b, c) genera S⊥ y <code>proy_S(v) = v − proy_n(v)</code>. Es una sola proyección sobre un vector.</li>
+      <li><b>S está dado por una base:</b> S⊥ son los x con ⟨x, sᵢ⟩ = 0 para cada generador sᵢ. Queda un sistema homogéneo.</li>
+      <li><b>S es el núcleo o la imagen de una transformación:</b> primero escribilo como plano o como gen{…} y aplicás lo de arriba. Si S es la imagen de T(x, y) = (…) en ℝ³, los generadores son las columnas de la matriz.</li>
+      <li><b>Si tenés una base ortogonal {u₁, …, uₖ} de S</b> (por Gram-Schmidt o porque ya lo es): <code>proy_S(v) = Σ ⟨v, uᵢ⟩/⟨uᵢ, uᵢ⟩ · uᵢ</code>. Con base ortonormal queda <code>Σ ⟨v, wᵢ⟩ wᵢ</code>.</li>
+    </ol></div>
+  <div class="fig" id="g4">
+    <p class="fig-title">Gráfico 4 · Proyectar en ℝ³ sobre un plano o una recta</p>
+    <p class="fig-sub">Elegí cómo viene dado S (ecuación, dos generadores o un generador) o cargá un ejercicio de los finales. Girá la vista con los deslizadores: vas a ver que v − p (punteado) sale perpendicular al plano, o sea paralelo al vector normal.</p>
+    <div class="ctrl"><label>S viene dado como <select id="g4mode"><option value="eq">Plano ax + by + cz = 0</option><option value="gen2">Plano generado por w₁, w₂</option><option value="gen1">Recta generada por w</option></select></label></div>
+    <div class="numin" id="g4eq"><label>a<input type="number" id="g4a" value="1"></label><label>b<input type="number" id="g4b" value="1"></label><label>c<input type="number" id="g4c" value="-2"></label></div>
+    <div class="numin" id="g4g2" hidden><label>w₁ x<input type="number" id="g4w1x" value="1"></label><label>y<input type="number" id="g4w1y" value="1"></label><label>z<input type="number" id="g4w1z" value="2"></label><label>w₂ x<input type="number" id="g4w2x" value="1"></label><label>y<input type="number" id="g4w2y" value="-1"></label><label>z<input type="number" id="g4w2z" value="0"></label></div>
+    <div class="numin" id="g4g1" hidden><label>w x<input type="number" id="g4wx" value="1"></label><label>y<input type="number" id="g4wy" value="0"></label><label>z<input type="number" id="g4wz" value="-1"></label></div>
+    <div class="numin"><label>v x<input type="number" id="g4vx" value="1"></label><label>v y<input type="number" id="g4vy" value="0"></label><label>v z<input type="number" id="g4vz" value="1"></label></div>
+    <div class="ctrl" id="g4pre"></div>
+    <div class="fig-row">
+      <div class="pane"><svg class="pl" id="g4svg" viewBox="0 0 360 360" role="img" aria-label="Proyección de v sobre un plano en tres dimensiones"></svg><div class="ctrl" id="g4cam" style="margin-top:6px"></div></div>
+      <div class="pane"><div class="readout" id="g4out"></div></div>
+    </div>
+    <div class="legend"><span style="color:var(--accent)">→ v</span><span style="color:var(--good)">→ p = proy_S(v)</span><span style="color:var(--nu)">→ normal (S⊥)</span><span>- - v − p</span></div>
+  </div>
+  <div class="checks" id="ck4"></div>
+</section>
+
+<section class="sec" id="s5">
+  <div class="sec-n">05</div>
+  <h2>Gram-Schmidt: de una base cualquiera a una ortogonal</h2>
+  <p>Se usa cuando te piden una base ortogonal u ortonormal, o cuando necesitás proyectar sobre un subespacio dado por dos generadores que no son ortogonales.</p>
+  <div class="card recipe"><h4>Receta</h4>
+    <ol style="margin:0">
+      <li><code>u₁ = v₁</code>.</li>
+      <li><code>u₂ = v₂ − proy_u₁(v₂)</code>. Después podés multiplicar u₂ por un número para borrar fracciones: sigue siendo ortogonal a u₁.</li>
+      <li><code>u₃ = v₃ − proy_u₁(v₃) − proy_u₂(v₃)</code>, y así.</li>
+      <li>Para la base ortonormal, dividí cada uᵢ por su norma al final.</li>
+      <li><b>Antes de empezar:</b> mirá si los vectores ya son ortogonales (como en 2025-12). Si lo son, no hay nada que hacer.</li>
+    </ol></div>
+  <div class="fig" id="g5">
+    <p class="fig-title">Gráfico 5 · Gram-Schmidt paso a paso</p>
+    <p class="fig-sub">Escribí hasta tres vectores separados por comas (se aceptan fracciones como 1/2; en ℝ², ℝ³ o ℝ⁴). Elegí uno de los que salieron en los finales y seguí las cuentas. Con v₃ vacío se ortogonalizan solo dos.</p>
+    <div class="ctrl"><label>Ejemplo <select id="g5sel"></select></label></div>
+    <div class="numin" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label>v₁<input type="text" id="g5v1" value="1,1,0"></label><label>v₂<input type="text" id="g5v2" value="0,2,1"></label><label>v₃ (opcional)<input type="text" id="g5v3" value="-1,0,1"></label></div>
+    <div class="readout" id="g5out"></div>
+  </div>
+  <div class="checks" id="ck5"></div>
+</section>
+
+<section class="sec" id="s6">
+  <div class="sec-n">06</div>
+  <h2>Apartados por tipo de ejercicio</h2>
+  <p>Cada apartado es un tipo de pedido que salió en los finales. Probá primero en papel y después abrí las pistas y los pasos de a uno.</p>
+  <div class="card" id="plan"></div>
+  <div class="bank-head">
+    <div class="prog" id="prog"></div>
+    <div class="ctrl" style="margin:0;grid-template-columns:minmax(160px,220px)"><select id="flt" aria-label="Filtrar ejercicios"><option value="must">Solo «Sí o sí»</option><option value="imp">Sí o sí + importantes</option><option value="all">Todos</option><option value="redo">Para repetir</option></select></div>
+  </div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Apartados"></div>
+  <div class="fam" id="panel"></div>
+</section>
+
+<footer>Los resultados de los ejercicios están verificados con álgebra simbólica. Los enunciados los reescribí con mis palabras a partir de los PDF; los números son los de los finales (cuando una transformación o un subespacio no estaba completo en mis notas, lo marqué como variante). Los marcados «Variante» los armé yo con el mismo método. Lo cubierto es lo que apareció en los 21 finales; no garantiza que el próximo no traiga algo nuevo. Si algo no cierra, decímelo y lo corrijo.</footer>
+</div>
+<script>
+(function(){
+'use strict';
+const $=(s,r)=>(r||document).querySelector(s);
+const f2=n=>{let s=String(Math.round(n*100)/100);s=s.replace('-','−').replace('.',',');return s==='−0'?'0':s;};
+function frac(x){
+  if(Math.abs(x-Math.round(x))<1e-9) return f2(Math.round(x));
+  for(let d=2;d<=12;d++){const n=Math.round(x*d); if(Math.abs(x-n/d)<1e-9) return (n<0?'−':'')+Math.abs(n)+'/'+d;}
+  return f2(x);
+}
+function mx(rows){
+  const nc=rows[0].length;
+  return '<span class="mx"><span class="mx-in" style="grid-template-columns:repeat('+nc+',auto)">'+rows.flat().map(v=>'<i>'+String(v).replace(/^-/,'−')+'</i>').join('')+'</span></span>';
+}
+function mk(s){
+  return s.replace(/\{\{m:([^}]*)\}\}/g,(_,t)=>mx(t.split(';').map(r=>r.split(',').map(x=>x.trim()))));
+}
+const svgNS='http://www.w3.org/2000/svg';
+function arrowSVG(x1,y1,x2,y2,cls){
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy); if(L<1) return '';
+  const ux=dx/L,uy=dy/L,h=9,w=4.5;
+  const bx=x2-ux*h,by=y2-uy*h;
+  return '<line class="'+cls+'" x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+bx.toFixed(1)+'" y2="'+by.toFixed(1)+'"/>'+
+   '<polygon class="'+cls+'" stroke-width="1" points="'+x2.toFixed(1)+','+y2.toFixed(1)+' '+(bx-uy*w).toFixed(1)+','+(by+ux*w).toFixed(1)+' '+(bx+uy*w).toFixed(1)+','+(by-ux*w).toFixed(1)+'"/>';
+}
+function plane(S,R){const s=S/(2*R);return {S,R,s,X:x=>S/2+x*s,Y:y=>S/2-y*s};}
+function gridSVG(P,step){
+  let o='';
+  for(let k=-Math.floor(P.R);k<=Math.floor(P.R);k+=step){
+    o+='<line class="'+(k===0?'ax':'gl')+'" x1="'+P.X(k)+'" y1="'+P.Y(-P.R)+'" x2="'+P.X(k)+'" y2="'+P.Y(P.R)+'"/>';
+    o+='<line class="'+(k===0?'ax':'gl')+'" x1="'+P.X(-P.R)+'" y1="'+P.Y(k)+'" x2="'+P.X(P.R)+'" y2="'+P.Y(k)+'"/>';
+  }
+  return o;
+}
+function ln(P,p,q,cls){return '<line class="'+cls+'" x1="'+P.X(p[0]).toFixed(1)+'" y1="'+P.Y(p[1]).toFixed(1)+'" x2="'+P.X(q[0]).toFixed(1)+'" y2="'+P.Y(q[1]).toFixed(1)+'"/>';}
+function pg(P,pts,cls){return '<polygon class="'+cls+'" points="'+pts.map(p=>P.X(p[0]).toFixed(1)+','+P.Y(p[1]).toFixed(1)).join(' ')+'"/>';}
+function ar(P,a,b,cls){return arrowSVG(P.X(a[0]),P.Y(a[1]),P.X(b[0]),P.Y(b[1]),cls);}
+function tx(P,p,t,dx,dy){return '<text x="'+(P.X(p[0])+(dx||6)).toFixed(1)+'" y="'+(P.Y(p[1])+(dy||-6)).toFixed(1)+'">'+t+'</text>';}
+function svgPoint(svg,ev,P){
+  const r=svg.getBoundingClientRect();
+  const sx=(ev.clientX-r.left)/r.width*P.S, sy=(ev.clientY-r.top)/r.height*P.S;
+  return [(sx-P.S/2)/P.s,-(sy-P.S/2)/P.s];
+}
+/* algebra utilities for G3 */
+function rref(M){
+  const A=M.map(r=>r.slice()),m=A.length,n=A[0].length,piv=[];let r=0;
+  for(let c=0;c<n&&r<m;c++){
+    let p=r;for(let i=r+1;i<m;i++) if(Math.abs(A[i][c])>Math.abs(A[p][c])) p=i;
+    if(Math.abs(A[p][c])<1e-9) continue;
+    [A[r],A[p]]=[A[p],A[r]];
+    const d=A[r][c];A[r]=A[r].map(v=>v/d);
+    for(let i=0;i<m;i++) if(i!==r){const f=A[i][c];A[i]=A[i].map((v,j)=>v-f*A[r][j]);}
+    piv.push(c);r++;
+  }
+  return {A,piv};
+}
+function nullBasis(M){
+  const n=M[0].length,{A,piv}=rref(M),free=[];
+  for(let c=0;c<n;c++) if(!piv.includes(c)) free.push(c);
+  return free.map(fc=>{const v=Array(n).fill(0);v[fc]=1;piv.forEach((pc,i)=>{v[pc]=-A[i][fc];});return v;});
+}
+function vtxt(v){return '('+v.map(frac).join(', ')+')';}
+
+
+/* ===== utilidades ===== */
+const M_='−';
+function gridS(P,step){let o='';const R=Math.floor(P.R/step)*step;for(let k=-R;k<=R;k+=step){const c=k===0?'ax':'gl';o+='<line class="'+c+'" x1="'+P.X(k).toFixed(1)+'" y1="'+P.Y(-P.R).toFixed(1)+'" x2="'+P.X(k).toFixed(1)+'" y2="'+P.Y(P.R).toFixed(1)+'"/><line class="'+c+'" x1="'+P.X(-P.R).toFixed(1)+'" y1="'+P.Y(k).toFixed(1)+'" x2="'+P.X(P.R).toFixed(1)+'" y2="'+P.Y(k).toFixed(1)+'"/>';}return o;}
+function dotAt(P,p,cls,r){return '<circle class="'+cls+'" cx="'+P.X(p[0]).toFixed(1)+'" cy="'+P.Y(p[1]).toFixed(1)+'" r="'+(r||5)+'"/>';}
+function ptr(svg,P,onDown,onMove){
+  let on=false;
+  svg.addEventListener('pointerdown',e=>{on=true;try{svg.setPointerCapture(e.pointerId);}catch(_){}const p=svgPoint(svg,e,P);onDown(p);onMove(p);});
+  svg.addEventListener('pointermove',e=>{if(on)onMove(svgPoint(svg,e,P));});
+  const off=()=>{on=false;};
+  svg.addEventListener('pointerup',off);svg.addEventListener('pointercancel',off);
+}
+function rangeCtl(box,id,lab,min,max,step,val){
+  const l=document.createElement('label');l.innerHTML=lab+' <b id="'+id+'v"></b><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'">';box.appendChild(l);
+}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function snap(v,s){return Math.round(v/s)*s;}
+/* fracciones exactas [n,d] */
+function gcdi(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;}
+function Fr(n,d){d=d===undefined?1:d;if(d<0){n=-n;d=-d;}const g=gcdi(n,d);return [n/g,d/g];}
+function fa(a,b){return Fr(a[0]*b[1]+b[0]*a[1],a[1]*b[1]);}
+function fs(a,b){return Fr(a[0]*b[1]-b[0]*a[1],a[1]*b[1]);}
+function fm(a,b){return Fr(a[0]*b[0],a[1]*b[1]);}
+function fd(a,b){return Fr(a[0]*b[1],a[1]*b[0]);}
+function fz(a){return a[0]===0;}
+function ft(a){return a[1]===1?(a[0]<0?M_+Math.abs(a[0]):String(a[0])):(a[0]<0?M_:'')+Math.abs(a[0])+'/'+a[1];}
+function vdot(u,v){return u.reduce((s,x,i)=>fa(s,fm(x,v[i])),[0,1]);}
+function vsc(c,u){return u.map(x=>fm(c,x));}
+function vsub(u,v){return u.map((x,i)=>fs(x,v[i]));}
+function vadd(u,v){return u.map((x,i)=>fa(x,v[i]));}
+function vtx(u){return '('+u.map(ft).join(', ')+')';}
+function vI(u){return u.map(x=>Fr(x,1));}
+function vcross(a,b){return [fs(fm(a[1],b[2]),fm(a[2],b[1])),fs(fm(a[2],b[0]),fm(a[0],b[2])),fs(fm(a[0],b[1]),fm(a[1],b[0]))];}
+function vint(u){ // multiplica por mcm de denominadores y divide por mcd -> vector entero proporcional
+  let L=1;u.forEach(x=>{L=L/gcdi(L,x[1])*x[1];});
+  let w=u.map(x=>x[0]*(L/x[1]));let g=0;w.forEach(x=>{g=gcdi(g,x);});if(g>1)w=w.map(x=>x/g);return w;
+}
+function vnum(u){return u.map(x=>x[0]/x[1]);}
+function parseFr(s){s=s.trim().replace('−','-');if(!s)return null;const m=s.match(/^(-?\d+)\s*\/\s*(-?\d+)$/);if(m){const d=parseInt(m[2],10);return d===0?null:Fr(parseInt(m[1],10),d);}if(/^-?\d+(\.\d+)?$/.test(s)){const x=parseFloat(s);for(let d=1;d<=1000;d*=10){if(Math.abs(x*d-Math.round(x*d))<1e-9)return Fr(Math.round(x*d),d);}}return null;}
+function parseVec(s){const p=s.split(',').map(parseFr);return p.some(x=>x===null)||!p.length?null:p;}
+function eqTxt(c){let o='',nm=['x','y','z'];c.forEach((a,i)=>{if(fz(a))return;const neg=a[0]<0,ab=Fr(Math.abs(a[0]),a[1]),co=(ab[0]===1&&ab[1]===1)?'':ft(ab);o+=(o===''?(neg?M_:''):(neg?' '+M_+' ':' + '))+co+nm[i];});return (o||'0')+' = 0';}
+function normTxt(s){ // s vector entero; devuelve texto de s/||s||
+  const N=s.reduce((a,x)=>a+x*x,0),r=Math.round(Math.sqrt(N));
+  if(r*r===N)return vtx(s.map(x=>Fr(x,r)));
+  let k=1,m=N;for(let q=2;q*q<=m;q++){while(m%(q*q)===0){m/=q*q;k*=q;}}
+  const root=k>1?k+'√'+m:'√'+m;
+  return '1/'+(m===1?k:(k>1?'('+root+')':root))+' · '+vtx(vI(s));
+}
+
+/* ===== G1: producto interno y ángulo ===== */
+(function(){
+  const svg=$('#g1svg'),P=plane(360,6);
+  const st={u:[4,1],v:[1,3]};let sel='u';
+  function draw(){
+    const u=st.u,v=st.v,d=u[0]*v[0]+u[1]*v[1],nu=Math.hypot(u[0],u[1]),nv=Math.hypot(v[0],v[1]);
+    let o=gridS(P,1)+ar(P,[0,0],u,'vin')+ar(P,[0,0],v,'vout');
+    const c=nu*nv>1e-9?clamp(d/(nu*nv),-1,1):0,th=Math.acos(c);
+    const a0=Math.atan2(u[1],u[0]),a1=Math.atan2(v[1],v[0]);let da=a1-a0;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
+    if(nu>0.3&&nv>0.3){
+      if(Math.abs(Math.abs(da)-Math.PI/2)<0.02){
+        const s=0.6,e1=[Math.cos(a0)*s,Math.sin(a0)*s],e2=[Math.cos(a1)*s,Math.sin(a1)*s];
+        o+='<polyline class="dash" points="'+P.X(e1[0]).toFixed(1)+','+P.Y(e1[1]).toFixed(1)+' '+P.X(e1[0]+e2[0]).toFixed(1)+','+P.Y(e1[1]+e2[1]).toFixed(1)+' '+P.X(e2[0]).toFixed(1)+','+P.Y(e2[1]).toFixed(1)+'" style="stroke:var(--good);stroke-width:2"/>';
+      }else{
+        const r=0.9,pts=[];for(let i=0;i<=24;i++){const a=a0+da*i/24;pts.push(P.X(r*Math.cos(a)).toFixed(1)+','+P.Y(r*Math.sin(a)).toFixed(1));}
+        o+='<polyline class="dash" points="'+pts.join(' ')+'" style="stroke:var(--warn);stroke-width:2"/>';
+      }
+    }
+    o+=dotAt(P,u,'handle',9)+dotAt(P,v,'handle',9);
+    svg.innerHTML=o;
+    let t='<span class="k">u =</span> ('+f2(u[0])+' ; '+f2(u[1])+') &nbsp; <span class="k">v =</span> ('+f2(v[0])+' ; '+f2(v[1])+')<br>';
+    t+='<span class="k">⟨u, v⟩ =</span> '+f2(u[0])+'·'+f2(v[0])+' + '+f2(u[1])+'·'+f2(v[1])+' = <b>'+f2(d)+'</b><br>';
+    t+='<span class="k">‖u‖ =</span> '+f2(nu)+' &nbsp; <span class="k">‖v‖ =</span> '+f2(nv)+'<br>';
+    if(nu>1e-9&&nv>1e-9)t+='<span class="k">θ =</span> '+f2(th*180/Math.PI)+'°<br>'+(Math.abs(d)<1e-9?'<span class="chip yes">u ⊥ v</span>':(d>0?'<span class="chip no">ángulo agudo (producto &gt; 0)</span>':'<span class="chip no">ángulo obtuso (producto &lt; 0)</span>'));
+    $('#g1out').innerHTML=t;
+  }
+  ptr(svg,P,p=>{const du=Math.hypot(p[0]-st.u[0],p[1]-st.u[1]),dv=Math.hypot(p[0]-st.v[0],p[1]-st.v[1]);sel=du<=dv?'u':'v';},p=>{st[sel]=[clamp(snap(p[0],0.5),-5.5,5.5),clamp(snap(p[1],0.5),-5.5,5.5)];draw();});
+  const pre=$('#g1pre');
+  [['Perpendiculares',[2,1],[-1,2]],['Mismo sentido',[3,1],[2,0.5]],['Opuestos',[3,1],[-3,-1]]].forEach(p=>{const b=document.createElement('button');b.type='button';b.className='b';b.textContent=p[0];b.onclick=()=>{st.u=p[1].slice();st.v=p[2].slice();draw();};pre.appendChild(b);});
+  draw();
+})();
+
+/* ===== G2: proyección sobre un vector ===== */
+(function(){
+  const svg=$('#g2svg'),P=plane(360,6);
+  const st={v:[2,4],u:[4,1]};let sel='v';
+  function draw(){
+    const v=st.v,u=st.u,uu=u[0]*u[0]+u[1]*u[1],d=v[0]*u[0]+v[1]*u[1];
+    let o=gridS(P,1);
+    if(uu>1e-9){
+      const L=9/Math.sqrt(uu);o+=ln(P,[-u[0]*L,-u[1]*L],[u[0]*L,u[1]*L],'dash');
+      const c=d/uu,p=[c*u[0],c*u[1]];
+      o+=ln(P,p,v,'dash')+ar(P,[0,0],p,'vok');
+      const w=[v[0]-p[0],v[1]-p[1]],nw=Math.hypot(w[0],w[1]),nuu=Math.sqrt(uu);
+      if(nw>0.25&&Math.hypot(p[0],p[1])>0.25){const s=0.35;
+        const ux=(c>=0?1:-1)*u[0]/nuu,uy=(c>=0?1:-1)*u[1]/nuu,wx=w[0]/nw*s,wy=w[1]/nw*s;
+        const a=[p[0]-ux*s,p[1]-uy*s],b=[a[0]+wx,a[1]+wy],cc=[p[0]+wx,p[1]+wy];
+        o+='<polyline class="dash" points="'+[a,b,cc].map(q=>P.X(q[0]).toFixed(1)+','+P.Y(q[1]).toFixed(1)).join(' ')+'" style="stroke:var(--good);stroke-width:1.6"/>';}
+    }
+    o+=ar(P,[0,0],u,'vout')+ar(P,[0,0],v,'vin')+dotAt(P,v,'handle',9)+dotAt(P,u,'handle',9);
+    svg.innerHTML=o;
+    let t='';
+    if(uu<1e-9){t='u = 0: no se puede proyectar sobre el vector nulo.';}
+    else{
+      const c=d/uu,p=[c*u[0],c*u[1]],w=[v[0]-p[0],v[1]-p[1]];
+      t='<span class="k">⟨v, u⟩ =</span> '+f2(d)+' &nbsp; <span class="k">⟨u, u⟩ =</span> '+f2(uu)+'<br><span class="k">coeficiente =</span> ⟨v,u⟩/⟨u,u⟩ = '+f2(c)+'<br><span class="k">p = proy_u(v) =</span> ('+f2(p[0])+' ; '+f2(p[1])+')<br><span class="k">v − p =</span> ('+f2(w[0])+' ; '+f2(w[1])+')<br><span class="k">⟨v − p, u⟩ =</span> <b>'+f2(Math.round(((w[0]*u[0]+w[1]*u[1])*1000))/1000)+'</b>'+(Math.abs(d)<1e-9?'<br><span class="chip yes">v ⊥ u: la proyección es el vector nulo</span>':'');
+    }
+    $('#g2out').innerHTML=t;
+  }
+  ptr(svg,P,p=>{const dv=Math.hypot(p[0]-st.v[0],p[1]-st.v[1]),du=Math.hypot(p[0]-st.u[0],p[1]-st.u[1]);sel=dv<=du?'v':'u';},p=>{st[sel]=[clamp(snap(p[0],0.5),-5.5,5.5),clamp(snap(p[1],0.5),-5.5,5.5)];draw();});
+  draw();
+})();
+
+/* ===== G3: matriz ortogonal ===== */
+(function(){
+  const svg=$('#g3svg'),P=plane(360,2),box=$('#g3ctl');
+  rangeCtl(box,'g3t','ángulo (grados)',0,360,5,30);
+  const l=document.createElement('label');l.innerHTML='<input type="checkbox" id="g3r"> reflejar (cambia el signo de la segunda columna)';box.appendChild(l);
+  function draw(){
+    const t=parseInt($('#g3t').value,10)*Math.PI/180,rf=$('#g3r').checked,c=Math.cos(t),s=Math.sin(t);
+    const c1=[c,s],c2=rf?[s,-c]:[-s,c];
+    let o=gridS(P,1);
+    const ring=[];for(let i=0;i<=72;i++){const a=i/72*2*Math.PI;ring.push(P.X(Math.cos(a)).toFixed(1)+','+P.Y(Math.sin(a)).toFixed(1));}
+    o+='<polyline class="dash" points="'+ring.join(' ')+'"/>'+ar(P,[0,0],c1,'vin')+ar(P,[0,0],c2,'vout');
+    svg.innerHTML=o;
+    $('#g3t'+'v').textContent=Math.round(t*180/Math.PI)+'°';
+    const d=c1[0]*c2[1]-c1[1]*c2[0],dot=c1[0]*c2[0]+c1[1]*c2[1];
+    const r2=x=>f2(Math.round(x*100)/100);
+    $('#g3out').innerHTML='<span class="k">Q =</span> '+mx([[r2(c1[0]),r2(c2[0])],[r2(c1[1]),r2(c2[1])]])+'<br><span class="k">‖col 1‖ =</span> '+r2(Math.hypot(c1[0],c1[1]))+' &nbsp; <span class="k">‖col 2‖ =</span> '+r2(Math.hypot(c2[0],c2[1]))+'<br><span class="k">⟨col 1, col 2⟩ =</span> '+r2(Math.abs(dot)<1e-9?0:dot)+'<br><span class="k">|Q| =</span> <b>'+(d>0?'1':M_+'1')+'</b>';
+  }
+  $('#g3t').addEventListener('input',draw);$('#g3r').addEventListener('change',draw);
+  draw();
+})();
+
+/* ===== G4: proyección en R^3 ===== */
+(function(){
+  const svg=$('#g4svg'),S=360,cam=$('#g4cam');
+  rangeCtl(cam,'g4yaw','giro',-180,180,5,-35);rangeCtl(cam,'g4pit','inclinación',-80,80,5,20);
+  const mode=$('#g4mode');
+  const rd=id=>{const x=parseFloat($(id).value);return isNaN(x)?0:Math.round(x);};
+  function proj(p,yaw,pit){
+    const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);
+    const x1=p[0]*cy-p[1]*sy,y1=p[0]*sy+p[1]*cy,z1=p[2];
+    const y2=y1*cp-z1*sp,z2=y1*sp+z1*cp;
+    return [x1,z2,y2];
+  }
+  function draw(){
+    const m=mode.value;
+    $('#g4eq').hidden=m!=='eq';$('#g4g2').hidden=m!=='gen2';$('#g4g1').hidden=m!=='gen1';
+    const v=[rd('#g4vx'),rd('#g4vy'),rd('#g4vz')].map(x=>Fr(x,1));
+    let n=null,basis=null,line=null,msg='';
+    if(m==='eq'){
+      const nn=[rd('#g4a'),rd('#g4b'),rd('#g4c')];
+      if(nn.every(x=>x===0)){$('#g4out').textContent='Con a = b = c = 0 la ecuación no define un plano.';svg.innerHTML='';return;}
+      n=vI(nn);
+      const j=nn.findIndex(x=>x!==0);basis=[];
+      for(let i=0;i<3;i++){if(i===j)continue;const b=[0,0,0];b[i]=nn[j];b[j]=-nn[i];basis.push(vI(b));}
+    }else if(m==='gen2'){
+      const w1=vI([rd('#g4w1x'),rd('#g4w1y'),rd('#g4w1z')]),w2=vI([rd('#g4w2x'),rd('#g4w2y'),rd('#g4w2z')]);
+      n=vcross(w1,w2);
+      if(n.every(fz)){$('#g4out').textContent='w₁ y w₂ son linealmente dependientes: no generan un plano.';svg.innerHTML='';return;}
+      basis=[w1,w2];
+    }else{
+      const w=vI([rd('#g4wx'),rd('#g4wy'),rd('#g4wz')]);
+      if(w.every(fz)){$('#g4out').textContent='w = 0 no genera una recta.';svg.innerHTML='';return;}
+      line=w;
+    }
+    let p,t='',pn=null;
+    if(line){
+      const c=fd(vdot(v,line),vdot(line,line));p=vsc(c,line);
+      t+='<span class="k">S = gen{'+vtx(line)+'}</span><br><b>Proyección sobre la recta:</b><br>⟨v, w⟩ = '+ft(vdot(v,line))+', ⟨w, w⟩ = '+ft(vdot(line,line))+'<br>p = ('+ft(c)+')·'+vtx(line)+' = <b>'+vtx(p)+'</b><br><span class="k">v − p =</span> '+vtx(vsub(v,p))+'<br><span class="k">⟨v − p, w⟩ =</span> '+ft(vdot(vsub(v,p),line))+'<br><span class="k">S⊥ es el plano</span> '+eqTxt(line)+'.';
+    }else{
+      const nn=vdot(n,n);
+      if(fz(nn)){$('#g4out').textContent='Vector normal nulo.';return;}
+      const c=fd(vdot(v,n),nn);pn=vsc(c,n);p=vsub(v,pn);
+      const nI=vint(n);
+      t+='<span class="k">Normal (generador de S⊥):</span> n = '+vtx(n)+(m==='gen2'?' = w₁ × w₂':'')+'<br>';
+      t+='<span class="k">Base de S:</span> '+basis.map(vtx).join(' y ')+'<br>';
+      t+='<b>Método de la normal:</b><br>⟨v, n⟩ = '+ft(vdot(v,n))+', ⟨n, n⟩ = '+ft(nn)+'<br>proy_n(v) = ('+ft(c)+')·'+vtx(n)+' = '+vtx(pn)+'<br>proy_S(v) = v − proy_n(v) = <b>'+vtx(p)+'</b><br>';
+      if(m==='gen2'){
+        const [w1,w2]=basis,u2=vsub(w2,vsc(fd(vdot(w2,w1),vdot(w1,w1)),w1)),u2I=vI(vint(u2));
+        const alt=vadd(vsc(fd(vdot(v,w1),vdot(w1,w1)),w1),fz(vdot(u2I,u2I))?vsc([0,1],w1):vsc(fd(vdot(v,u2I),vdot(u2I,u2I)),u2I));
+        t+='<b>Método de la base ortogonal:</b> u₁ = w₁, u₂ ∝ '+vtx(u2I)+'<br>proy_S(v) = ⟨v,u₁⟩/⟨u₁,u₁⟩·u₁ + ⟨v,u₂⟩/⟨u₂,u₂⟩·u₂ = <b>'+vtx(alt)+'</b>'+(alt.every((x,i)=>x[0]===p[i][0]&&x[1]===p[i][1])?' ✓ coincide':'')+'<br>';
+      }
+      t+='<span class="k">v − p =</span> '+vtx(pn)+' (paralelo a n)';
+    }
+    $('#g4out').innerHTML=t;
+    // dibujo
+    const yaw=parseInt($('#g4yaw').value,10)*Math.PI/180,pit=parseInt($('#g4pit').value,10)*Math.PI/180;
+    $('#g4yawv').textContent=$('#g4yaw').value+'°';$('#g4pitv').textContent=$('#g4pit').value+'°';
+    const vn=vnum(v),pnum=vnum(p);
+    let ext=Math.max(1,...vn.map(Math.abs),...pnum.map(Math.abs));
+    const R=ext*1.2,sc=S/2*0.8/R;
+    const X=q=>{const a=proj(q,yaw,pit);return [S/2+a[0]*sc,S/2-a[1]*sc];};
+    const L=(a,b,cls,extra)=>{const A=X(a),B=X(b);return '<line class="'+cls+'" x1="'+A[0].toFixed(1)+'" y1="'+A[1].toFixed(1)+'" x2="'+B[0].toFixed(1)+'" y2="'+B[1].toFixed(1)+'"'+(extra||'')+'/>';};
+    const AR=(b,cls)=>{const A=X([0,0,0]),B=X(b);return arrowSVG(A[0],A[1],B[0],B[1],cls);};
+    let o='';
+    ['x','y','z'].forEach((nm,i)=>{const e=[0,0,0];e[i]=R;const f=[0,0,0];f[i]=-R;o+=L(f,e,'ax');const E=X(e);o+='<text x="'+(E[0]+4).toFixed(1)+'" y="'+(E[1]-4).toFixed(1)+'" style="fill:var(--muted)">'+nm+'</text>';});
+    if(line){const w=vnum(line),nw=Math.hypot(...w),k=R*1.3/nw;o+=L([-w[0]*k,-w[1]*k,-w[2]*k],[w[0]*k,w[1]*k,w[2]*k],'evl');}
+    else{
+      let b1=vnum(basis[0]),b2=vnum(basis[1]);
+      const nb1=Math.hypot(...b1);b1=b1.map(x=>x/nb1);
+      const d12=b2[0]*b1[0]+b2[1]*b1[1]+b2[2]*b1[2];b2=b2.map((x,i)=>x-d12*b1[i]);const nb2=Math.hypot(...b2);b2=b2.map(x=>x/nb2);
+      const k=R*0.72,cor=[[1,1],[1,-1],[-1,-1],[-1,1]].map(s=>[0,1,2].map(i=>k*(s[0]*b1[i]+s[1]*b2[i])));
+      o+='<polygon points="'+cor.map(q=>{const a=X(q);return a[0].toFixed(1)+','+a[1].toFixed(1);}).join(' ')+'" style="fill:var(--accent);fill-opacity:.12;stroke:var(--accent);stroke-width:1.5"/>';
+    }
+    if(pn){const nv=vnum(n),nn2=Math.hypot(...nv),k=R*0.85/nn2;o+=L([0,0,0],nv.map(x=>x*k),'evl2');}
+    o+=L(pnum,vn,'dash');
+    o+=AR(pnum,'vok')+AR(vn,'vin');
+    const V=X(vn),Pp=X(pnum);
+    o+='<text x="'+(V[0]+5).toFixed(1)+'" y="'+(V[1]-5).toFixed(1)+'" style="fill:var(--accent);font-weight:600">v</text><text x="'+(Pp[0]+5).toFixed(1)+'" y="'+(Pp[1]+13).toFixed(1)+'" style="fill:var(--good);font-weight:600">p</text>';
+    svg.innerHTML=o;
+  }
+  ['#g4a','#g4b','#g4c','#g4w1x','#g4w1y','#g4w1z','#g4w2x','#g4w2y','#g4w2z','#g4wx','#g4wy','#g4wz','#g4vx','#g4vy','#g4vz','#g4yaw','#g4pit'].forEach(id=>$(id).addEventListener('input',draw));
+  mode.addEventListener('change',draw);
+  const pre=$('#g4pre');
+  const set=(id,v)=>{$(id).value=v;};
+  const PRE=[
+   ['2026-03 · plano x+y−2z=0, v=(1,0,1)','eq',[1,1,-2],[1,0,1]],
+   ['2025-08 · plano −x+2y+z=0, v=(0,0,2)','eq',[-1,2,1],[0,0,2]],
+   ['2025-04 · plano x−3y=0, v=(1,2,−1)','eq',[1,-3,0],[1,2,-1]],
+   ['2026-06 · núcleo x−2y+z=0, v=(−1,2,1)','eq',[1,-2,1],[-1,2,1]],
+   ['2025-12 · gen{(1,1,2),(1,−1,0)}, v=(3,1,5)','gen2',[1,1,2,1,-1,0],[3,1,5]],
+   ['2026-08 · Im(T)=gen{(2,0,1),(1,3,0)}, v=(1,−1,2)','gen2',[2,0,1,1,3,0],[1,-1,2]],
+   ['2026-02 · núcleo gen{(1,0,−1)}, v=(2,−1,1)','gen1',[1,0,-1],[2,-1,1]]
+  ];
+  PRE.forEach(p=>{
+    const b=document.createElement('button');b.type='button';b.className='b';b.textContent=p[0];
+    b.onclick=()=>{
+      mode.value=p[1];
+      if(p[1]==='eq'){set('#g4a',p[2][0]);set('#g4b',p[2][1]);set('#g4c',p[2][2]);}
+      else if(p[1]==='gen2'){['#g4w1x','#g4w1y','#g4w1z','#g4w2x','#g4w2y','#g4w2z'].forEach((id,i)=>set(id,p[2][i]));}
+      else{['#g4wx','#g4wy','#g4wz'].forEach((id,i)=>set(id,p[2][i]));}
+      set('#g4vx',p[3][0]);set('#g4vy',p[3][1]);set('#g4vz',p[3][2]);draw();
+    };
+    pre.appendChild(b);
+  });
+  draw();
+})();
+
+/* ===== G5: Gram-Schmidt ===== */
+(function(){
+  const PRE=[['Del apunte: (1,1,0), (0,2,1), (−1,0,1)','1,1,0','0,2,1','-1,0,1'],['2026-07 · S⊥ = gen{(1,5,−2), (2,1,−1)}','1,5,-2','2,1,-1',''],['2025-09 · columnas (1,−1,2), (1,1,1)','1,-1,2','1,1,1',''],['2025-06 · gen{(1,2,3), (1,0,−1)}','1,2,3','1,0,-1',''],['2025-05 · (1,2,2), (2,1,1)','1,2,2','2,1,1',''],['2024-09 · W⊥ ⊂ ℝ⁴: (1,−1,1,1), (2,−1,0,0)','1,-1,1,1','2,-1,0,0',''],['Ya son ortogonales (2025-12)','1,1,2','1,-1,0','']];
+  const sel=$('#g5sel');PRE.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p[0];sel.appendChild(o);});
+  function draw(){
+    const vs=['#g5v1','#g5v2','#g5v3'].map(i=>$(i).value).filter(s=>s.trim()!=='').map(parseVec);
+    const out=$('#g5out');
+    if(!vs.length||vs.some(v=>v===null)){out.textContent='Revisá los vectores: números o fracciones separados por comas.';return;}
+    const nd=vs[0].length;if(vs.some(v=>v.length!==nd)){out.textContent='Todos los vectores tienen que tener la misma cantidad de componentes.';return;}
+    let h='',us=[];
+    vs.forEach((v,i)=>{
+      let u=v.slice(),txt='';
+      if(i===0){txt='<b>u₁ = v₁ =</b> '+vtx(v);}
+      else{
+        let parts=[];
+        us.forEach((w,j)=>{
+          const d=vdot(v,w),ww=vdot(w,w),c=fd(d,ww);
+          txt+='⟨v'+(i+1)+', u'+(j+1)+'⟩ = '+ft(d)+', ⟨u'+(j+1)+', u'+(j+1)+'⟩ = '+ft(ww)+' ⇒ coeficiente '+ft(c)+'<br>';
+          u=vsub(u,vsc(c,w));
+        });
+        txt+='<b>u'+(i+1)+' = v'+(i+1)+' − '+us.map((w,j)=>'proy_u'+(j+1)+'(v'+(i+1)+')').join(' − ')+' =</b> '+vtx(u);
+        if(u.every(fz)){txt+='<br><span class="chip no">v'+(i+1)+' depende de los anteriores: no aporta un vector nuevo</span>';}
+        else{const s=vint(u);if(s.some((x,k)=>Fr(x,1)[0]*u[k][1]!==u[k][0]*1)){txt+='<br>Proporcional, sin fracciones: <b>'+vtx(vI(s))+'</b>';u=vI(s);}}
+      }
+      if(!u.every(fz)){us.push(u);}
+      h+='<div style="margin-bottom:8px">'+txt+'</div>';
+    });
+    h+='<div style="margin-top:6px"><span class="k">Base ortogonal:</span> {'+us.map(vtx).join(', ')+'}</div>';
+    h+='<div style="margin-top:4px"><span class="k">Base ortonormal:</span><br>'+us.map(u=>normTxt(vint(u))).join('<br>')+'</div>';
+    out.innerHTML=h;
+  }
+  sel.onchange=()=>{const p=PRE[+sel.value];$('#g5v1').value=p[1];$('#g5v2').value=p[2];$('#g5v3').value=p[3];draw();};
+  ['#g5v1','#g5v2','#g5v3'].forEach(i=>$(i).addEventListener('input',draw));
+  draw();
+})();
+
+/* ===== Preguntas rápidas ===== */
+const CHECKS={
+ ck1:[
+  {q:'u = (2, −1, 3) y v = (1, 5, 1). ¿Cuánto vale ⟨u, v⟩?',o:['0: son ortogonales','10','−10','9'],c:0,w:'⟨u,v⟩ = 2·1 + (−1)·5 + 3·1 = 2 − 5 + 3 = 0. Son ortogonales.'},
+  {q:'¿Cuánto vale ‖(3, −4)‖?',o:['−1','7','5','25'],c:2,w:'‖(3,−4)‖ = √(9 + 16) = √25 = 5.'},
+  {q:'Si ⟨u, v⟩ < 0, ¿cómo es el ángulo entre u y v?',o:['Agudo','Obtuso','Recto','No se puede saber'],c:1,w:'cos θ tiene el mismo signo que ⟨u,v⟩. Si el producto es negativo, cos θ < 0 y θ pasa de 90°.'}
+ ],
+ ck2:[
+  {q:'u = (1, 1) y v = (3, 1). ¿Cuánto vale proy_u(v)?',o:['(2, 2)','(4, 4)','(3, 1)','(1, 1)'],c:0,w:'⟨v,u⟩ = 4 y ⟨u,u⟩ = 2, así que el coeficiente es 2 y proy_u(v) = 2·(1,1) = (2,2).'},
+  {q:'Si v es ortogonal a u, ¿cuánto vale proy_u(v)?',o:['v','u','El vector nulo','No está definida'],c:2,w:'⟨v,u⟩ = 0, entonces el coeficiente es 0 y la proyección es el vector nulo. Vale también al revés.'},
+  {q:'Calculaste p = proy_u(v). ¿Cómo comprobás rápido que está bien?',o:['⟨p, u⟩ = 0','⟨v − p, u⟩ = 0','‖p‖ = ‖v‖','p = v'],c:1,w:'Lo que sobra, v − p, tiene que ser perpendicular a u. Es el control más barato.'}
+ ],
+ ck3:[
+  {q:'{(1, 1), (1, −1)}: ¿es ortogonal? ¿ortonormal?',o:['Ortogonal y ortonormal','Ortogonal pero no ortonormal (miden √2)','Ni una ni otra','Ortonormal pero no ortogonal'],c:1,w:'⟨(1,1),(1,−1)⟩ = 0, pero cada vector mide √2. Dividiendo por √2 sí quedaría ortonormal.'},
+  {q:'Q es una matriz ortogonal 3×3. ¿Qué valores puede tomar |Q|?',o:['Cualquiera','Solo 1','Solo 1 o −1','Solo 0 o 1'],c:2,w:'Q·Qᵗ = I ⇒ |Q|² = 1 ⇒ |Q| = ±1. Y ambos casos existen: rotaciones (+1) y reflexiones (−1).'},
+  {q:'En la demostración de «ortonormal ⇒ LI», ¿por qué se hace el producto interno con vᵢ?',o:['Para que todos los términos se anulen salvo uno','Para normalizar los vectores','Para que la suma sea 0','Para despejar vᵢ'],c:0,w:'Al hacer ⟨·, vᵢ⟩ los términos con j ≠ i dan 0 por ortogonalidad, y queda αᵢ‖vᵢ‖² = αᵢ = 0.'}
+ ],
+ ck4:[
+  {q:'S es el plano 2x − y + 3z = 0 de ℝ³. ¿Qué genera S⊥?',o:['(2, −1, 3)','(2, 1, 3)','(1, 0, 0)','Nada, S⊥ = {0}'],c:0,w:'El vector normal (a,b,c) = (2,−1,3) de la ecuación genera S⊥. dim S = 2 y dim S⊥ = 1.'},
+  {q:'S es un subespacio de ℝ⁵ con dim S = 2. ¿Cuánto vale dim S⊥?',o:['2','3','5','7'],c:1,w:'dim S + dim S⊥ = dim V = 5, así que dim S⊥ = 3.'},
+  {q:'S = plano x + y − 2z = 0. Para proyectar v sobre S, ¿qué te conviene?',o:['Calcular v − proy_n(v) con n = (1, 1, −2)','Buscar tres generadores','Resolver un sistema 3×3 con v','Calcular proy_v(n)'],c:0,w:'Proyectar sobre un solo vector (la normal) es mucho más corto que armar una base ortogonal del plano: proy_S(v) = v − proy_n(v).'},
+  {q:'S = gen{(1,0,0), (0,1,0)} en ℝ³. ¿Cuánto vale proy_S(2, 3, 5)?',o:['(2, 3, 5)','(2, 3, 0)','(0, 0, 5)','(2, 3, 5)/√38'],c:1,w:'Los generadores ya son ortonormales: proy = ⟨v,e₁⟩e₁ + ⟨v,e₂⟩e₂ = (2,3,0). Es «tirar» la tercera coordenada.'}
+ ],
+ ck5:[
+  {q:'Gram-Schmidt con v₁ = (1, 0, 1) y v₂ = (1, 1, 0). ¿Cuánto vale u₂?',o:['(1, 1, 0)','(1/2, 1, −1/2)','(−1, 1, 0)','(0, 1, −1)'],c:1,w:'⟨v₂,u₁⟩ = 1 y ⟨u₁,u₁⟩ = 2: u₂ = (1,1,0) − (1/2)(1,0,1) = (1/2, 1, −1/2). Controlá que ⟨u₁,u₂⟩ = 1/2 − 1/2 = 0.'},
+  {q:'Antes de aplicar Gram-Schmidt a dos vectores, ¿qué conviene mirar?',o:['Si ya son ortogonales: no hace falta nada','Si el primero mide 1','Si suman 0','Nada'],c:0,w:'Si ⟨v₁,v₂⟩ = 0 ya son una base ortogonal (pasó en 2025-12). Ahorrás toda la cuenta.'},
+  {q:'Tenés una base ortogonal {u₁, u₂}. Para hacerla ortonormal…',o:['Sumás 1 a cada vector','Dividís cada uᵢ por ‖uᵢ‖','Multiplicás por ‖uᵢ‖','Cambiás el signo de uno'],c:1,w:'Cada vector dividido por su norma mide 1 y sigue siendo ortogonal a los demás.'}
+ ]
+};
+Object.entries(CHECKS).forEach(([id,list])=>{
+  const box=$('#'+id);
+  list.forEach(it=>{
+    const d=document.createElement('div');d.className='check';
+    d.innerHTML='<div class="tag">Pregunta rápida</div><p class="q">'+mk(it.q)+'</p><div class="opts"></div><p class="why" hidden></p>';
+    const opts=$('.opts',d);
+    it.o.forEach((t,i)=>{
+      const b=document.createElement('button');b.type='button';b.className='o';b.textContent=t;
+      b.onclick=()=>{
+        [...opts.children].forEach((x,j)=>{x.disabled=true;if(j===it.c)x.classList.add('right');});
+        if(i!==it.c) b.classList.add('wrong');
+        const w=$('.why',d);w.hidden=false;w.textContent=(i===it.c?'Bien. ':'No. ')+it.w;
+      };
+      opts.appendChild(b);
+    });
+    box.appendChild(d);
+  });
+});
+
+/* ===== Ejercicios ===== */
+const EX=[];
+/* ---- PROY ---- */
+EX.push(
+{k:'PR1',fam:'PROY',lvl:1,tag:'Proyectar sobre el núcleo de una transformación (plano)',same:'Salió en 2026-06.',
+ q:`Calculá la proyección ortogonal del vector v = (−1, 2, 1) sobre el núcleo de la transformación lineal T: ℝ³ → ℝ², T(x, y, z) = (x − 2y + z, 2x − 4y + 2z).`,
+ hints:['Nu(T) son los (x, y, z) con las dos componentes en 0. Mirá si las dos ecuaciones son la misma.','Si el núcleo es un plano ax + by + cz = 0, proyectás sobre la normal (a, b, c) y restás.'],
+ steps:['Nu(T): x − 2y + z = 0 y 2x − 4y + 2z = 0. La segunda es el doble de la primera, así que el núcleo es el plano x − 2y + z = 0 (dimensión 2).',
+  'La normal del plano es n = (1, −2, 1). Genera Nu(T)⊥.',
+  'Proyecto v sobre n: ⟨v, n⟩ = −1 − 4 + 1 = −4 y ⟨n, n⟩ = 6. proy_n(v) = (−4/6)·n = (−2/3)(1, −2, 1) = (−2/3, 4/3, −2/3).',
+  'La proyección sobre el plano es lo que sobra: proy(v) = v − proy_n(v) = (−1 + 2/3, 2 − 4/3, 1 + 2/3) = (−1/3, 2/3, 5/3).',
+  'Control: ⟨proy, n⟩ = −1/3 − 4/3 + 5/3 = 0 ✓ (está en el plano) y v − proy = (−2/3, 4/3, −2/3) es paralelo a n ✓.']},
+{k:'PR2',fam:'PROY',lvl:1,tag:'Proyectar sobre un núcleo que es una recta',same:'Salió en 2026-02.',
+ q:`Calculá la proyección ortogonal del vector v = (2, −1, 1) sobre el núcleo de la transformación lineal T: ℝ³ → ℝ², T(x, y, z) = (−2x + 3y − 2z, y).`,
+ hints:['Planteá T(x, y, z) = (0, 0): la segunda ecuación te da y directamente.','Si el núcleo queda generado por un solo vector w, usás proy_w(v) = ⟨v,w⟩/⟨w,w⟩ · w.'],
+ steps:['T(x, y, z) = (0, 0) ⇒ y = 0 y −2x + 3y − 2z = 0 ⇒ −2x − 2z = 0 ⇒ z = −x.',
+  'Nu(T) = {(x, 0, −x)} = gen{(1, 0, −1)}. Es una recta (dim 1).',
+  'Con w = (1, 0, −1): ⟨v, w⟩ = 2 + 0 − 1 = 1 y ⟨w, w⟩ = 2.',
+  'proy(v) = (1/2)·(1, 0, −1) = (1/2, 0, −1/2).',
+  'Control: v − proy = (3/2, −1, 3/2) y ⟨(3/2, −1, 3/2), (1, 0, −1)⟩ = 3/2 − 3/2 = 0 ✓.']},
+{k:'PR3',fam:'PROY',lvl:1,tag:'Proyectar sobre los vectores ⟂ a uno dado',same:'Salió en 2025-04.',
+ q:`Sea M el conjunto de los vectores de ℝ³ ortogonales a w = (1, −3, 0). Calculá la proyección ortogonal de v = (1, 2, −1) sobre M.`,
+ hints:['M = {x: ⟨x, w⟩ = 0} es el plano x − 3y = 0. Su normal es w.','proy_M(v) = v − proy_w(v).'],
+ steps:['M es el plano x − 3y = 0, con normal w = (1, −3, 0). Entonces M⊥ = gen{w} y proy_M(v) = v − proy_w(v).',
+  '⟨v, w⟩ = 1 − 6 + 0 = −5 y ⟨w, w⟩ = 10. proy_w(v) = (−5/10)·w = (−1/2)(1, −3, 0) = (−1/2, 3/2, 0).',
+  'proy_M(v) = (1, 2, −1) − (−1/2, 3/2, 0) = (3/2, 1/2, −1).',
+  'Control: ⟨(3/2, 1/2, −1), (1, −3, 0)⟩ = 3/2 − 3/2 = 0 ✓.']},
+{k:'PR4',fam:'PROY',lvl:1,tag:'Proyectar sobre el plano ⟨x, w⟩ = 0',same:'Salió en 2025-08.',
+ q:`Sea M = {x ∈ ℝ³: ⟨x, (−1, 2, 1)⟩ = 0}. Calculá la proyección ortogonal de v = (0, 0, 2) sobre M.`,
+ hints:['Mismo patrón que el anterior: la normal es (−1, 2, 1).'],
+ steps:['M es el plano −x + 2y + z = 0, con normal n = (−1, 2, 1).',
+  '⟨v, n⟩ = 0 + 0 + 2 = 2 y ⟨n, n⟩ = 6. proy_n(v) = (2/6)·n = (1/3)(−1, 2, 1) = (−1/3, 2/3, 1/3).',
+  'proy_M(v) = (0, 0, 2) − (−1/3, 2/3, 1/3) = (1/3, −2/3, 5/3).',
+  'Control: ⟨(1/3, −2/3, 5/3), (−1, 2, 1)⟩ = −1/3 − 4/3 + 5/3 = 0 ✓.']},
+{k:'PR5',fam:'PROY',lvl:1,tag:'Base de W⊥ y proyección sobre el plano W',same:'Salió en 2026-03.',
+ q:`Sea W = {(x, y, z) ∈ ℝ³: x + y − 2z = 0} y v = (1, 0, 1).<br>a) Hallá una base de W⊥.<br>b) Calculá la proyección ortogonal de v sobre W.`,
+ hints:['Una base de W⊥ está en los coeficientes de la ecuación.','Para (b): proy_W(v) = v − proy_{W⊥}(v).'],
+ steps:['a) Los vectores de W son los ortogonales a (1, 1, −2), así que W⊥ = gen{(1, 1, −2)}. Una base es {(1, 1, −2)} (dim W⊥ = 3 − 2 = 1).',
+  'b) Con n = (1, 1, −2): ⟨v, n⟩ = 1 + 0 − 2 = −1 y ⟨n, n⟩ = 6. proy_n(v) = (−1/6)(1, 1, −2) = (−1/6, −1/6, 1/3).',
+  'proy_W(v) = v − proy_n(v) = (1 + 1/6, 1/6, 1 − 1/3) = (7/6, 1/6, 2/3).',
+  'Control: ⟨(7/6, 1/6, 2/3), (1, 1, −2)⟩ = 7/6 + 1/6 − 4/3 = 0 ✓.']},
+{k:'PR6',fam:'PROY',lvl:2,tag:'Proyectar sobre la imagen de una transformación',same:'Salió en 2026-08.',
+ q:`Calculá la proyección ortogonal del vector v = (1, −1, 2) sobre la imagen de la transformación lineal T: ℝ² → ℝ³, T(x, y) = (2x + y, 3y, x).`,
+ hints:['Descomponé T(x, y) = x·(…) + y·(…): las columnas de la matriz generan la imagen.','Podés ortogonalizar con Gram-Schmidt, o calcular la normal del plano con el producto vectorial y usar v − proy_n(v).'],
+ steps:['T(x, y) = x(2, 0, 1) + y(1, 3, 0). Im(T) = gen{(2, 0, 1), (1, 3, 0)} (no son proporcionales: dim 2).',
+  'Camino 1 (Gram-Schmidt). u₁ = (2, 0, 1). u₂ = (1, 3, 0) − (⟨(1,3,0), u₁⟩/⟨u₁,u₁⟩)u₁ = (1, 3, 0) − (2/5)(2, 0, 1) = (1/5, 3, −2/5) ∝ (1, 15, −2).',
+  'proy = ⟨v,u₁⟩/⟨u₁,u₁⟩·u₁ + ⟨v,u₂⟩/⟨u₂,u₂⟩·u₂. Con v = (1,−1,2): ⟨v,u₁⟩ = 4, ⟨u₁,u₁⟩ = 5; y con u₂ = (1/5, 3, −2/5): ⟨v,u₂⟩ = 1/5 − 3 − 4/5 = −18/5 y ⟨u₂,u₂⟩ = 1/25 + 9 + 4/25 = 46/5.',
+  'proy = (4/5)(2, 0, 1) + (−18/46)(1/5, 3, −2/5) = (8/5, 0, 4/5) + (−9/115, −27/23, 18/115) = (35/23, −27/23, 22/23).',
+  'Camino 2 (normal). n = (2, 0, 1) × (1, 3, 0) = (−3, 1, 6). ⟨v, n⟩ = −3 − 1 + 12 = 8 y ⟨n, n⟩ = 46. proy_n(v) = (8/46)n = (4/23)(−3, 1, 6) = (−12/23, 4/23, 24/23).',
+  'proy_Im(v) = v − proy_n(v) = (1 + 12/23, −1 − 4/23, 2 − 24/23) = (35/23, −27/23, 22/23). Coincide con el camino 1 ✓.',
+  'Atajo: si tu subespacio es un plano de ℝ³, la normal sale de un producto vectorial y casi no hay fracciones.']},
+{k:'PR7',fam:'PROY',lvl:2,tag:'Proyectar sobre una imagen (la normal sale del producto vectorial)',same:'Salió en 2026-04.',
+ q:`Calculá la proyección ortogonal de v = (−1, 2, 1) sobre la imagen de la transformación lineal T: ℝ² → ℝ³, T(x, y) = (−2x + 3y, y, x).`,
+ hints:['Los generadores de la imagen son las columnas: (−2, 0, 1) y (3, 1, 0).','Producto vectorial para la normal, y después v − proy_n(v).'],
+ steps:['T(x, y) = x(−2, 0, 1) + y(3, 1, 0). Im(T) = gen{(−2, 0, 1), (3, 1, 0)}, un plano de ℝ³.',
+  'Normal: n = (−2, 0, 1) × (3, 1, 0) = (0·0 − 1·1, 1·3 − (−2)·0, (−2)·1 − 0·3) = (−1, 3, −2).',
+  '⟨v, n⟩ = 1 + 6 − 2 = 5 y ⟨n, n⟩ = 1 + 9 + 4 = 14. proy_n(v) = (5/14)(−1, 3, −2) = (−5/14, 15/14, −10/14).',
+  'proy(v) = v − proy_n(v) = (−1 + 5/14, 2 − 15/14, 1 + 10/14) = (−9/14, 13/14, 12/7).',
+  'Control con Gram-Schmidt: u₁ = (−2, 0, 1), u₂ = (3,1,0) + (6/5)(−2,0,1) = (3/5, 1, 6/5) ∝ (3, 5, 6); proy = (3/5)u₁ + (13/70)(3, 5, 6) = (−9/14, 13/14, 12/7) ✓.']},
+{k:'PR8',fam:'PROY',lvl:2,tag:'Dimensión según un parámetro y luego proyectar',same:'Salió en 2025-12.',
+ q:`Hallá, en función de a ∈ ℝ, la dimensión del subespacio generado por {(1, 1, 2), (1, −1, 0), (1, 1, a)}. Elegí a para que la dimensión sea 2 y calculá la proyección ortogonal del vector (3, 1, 5) sobre ese subespacio.`,
+ hints:['Armá la matriz 3×3 con los vectores y calculá el determinante: te dice cuándo hay dependencia.','Antes de usar Gram-Schmidt mirá si los dos vectores que quedan ya son ortogonales.'],
+ steps:['El determinante de la matriz con filas (1,1,2), (1,−1,0), (1,1,a) es 4 − 2a. Si a ≠ 2 los tres vectores son LI: dim = 3. Si a = 2: dim = 2 (los dos primeros no son proporcionales).',
+  'Con a = 2: S = gen{(1,1,2), (1,−1,0)} (el tercero es igual al primero).',
+  'Miro si son ortogonales: ⟨(1,1,2),(1,−1,0)⟩ = 1 − 1 + 0 = 0. ¡Ya lo son! No hace falta Gram-Schmidt.',
+  'v = (3, 1, 5): ⟨v,u₁⟩ = 3 + 1 + 10 = 14 con ⟨u₁,u₁⟩ = 6; ⟨v,u₂⟩ = 3 − 1 = 2 con ⟨u₂,u₂⟩ = 2.',
+  'proy = (14/6)(1,1,2) + (2/2)(1,−1,0) = (7/3, 7/3, 14/3) + (1, −1, 0) = (10/3, 4/3, 14/3).']},
+{k:'PR9',fam:'PROY',lvl:2,tag:'Proyectar sobre el espacio columna (Gram-Schmidt)',same:'Salió en 2025-09.',
+ q:`Sea A = {{m:1,1;-1,1;2,1}}. Calculá la proyección ortogonal del vector v = (2, 0, 4) sobre el espacio columna de A.`,
+ hints:['El espacio columna es el generado por las dos columnas: (1, −1, 2) y (1, 1, 1).','No son ortogonales (producto 2). Ortogonalizalas con Gram-Schmidt.'],
+ steps:['Col(A) = gen{c₁, c₂} con c₁ = (1, −1, 2) y c₂ = (1, 1, 1). ⟨c₁, c₂⟩ = 1 − 1 + 2 = 2 ≠ 0: hay que ortogonalizar.',
+  'u₁ = c₁ = (1, −1, 2), ⟨u₁,u₁⟩ = 6. u₂ = c₂ − (2/6)u₁ = (1 − 1/3, 1 + 1/3, 1 − 2/3) = (2/3, 4/3, 1/3) ∝ (2, 4, 1), con norma² 21.',
+  '⟨v, u₁⟩ = 2 + 0 + 8 = 10 y ⟨v, (2,4,1)⟩ = 4 + 0 + 4 = 8.',
+  'proy = (10/6)(1, −1, 2) + (8/21)(2, 4, 1) = (5/3, −5/3, 10/3) + (16/21, 32/21, 8/21) = (51/21, −3/21, 78/21) = (17/7, −1/7, 26/7).',
+  'Control por la normal: n = c₁ × c₂ = (−1·1 − 2·1, 2·1 − 1·1, 1·1 − (−1)·1) = (−3, 1, 2). ⟨v,n⟩ = −6 + 0 + 8 = 2 y ⟨n,n⟩ = 14: proy = v − (2/14)n = (2 + 3/7, −1/7, 4 − 2/7) = (17/7, −1/7, 26/7) ✓.']},
+{k:'PR10',fam:'PROY',lvl:2,tag:'Proyectar sobre gen{…}: ¡v ya puede estar en el subespacio!',same:'Salió en 2025-06.',
+ q:`Sea M = gen{(1, 2, 3), (1, 0, −1)}. Calculá la proyección ortogonal de v = (1, 1, 1) sobre M.`,
+ hints:['Los generadores no son ortogonales: Gram-Schmidt, o normal con producto vectorial.','Antes de hacer cuentas, probá si v es combinación de los generadores: si lo es, la proyección es v.'],
+ steps:['Primero pruebo si v ∈ M: (1,1,1) = a(1,2,3) + b(1,0,−1). De la segunda componente 2a = 1 ⇒ a = 1/2; de la primera a + b = 1 ⇒ b = 1/2; la tercera da 3/2 − 1/2 = 1 ✓. Entonces v ∈ M.',
+  'Si v ∈ M, proy_M(v) = v = (1, 1, 1).',
+  'Control por Gram-Schmidt: u₁ = (1,2,3), u₂ = (1,0,−1) + (2/14)(1,2,3) = (8/7, 2/7, −4/7) ∝ (4, 1, −2). proy = (6/14)(1,2,3) + (3/21)(4,1,−2) = (3/7)(1,2,3) + (1/7)(4,1,−2) = (1, 1, 1) ✓.',
+  'Moraleja: si el enunciado te da un v «lindo» como (1,1,1), sospechá que cae dentro del subespacio.']},
+{k:'PR11',fam:'PROY',lvl:2,tag:'Variante: proyección sobre un plano gen{w₁, w₂}',same:'Variante mía (no es de un final).',
+ q:`Sea S = gen{(1, 1, 0), (0, 1, 1)} y v = (1, 2, 3). Calculá proy_S(v) y comprobá que v − proy_S(v) es ortogonal a S.`,
+ hints:['La normal es w₁ × w₂.'],
+ steps:['n = (1, 1, 0) × (0, 1, 1) = (1·1 − 0·1, 0·0 − 1·1, 1·1 − 1·0) = (1, −1, 1).',
+  '⟨v, n⟩ = 1 − 2 + 3 = 2 y ⟨n, n⟩ = 3. proy_n(v) = (2/3)(1, −1, 1).',
+  'proy_S(v) = (1, 2, 3) − (2/3, −2/3, 2/3) = (1/3, 8/3, 7/3).',
+  'v − proy_S(v) = (2/3, −2/3, 2/3). ⟨·, (1,1,0)⟩ = 0 y ⟨·, (0,1,1)⟩ = 0 ✓.']},
+{k:'PR12',fam:'PROY',lvl:1,tag:'Variante: descomponer v = h + p (teorema de la proyección)',same:'Variante mía, con los números del apunte.',
+ q:`Sea S = gen{(2, 1, 0)} ⊂ ℝ³ y v = (−3, 1, 2). Escribí v como suma de un vector de S y un vector de S⊥.`,
+ hints:['h = proy_S(v) y p = v − h.'],
+ steps:['⟨v, (2,1,0)⟩ = −6 + 1 + 0 = −5 y ⟨(2,1,0),(2,1,0)⟩ = 5. h = proy_S(v) = (−5/5)(2, 1, 0) = (−2, −1, 0).',
+  'p = v − h = (−3 + 2, 1 + 1, 2 − 0) = (−1, 2, 2).',
+  'Control: ⟨p, (2,1,0)⟩ = −2 + 2 + 0 = 0 ✓, así que p ∈ S⊥. Y h + p = (−3, 1, 2) = v ✓. La descomposición es única.']}
+);
+/* ---- COMPL ---- */
+EX.push(
+{k:'K1',fam:'COMPL',lvl:2,tag:'Base ortonormal de S⊥ con S dado por ecuaciones',same:'Salió en 2026-07.',
+ q:`Sea S = {(x, y, z) ∈ ℝ³: x + 5y − 2z = 0 y 2x + y − z = 0}. Hallá una base ortonormal de S⊥.`,
+ hints:['Los coeficientes de cada ecuación son vectores ortogonales a S.','dim S⊥ = 3 − dim S. Calculá primero cuántas ecuaciones independientes hay.'],
+ steps:['Las ecuaciones son ⟨(x,y,z), (1,5,−2)⟩ = 0 y ⟨(x,y,z), (2,1,−1)⟩ = 0. Los dos vectores son LI (no proporcionales), así que dim S = 1 y dim S⊥ = 2.',
+  'S⊥ = gen{(1, 5, −2), (2, 1, −1)}. Es una base, pero no es ortogonal: ⟨(1,5,−2),(2,1,−1)⟩ = 2 + 5 + 2 = 9 ≠ 0.',
+  'Gram-Schmidt: u₁ = (1, 5, −2) con ‖u₁‖² = 30. u₂ = (2,1,−1) − (9/30)(1,5,−2) = (17/10, −1/2, −2/5) ∝ (17, −5, −4).',
+  'Normas: ‖u₁‖ = √30 y ‖(17,−5,−4)‖ = √(289 + 25 + 16) = √330.',
+  'Base ortonormal de S⊥: { (1/√30)(1, 5, −2), (1/√330)(17, −5, −4) }.',
+  'Control: ⟨(1,5,−2),(17,−5,−4)⟩ = 17 − 25 + 8 = 0 ✓. (Y S = gen{(1,1,3)}, que es ⟂ a los dos: 1 + 5 − 6 = 0 y 2 + 1 − 3 = 0.)']},
+{k:'K2',fam:'COMPL',lvl:2,tag:'Complemento ortogonal en ℝ⁴ y ¿es base ortogonal?',same:'Salió en 2024-09.',
+ q:`Sea W = {x ∈ ℝ⁴: x₁ − x₂ + x₃ + x₄ = 0 y 2x₁ − x₂ = 0}. Hallá una base de W⊥ y decidí si es una base ortogonal.`,
+ hints:['Una vez más: los coeficientes de las ecuaciones son los generadores de W⊥.','Para decidir si es ortogonal, hacé el producto interno entre los vectores.'],
+ steps:['Las ecuaciones son ⟨x, (1,−1,1,1)⟩ = 0 y ⟨x, (2,−1,0,0)⟩ = 0. Son LI, así que dim W = 4 − 2 = 2 y dim W⊥ = 2.',
+  'W⊥ = gen{(1, −1, 1, 1), (2, −1, 0, 0)}, y estos dos vectores son una base de W⊥.',
+  '⟨(1,−1,1,1), (2,−1,0,0)⟩ = 2 + 1 = 3 ≠ 0. La base no es ortogonal.',
+  'Si te pidieran una ortogonal: u₁ = (1,−1,1,1) y u₂ = (2,−1,0,0) − (3/4)(1,−1,1,1) = (5/4, −1/4, −3/4, −3/4) ∝ (5, −1, −3, −3).']},
+{k:'K3',fam:'COMPL',lvl:2,tag:'S⊥ de un autoespacio',same:'Salió en 2024-08.',
+ q:`Sea A = {{m:-3,0,4;9,3,-6;3,0,1}} y S el autoespacio asociado a λ = 3. Hallá S⊥.`,
+ hints:['Primero hallá S = Nu(A − 3I).','Después buscá los vectores ortogonales a los generadores de S.'],
+ steps:['A − 3I = {{m:-6,0,4;9,0,-6;3,0,-2}}. Las tres filas son proporcionales a (3, 0, −2): una sola ecuación 3x − 2z = 0, y queda libre y.',
+  'S = {(2z/3, y, z)} = gen{(0, 1, 0), (2, 0, 3)} (dim 2: coincide con la multiplicidad de λ = 3).',
+  'S⊥: los (x,y,z) con ⟨(x,y,z),(0,1,0)⟩ = 0 y ⟨(x,y,z),(2,0,3)⟩ = 0 ⇒ y = 0 y 2x + 3z = 0.',
+  'S⊥ = gen{(−3, 0, 2)}. Es la normal de S: el plano 3x − 2z = 0 tiene normal (3, 0, −2), la misma recta.']},
+{k:'K4',fam:'COMPL',lvl:2,tag:'Base ortonormal de ℝ³ con vectores de S₁ y S₂',same:'Salió en 2025-02.',
+ q:`Sean S₁ = {(x, y, z): x − y − z = 0 y 2x − 2y + 3z = 0} y S₂ = {(x, y, z): x + y − z = 0}.<br>a) Hallá una base de S₁ e interpretala geométricamente.<br>b) ¿Existe una base ortonormal de ℝ³ con un vector en S₁ y otro en S₂? Si existe, hallala.`,
+ hints:['Restá 2 veces la primera ecuación a la segunda para encontrar z.','Buscá en S₂ un vector perpendicular al generador de S₁.'],
+ steps:['a) Resto 2·(primera) a la segunda: 5z = 0 ⇒ z = 0. Entonces x = y: S₁ = gen{(1, 1, 0)}, una recta por el origen.',
+  'b) S₂ es el plano x + y − z = 0 = gen{(1, −1, 0), (1, 0, 1)}. Busco w ∈ S₂ con ⟨w, (1,1,0)⟩ = 0: w = a(1,−1,0) + b(1,0,1) ⇒ ⟨w,(1,1,0)⟩ = a·0 + b·1 = b = 0.',
+  'Entonces w = a(1, −1, 0) y alcanza con (1, −1, 0): está en S₂ (1 − 1 − 0 = 0) y es ⟂ a (1,1,0). Existe.',
+  'Normalizo: e₁ = (1/√2)(1, 1, 0) ∈ S₁ y e₂ = (1/√2)(1, −1, 0) ∈ S₂.',
+  'El tercero lo da la ortogonalidad con los dos: e₃ = (0, 0, 1).',
+  'Base ortonormal: { (1/√2)(1,1,0), (1/√2)(1,−1,0), (0,0,1) }.']},
+{k:'K5',fam:'COMPL',lvl:3,tag:'S⊥ ∩ T: cuidado con que S sea todo ℝ³',same:'Salió en 2024-11 (enunciado reformulado).',
+ q:`Sea S = gen{(1, 2, 3), (−1, 1, 0), (0, 2, 4)} y T = {(x, y, z): 2x + y = 0 y x = z}. Hallá S⊥ ∩ T e interpretalo geométricamente.`,
+ hints:['Antes de calcular S⊥, mirá cuántos de los generadores son LI.'],
+ steps:['El determinante de la matriz con filas (1,2,3), (−1,1,0), (0,2,4) es 6 ≠ 0: los tres generadores son LI, así que S = ℝ³.',
+  'Entonces S⊥ = {0} (dim S⊥ = 3 − 3 = 0).',
+  'Por lo tanto S⊥ ∩ T = {0}.',
+  'Interpretación: T = gen{(1, −2, 1)} es una recta por el origen, y S⊥ es solo el origen: se cortan únicamente en el origen.',
+  'Moraleja: antes de ponerte a resolver sistemas para S⊥, fijate si S ya es todo el espacio.']},
+{k:'K6',fam:'COMPL',lvl:2,tag:'Dimensión con parámetro y base ortonormal del generado',same:'Salió en 2025-05.',
+ q:`Sea A = {(1, 2, 2), (2, 1, 1), (3, 3, k)}. Hallá k para que gen(A) tenga dimensión 2 y, para ese k, hallá una base ortonormal de gen(A).`,
+ hints:['El determinante de la matriz de los tres vectores debe ser 0.','Con ese k el tercer vector sobra: ortonormalizá los dos primeros.'],
+ steps:['El determinante con filas (1,2,2), (2,1,1), (3,3,k) vale 9 − 3k. Se anula con k = 3.',
+  'Con k = 3: (3, 3, 3) = (1,2,2) + (2,1,1). Los dos primeros no son proporcionales: dim = 2 y gen(A) = gen{(1,2,2), (2,1,1)}.',
+  'Gram-Schmidt: u₁ = (1,2,2) con ‖u₁‖² = 9. u₂ = (2,1,1) − (6/9)(1,2,2) = (4/3, −1/3, −1/3) ∝ (4, −1, −1) con ‖·‖² = 18.',
+  'Normalizo: w₁ = (1/3)(1, 2, 2) y w₂ = (1/√18)(4, −1, −1) = (1/(3√2))(4, −1, −1).',
+  'Control: ⟨(1,2,2),(4,−1,−1)⟩ = 4 − 2 − 2 = 0 ✓.']}
+);
+/* ---- DEM ---- */
+EX.push(
+{k:'DM1',fam:'DEM',lvl:2,tag:'Todo conjunto ortonormal es LI',same:'Salió en 2026-09, 2026-03 y 2025-05.',
+ q:`Demostrá que todo conjunto ortonormal {v₁, v₂, …, vₙ} de ℝⁿ es linealmente independiente.`,
+ hints:['Empezá por la combinación lineal igualada a cero, y hacé el producto interno con un vᵢ cualquiera.'],
+ steps:['Hipótesis: ⟨vᵢ, vⱼ⟩ = 0 si i ≠ j y ‖vᵢ‖ = 1. Tesis: la única solución de α₁v₁ + … + αₙvₙ = 0 es α₁ = … = αₙ = 0.',
+  'Tomo α₁v₁ + α₂v₂ + … + αₙvₙ = 0 y fijo un índice i cualquiera. Hago el producto interno con vᵢ en los dos miembros: ⟨α₁v₁ + … + αₙvₙ, vᵢ⟩ = ⟨0, vᵢ⟩ = 0.',
+  'Por linealidad del producto interno: α₁⟨v₁, vᵢ⟩ + … + αᵢ⟨vᵢ, vᵢ⟩ + … + αₙ⟨vₙ, vᵢ⟩ = 0.',
+  'Por ortogonalidad todos los ⟨vⱼ, vᵢ⟩ con j ≠ i valen 0, y ⟨vᵢ, vᵢ⟩ = ‖vᵢ‖² = 1. Queda αᵢ·1 = 0, o sea αᵢ = 0.',
+  'Como i era cualquiera, todos los coeficientes son 0. Por lo tanto el conjunto es LI. ∎']},
+{k:'DM2',fam:'DEM',lvl:2,tag:'El complemento ortogonal S⊥ es un subespacio',same:'Salió en 2025-06.',
+ q:`Sea S un subespacio de ℝⁿ. Demostrá que S⊥ = {v ∈ ℝⁿ: ⟨v, s⟩ = 0 para todo s ∈ S} es un subespacio de ℝⁿ.`,
+ hints:['Tres cosas: el nulo está, es cerrado para la suma, es cerrado para el producto por escalar. Usá las propiedades del producto interno.'],
+ steps:['Nulo: ⟨0, s⟩ = 0 para todo s ∈ S, así que 0 ∈ S⊥.',
+  'Suma: si v, w ∈ S⊥ entonces ⟨v, s⟩ = 0 y ⟨w, s⟩ = 0 para todo s ∈ S. Luego ⟨v + w, s⟩ = ⟨v, s⟩ + ⟨w, s⟩ = 0 + 0 = 0 para todo s, y v + w ∈ S⊥.',
+  'Escalar: si v ∈ S⊥ y α ∈ ℝ, ⟨αv, s⟩ = α⟨v, s⟩ = α·0 = 0 para todo s, y αv ∈ S⊥.',
+  'Cumple las tres condiciones: S⊥ es subespacio de ℝⁿ. ∎']},
+{k:'DM3',fam:'DEM',lvl:3,tag:'La proyección ortogonal sobre S es una transformación lineal',same:'Salió en 2025-11.',
+ q:`Sea S un subespacio de ℝⁿ con una base ortonormal {w₁, …, wₖ}. Demostrá que la proyección ortogonal P: ℝⁿ → ℝⁿ, P(v) = proy_S(v), es una transformación lineal.`,
+ hints:['Usá la fórmula P(v) = ⟨v, w₁⟩w₁ + … + ⟨v, wₖ⟩wₖ y la linealidad del producto interno en el primer lugar.'],
+ steps:['Por definición P(v) = Σᵢ ⟨v, wᵢ⟩ wᵢ. Hay que probar P(u + v) = P(u) + P(v) y P(αv) = αP(v).',
+  'Aditividad: P(u + v) = Σ ⟨u + v, wᵢ⟩ wᵢ = Σ (⟨u, wᵢ⟩ + ⟨v, wᵢ⟩) wᵢ = Σ ⟨u, wᵢ⟩ wᵢ + Σ ⟨v, wᵢ⟩ wᵢ = P(u) + P(v).',
+  'Homogeneidad: P(αv) = Σ ⟨αv, wᵢ⟩ wᵢ = Σ α⟨v, wᵢ⟩ wᵢ = α Σ ⟨v, wᵢ⟩ wᵢ = αP(v).',
+  'Se cumplen las dos condiciones, así que P es una transformación lineal. ∎']},
+{k:'DM4',fam:'DEM',lvl:2,tag:'Si {u, v} es base ortonormal de ℝ², entonces ‖u − v‖ = √2',same:'Salió en 2025-03.',
+ q:`Sea B = {u, v} una base ortonormal de ℝ². Demostrá que ‖u − v‖ = √2.`,
+ hints:['Calculá ‖u − v‖² = ⟨u − v, u − v⟩ y desarrollá.'],
+ steps:['‖u − v‖² = ⟨u − v, u − v⟩ = ⟨u, u⟩ − 2⟨u, v⟩ + ⟨v, v⟩.',
+  'Por ser B ortonormal: ⟨u, u⟩ = ‖u‖² = 1, ⟨v, v⟩ = ‖v‖² = 1 y ⟨u, v⟩ = 0.',
+  'Entonces ‖u − v‖² = 1 − 0 + 1 = 2, y como la norma es no negativa, ‖u − v‖ = √2. ∎',
+  'Geométricamente: u y v son los catetos de un triángulo rectángulo con lados 1 y 1, y u − v es la hipotenusa.']},
+{k:'DM5',fam:'DEM',lvl:2,tag:'Verdadero o falso con conjuntos ortonormales',same:'Salió en 2024-11 (enunciado reformulado).',
+ q:`Sean S y H subespacios de ℝ³ con bases {u, v} y {w} respectivamente.<br>a) ¿Puede gen{u, v, w} tener dimensión 2? Justificá.<br>b) Si además {u, v, w} es ortonormal, ¿puede gen{u, v, w} tener dimensión 2? Justificá.`,
+ hints:['a) Pensá en un ejemplo donde w sea combinación de u y v.','b) Mirá qué te dice «ortonormal» sobre la independencia lineal.'],
+ steps:['a) Sí puede. Ejemplo: u = (1,0,0), v = (0,1,0), w = (1,1,0). Entonces {w} es base de H = gen{(1,1,0)} y gen{u,v,w} = gen{u,v} tiene dimensión 2.',
+  'b) No puede. Un conjunto ortonormal es LI (demostración de DM1). Entonces {u, v, w} tiene tres vectores LI y genera un espacio de dimensión 3.',
+  'Conclusión: (a) Verdadero, hay un ejemplo; (b) Falso, porque ortonormal ⇒ LI.']},
+{k:'DM6',fam:'DEM',lvl:2,tag:'Variante: ortogonales no nulos ⇒ LI',same:'Variante mía (no es de un final).',
+ q:`Sean v₁, …, vₖ vectores no nulos de ℝⁿ, ortogonales dos a dos. Demostrá que son linealmente independientes.`,
+ hints:['Es la misma demostración que ortonormal ⇒ LI, pero ahora ‖vᵢ‖² no es 1.'],
+ steps:['Parto de α₁v₁ + … + αₖvₖ = 0 y hago el producto interno con vᵢ: queda αᵢ‖vᵢ‖² = 0 (los demás términos se anulan).',
+  'Como vᵢ ≠ 0, ‖vᵢ‖² ≠ 0, y entonces αᵢ = 0. Esto es para todo i. ∎',
+  'Diferencia con el caso ortonormal: hay que usar que ‖vᵢ‖ ≠ 0, que antes salía de que valía 1.']},
+{k:'DM7',fam:'DEM',lvl:2,tag:'Variante: S ∩ S⊥ = {0}',same:'Variante mía (no es de un final).',
+ q:`Sea S un subespacio de ℝⁿ. Demostrá que S ∩ S⊥ = {0}.`,
+ hints:['Si v está en los dos, ¿qué pasa con ⟨v, v⟩?'],
+ steps:['Sea v ∈ S ∩ S⊥. Como v ∈ S⊥, es ortogonal a todo vector de S.',
+  'Pero v ∈ S, así que v es ortogonal a sí mismo: ⟨v, v⟩ = 0.',
+  '⟨v, v⟩ = ‖v‖² = 0 ⇒ v = 0. Entonces S ∩ S⊥ ⊆ {0}, y la otra inclusión es obvia porque 0 está en los dos. ∎']}
+);
+
+/* ===== Apartados por tipo de ejercicio ===== */
+EX.forEach((e,i)=>{e.id=i;});
+const FAM={
+ PROY:{name:'Proyección ortogonal sobre un subespacio',n:10,finals:'2026-08, 2026-06, 2026-04, 2026-03, 2026-02, 2025-12, 2025-09, 2025-08, 2025-06, 2025-04',
+  lead:'Te dan un vector v y un subespacio S (un plano por ecuación, el núcleo o la imagen de una transformación, o un gen{…}) y piden proy_S(v). Salió en 10 de 21 finales: es el ejercicio más repetido de la unidad. La mayoría se resuelve con una sola proyección sobre la normal.',
+  variants:['S es un plano de ℝ³ por ecuación o por «vectores ⟂ a w»: proy_S(v) = v − proy_n(v) (2026-03, 2025-08, 2025-04).','S es el núcleo de una transformación: primero escribilo como plano o como recta (2026-06, 2026-02).','S es la imagen de una transformación: los generadores son las columnas de la matriz (2026-08, 2026-04).','S = gen{…} o espacio columna: ortogonalizar con Gram-Schmidt, o normal con producto vectorial (2025-09, 2025-06, 2025-12).','Casos con truco: los generadores ya son ortogonales (2025-12) o v ya está en S (2025-06).'],
+  recipe:['Escribí S de forma explícita: si es núcleo, resolvé el sistema; si es imagen, tomá las columnas.','Si S es un plano de ℝ³, hallá la normal n (coeficientes de la ecuación, o producto vectorial de los generadores) y calculá proy_S(v) = v − ⟨v,n⟩/⟨n,n⟩·n.','Si S es una recta gen{w}: proy_S(v) = ⟨v,w⟩/⟨w,w⟩·w.','Si preferís el camino largo: Gram-Schmidt para una base ortogonal {u₁, u₂} y proy_S(v) = ⟨v,u₁⟩/⟨u₁,u₁⟩·u₁ + ⟨v,u₂⟩/⟨u₂,u₂⟩·u₂.','Controlá siempre que ⟨v − proy_S(v), generador⟩ = 0 para cada generador.'],
+  traps:['Proyectar sobre el vector normal cuando te piden sobre el plano (o al revés): proy_S(v) = v − proy_n(v).','Usar Gram-Schmidt con vectores que no son ortogonales y sumar las proyecciones sobre los originales: solo funciona con una base ortogonal.','Equivocarse en el orden en ⟨v,u⟩/⟨u,u⟩ (el denominador es el del vector sobre el que se proyecta).','Olvidar mirar si v ya está en S: la proyección es v.','Calcular proy_n(v) y entregarlo como respuesta (es la proyección sobre S⊥, no sobre S).']},
+ DEM:{name:'Demostraciones y verdadero o falso',n:7,finals:'2026-09, 2026-03, 2025-11, 2025-06, 2025-05, 2025-03, 2024-11',
+  lead:'Pocas demostraciones distintas, cortas y muy repetidas. Aprendete el esqueleto de cada una: son puntos casi regalados si las escribís con todas las justificaciones.',
+  variants:['Ortonormal ⇒ LI (2026-09, 2026-03, 2025-05).','S⊥ es subespacio (2025-06).','La proyección ortogonal es una transformación lineal (2025-11).','Si {u, v} es base ortonormal de ℝ², entonces ‖u − v‖ = √2 (2025-03).','Verdadero o falso con conjuntos ortonormales y dimensiones (2024-11).'],
+  recipe:['Escribí la hipótesis y la tesis con símbolos.','Casi todo sale de la linealidad del producto interno, de ⟨u,u⟩ = ‖u‖² y de ⟨u,v⟩ = 0 si u ⊥ v.','Justificá cada igualdad con la propiedad que usás.','Si es verdadero o falso, buscá un ejemplo numérico para el falso y una demostración corta para el verdadero.'],
+  traps:['Escribir «se ve que» sin justificar.','En «ortonormal ⇒ LI», olvidarte de fijar un índice i antes de hacer el producto interno.','Olvidar que ⟨vᵢ,vᵢ⟩ = ‖vᵢ‖² = 1 solo vale en un conjunto ortonormal (en uno ortogonal no).','En un verdadero o falso, contestar sin ejemplo o demostración.']},
+ COMPL:{name:'Complemento ortogonal y bases ortonormales',n:7,finals:'2026-07, 2026-03, 2025-05, 2025-02, 2024-11, 2024-09, 2024-08',
+  lead:'Piden S⊥ o una base ortogonal u ortonormal. Las cuentas son las mismas que en proyecciones: hallar vectores ⟂ a los generadores y, si hace falta, Gram-Schmidt.',
+  variants:['S dado por ecuaciones: S⊥ = gen de los coeficientes de las ecuaciones (2026-07, 2024-09).','S es un autoespacio: S⊥ = vectores ⟂ a sus generadores (2024-08).','Base ortonormal de un gen con un parámetro (2025-05).','Elegir vectores de dos subespacios para armar una base ortonormal de ℝ³ (2025-02).','S⊥ ∩ T: ¡mirá si S es todo ℝ³! (2024-11).'],
+  recipe:['Contá cuántas ecuaciones independientes hay: dim S⊥ = n − dim S.','Si S está dado por ecuaciones, los coeficientes de cada ecuación son generadores de S⊥.','Si S = gen{…}, S⊥ son los x con ⟨x, sᵢ⟩ = 0 para cada generador: sistema homogéneo.','Si piden base ortonormal, aplicá Gram-Schmidt y dividí por las normas al final.','Verificá ortogonalidad con el producto interno entre todos los pares.'],
+  traps:['Olvidar normalizar cuando piden base ortonormal (ortogonal no alcanza).','Contar mal la dimensión: dim S + dim S⊥ = dim V.','Aplicar Gram-Schmidt a una base que ya es ortogonal y complicarte la vida.','Confundir S con S⊥ al leer la ecuación (los coeficientes dan S⊥, no S).']}
+};
+const TIERS=[
+ {name:'Sí o sí',note:'Proyección ortogonal (10 de 21 finales) y demostraciones (7 de 21): pocas cuentas y muchos puntos.',fams:['PROY','DEM']},
+ {name:'Importante',note:'Complemento ortogonal y bases ortonormales (7 de 21): usa las mismas cuentas que proyecciones.',fams:['COMPL']}
+];
+const FAMORDER=TIERS.reduce((a,t)=>a.concat(t.fams),[]);
+const MUSTK=new Set(['PR1','PR3','PR5','PR6','PR7','PR9','DM1','DM2','DM3','DM4','K1','K2']);
+const IMPK=new Set(['PR2','PR4','PR8','PR10','K3','K4','K5','K6','DM5']);
+EX.forEach(e=>{e.pri=MUSTK.has(e.k)?'must':(IMPK.has(e.k)?'imp':'extra');});
+const PRIRANK={must:0,imp:1,extra:2};
+FAMORDER.forEach(f=>{FAM[f].ex=EX.filter(e=>e.fam===f).sort((a,b)=>PRIRANK[a.pri]-PRIRANK[b.pri]||a.lvl-b.lvl||a.id-b.id).map(e=>e.id);});
+const PRILAB={must:'Sí o sí',imp:'Importante',extra:'Si sobra tiempo'};
+
+const KEY='aga-pin-progress';
+let prog={};
+try{prog=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){prog={};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(prog));}catch(e){}}
+let famCur=FAMORDER[0],filter='must';
+const curBy={},nhBy={},nsBy={};
+FAMORDER.forEach(f=>{curBy[f]=FAM[f].ex[0];nhBy[f]=0;nsBy[f]=0;});
+const tabsEl=$('#tabs'),panel=$('#panel');
+function passes(i){return filter==='all'||(filter==='redo'?(prog[i]==='fail'||prog[i]==='hard'):(filter==='must'?EX[i].pri==='must':EX[i].pri!=='extra'));}
+function visible(){return FAM[famCur].ex.filter(passes);}
+function famDone(f){return FAM[f].ex.filter(i=>passes(i)&&(prog[i]==='ok'||prog[i]==='hard')).length;}
+function famTot(f){return FAM[f].ex.filter(passes).length;}
+function renderTabs(){
+  tabsEl.innerHTML='';
+  TIERS.forEach(t=>{
+    const g=document.createElement('div');g.className='tier';
+    g.innerHTML='<div class="tier-h"><b>'+t.name+'</b><span>'+t.note+'</span></div>';
+    const row=document.createElement('div');row.className='tabrow';
+    t.fams.forEach(f=>{
+      const b=document.createElement('button');b.type='button';b.className=f===famCur?'sel':'';
+      b.innerHTML=FAM[f].name+'<small>'+famDone(f)+'/'+famTot(f)+'</small>';
+      b.onclick=()=>{famCur=f;renderAll();};
+      row.appendChild(b);
+    });
+    g.appendChild(row);tabsEl.appendChild(g);
+  });
+  const done=Object.values(prog).filter(v=>v==='ok'||v==='hard').length,redo=Object.values(prog).filter(v=>v==='fail'||v==='hard').length;
+  $('#prog').textContent='Hechos '+done+' de '+EX.length+' · para repetir: '+redo;
+  const nm=EX.filter(e=>e.pri==='must'),ni=EX.filter(e=>e.pri==='imp');
+  const dm=nm.filter(e=>prog[e.id]==='ok'||prog[e.id]==='hard').length;
+  $('#plan').innerHTML='<h4>Plan según el tiempo que tengas</h4><ol><li><b>Sí o sí: '+nm.length+' ejercicios</b> (hechos '+dm+'). Unas '+Math.round(nm.length/3)+' horas contando ~20 minutos cada uno, es una estimación mía. Con esto cubrís lo que más salió.</li><li><b>Importantes: '+ni.length+' ejercicios.</b> Variantes que salieron en menos finales. Hacelos cuando tengas firmes los de arriba.</li><li>El resto ('+(EX.length-nm.length-ni.length)+') son calentamiento o repetición de variantes: solo si algo no te sale.</li></ol>';
+}
+function ul(a,tag){return '<'+tag+'>'+a.map(x=>'<li>'+x+'</li>').join('')+'</'+tag+'>';}
+function renderPanel(){
+  const F=FAM[famCur];
+  panel.innerHTML='<h3 class="famh">'+F.name+'</h3>'+
+   '<p class="famline"><b>Salió en '+F.n+' de 21 finales</b> · '+F.finals+'</p><p>'+F.lead+'</p>'+
+   '<details class="fd" open><summary>Variantes que pueden pedirte</summary>'+ul(F.variants,'ul')+'</details>'+
+   '<details class="fd"><summary>Receta paso a paso</summary>'+ul(F.recipe,'ol')+'</details>'+
+   '<details class="fd"><summary>Trampas frecuentes</summary>'+ul(F.traps,'ul')+'</details>'+
+   '<h4 class="famex">Ejercicios de este apartado</h4><div class="chips" id="chips"></div><div class="ex" id="exbox"></div>';
+  const v=visible();
+  if(!v.length){
+    $('#chips').innerHTML='';
+    $('#exbox').innerHTML='<p>En este apartado no hay ejercicios con el filtro actual ('+({must:'solo «Sí o sí»',imp:'«Sí o sí» + importantes',redo:'para repetir',all:'todos'}[filter])+').</p>'+(filter==='must'?'<div class="btns"><button class="b pri" type="button" id="showimp">Mostrar los importantes</button></div>':'');
+    const si=$('#showimp');if(si)si.onclick=()=>{filter='imp';$('#flt').value='imp';renderAll();};
+    return;
+  }
+  if(!v.includes(curBy[famCur])){curBy[famCur]=v[0];nhBy[famCur]=0;nsBy[famCur]=0;}
+  renderChips();renderEx();
+}
+function renderChips(){
+  const chips=$('#chips');chips.innerHTML='';
+  const all=FAM[famCur].ex;
+  visible().forEach(i=>{
+    const b=document.createElement('button');b.type='button';
+    b.className=(i===curBy[famCur]?'sel ':'')+(prog[i]||'');
+    b.innerHTML=(all.indexOf(i)+1)+'<small>'+(EX[i].pri==='must'?'★':(EX[i].pri==='imp'?'●':''))+'</small>';
+    b.setAttribute('aria-label','Ejercicio '+(all.indexOf(i)+1));
+    b.onclick=()=>{curBy[famCur]=i;nhBy[famCur]=0;nsBy[famCur]=0;renderEx();renderChips();};
+    chips.appendChild(b);
+  });
+}
+function fmtQ(q){
+  return q.split('<br>').map(p=>{
+    const m=p.match(/^\s*([a-h])\)\s*([\s\S]*)$/);
+    return m?'<div class="part"><span class="pl">'+m[1]+')</span><div>'+mk(m[2])+'</div></div>':'<p class="intro">'+mk(p)+'</p>';
+  }).join('');
+}
+function renderEx(){
+  const f=famCur,cur=curBy[f],nh=nhBy[f],ns=nsBy[f],e=EX[cur],exbox=$('#exbox'),all=FAM[f].ex,pos=all.indexOf(cur);
+  let h='<div class="ex-meta"><span class="lvl">Ejercicio '+(pos+1)+' de '+all.length+'</span><span class="pri '+e.pri+'">'+PRILAB[e.pri]+'</span></div>';
+  h+='<h4 class="extitle">'+e.tag+'</h4>';
+  if(e.same) h+='<p class="same">'+e.same+'</p>';
+  h+='<div class="stmt">'+fmtQ(e.q)+'</div>';
+  for(let i=0;i<nh;i++) h+='<div class="reveal hint"><span class="num">?</span><div class="body"><span class="lab">Pista '+(i+1)+'</span>'+mk(e.hints[i])+'</div></div>';
+  for(let i=0;i<ns;i++) h+='<div class="reveal step'+(i===e.steps.length-1?' final':'')+'"><span class="num">'+(i+1)+'</span><div class="body"><span class="lab">Paso '+(i+1)+' de '+e.steps.length+'</span>'+mk(e.steps[i])+'</div></div>';
+  h+='<div class="btns">';
+  if(nh<e.hints.length) h+='<button class="b" type="button" id="bh">'+(nh?'Otra pista':'Pedir una pista')+'</button>';
+  if(ns<e.steps.length) h+='<button class="b pri" type="button" id="bs">'+(ns?'Siguiente paso':'Ver el paso a paso')+'</button>';
+  h+='</div>';
+  if(ns===0) h+='<p class="steps-note">Intentalo en papel primero. Los pasos aparecen de a uno para que puedas comparar con lo tuyo.</p>';
+  h+='<div class="mark"><span class="prog" style="align-self:center">¿Cómo te fue?</span><button class="b" type="button" data-m="ok">Me salió solo</button><button class="b" type="button" data-m="hard">Me salió con ayuda</button><button class="b" type="button" data-m="fail">No me salió</button>'+
+     '<span style="flex:1"></span>'+(pos>0?'<button class="b" type="button" id="bp">← Anterior</button>':'')+(pos<all.length-1?'<button class="b" type="button" id="bn">Siguiente →</button>':'')+'</div>';
+  exbox.innerHTML=h;
+  const bh=$('#bh'),bs=$('#bs');
+  if(bh) bh.onclick=()=>{nhBy[f]++;renderEx();};
+  if(bs) bs.onclick=()=>{nsBy[f]++;renderEx();};
+  const go=d=>{const v=visible(),k=v.indexOf(curBy[f]);const t=v[k+d];if(t!==undefined){curBy[f]=t;nhBy[f]=0;nsBy[f]=0;renderEx();renderChips();}};
+  exbox.querySelectorAll('[data-m]').forEach(b=>{
+    if(prog[cur]===b.dataset.m)b.classList.add('on');
+    b.onclick=()=>{prog[cur]=b.dataset.m;save();renderTabs();renderChips();const v=visible(),k=v.indexOf(cur);if(k>=0&&k<v.length-1){curBy[f]=v[k+1];nhBy[f]=0;nsBy[f]=0;}renderEx();renderChips();};
+  });
+  const bp=$('#bp'),bn=$('#bn');
+  if(bp) bp.onclick=()=>go(-1);
+  if(bn) bn.onclick=()=>go(1);
+}
+function renderAll(){renderTabs();renderPanel();}
+$('#flt').addEventListener('change',e=>{filter=e.target.value;const v=visible();renderAll();});
+renderAll();
+(function(){
+  const root=document.documentElement,b=$('#themeBtn');
+  const eff=()=>root.getAttribute('data-theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  try{const s=localStorage.getItem('aga-pin-theme');if(s)root.setAttribute('data-theme',s);}catch(e){}
+  const label=()=>{b.textContent=eff()==='dark'?'Tema claro':'Tema oscuro';};
+  b.onclick=()=>{const n=eff()==='dark'?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('aga-pin-theme',n);}catch(e){}label();};
+  label();
+})();
+})();
+</script>
+</body>
+</html>

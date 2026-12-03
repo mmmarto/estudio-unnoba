@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Transformaciones lineales · Guía de final AGA (UNNOBA)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<style>
+:root{
+  --paper:#F7F9FC; --sheet:#FFFFFF; --ink:#18223A; --muted:#566079;
+  --pen:#1E4FC2; --pen-soft:#E8EFFD; --rule:#D8DFEB; --grid:#E6EBF3;
+  --warn:#A2341E; --warn-soft:#FBEDE8; --ok:#1D6B4F; --ok-soft:#E6F3EC;
+  --serif:"Newsreader","Iowan Old Style",Georgia,serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#0F1522; --sheet:#151D2E; --ink:#E4E9F3; --muted:#A3AEC4;
+    --pen:#8EAEFF; --pen-soft:#1C2A4A; --rule:#2A3550; --grid:#222C42;
+    --warn:#F29A82; --warn-soft:#3A2220; --ok:#7FD1AE; --ok-soft:#18332A;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:19px;line-height:1.62;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;background-attachment:fixed}
+a{color:var(--pen)}
+.layout{display:grid;grid-template-columns:1fr;max-width:1180px;margin:0 auto}
+@media (min-width:1040px){.layout{grid-template-columns:260px 1fr;gap:40px;padding:0 24px}}
+nav.toc{font-family:var(--sans);font-size:14.5px;padding:20px}
+@media (min-width:1040px){nav.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:40px 0}}
+nav.toc p{margin:0 0 10px;color:var(--muted);font-weight:500}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc li a{display:flex;gap:10px;padding:6px 8px;border-radius:6px;text-decoration:none;color:var(--ink);line-height:1.35}
+nav.toc li a:hover{background:var(--pen-soft)}
+nav.toc .tnum{color:var(--pen);font-weight:600;min-width:1.2em}
+nav.toc .back{display:block;margin-bottom:16px;color:var(--pen);text-decoration:none}
+main{background:var(--sheet);border-left:1px solid var(--rule);border-right:1px solid var(--rule);padding:28px 22px 80px;min-width:0}
+@media (min-width:720px){main{padding:56px 64px 100px}}
+header.cover{border-bottom:2px solid var(--ink);padding-bottom:28px;margin-bottom:12px}
+header.cover .course{font-family:var(--sans);font-size:15px;color:var(--muted);margin:0 0 14px}
+header.cover h1{font-weight:500;font-size:clamp(34px,6vw,54px);line-height:1.05;margin:0 0 18px}
+header.cover .formula{font-size:22px;color:var(--pen);margin:0}
+header.cover .meta{font-family:var(--sans);font-size:14.5px;color:var(--muted);margin:18px 0 0}
+.sec{max-width:760px;padding-top:28px}
+.sec h2{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:18px;font-family:var(--sans);font-weight:600;font-size:26px;line-height:1.2;margin:40px 0 18px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.sec h2 .num{font-family:var(--serif);font-weight:400;font-size:88px;line-height:.8;color:var(--pen)}
+.sec h3{font-family:var(--sans);font-weight:600;font-size:19px;margin:34px 0 10px}
+p{margin:0 0 14px} ul,ol{padding-left:1.3em;margin:0 0 16px} li{margin:4px 0} strong{font-weight:600}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0 18px;padding:12px 16px;background:var(--pen-soft);border-radius:8px;font-size:18px}
+.katex-display{margin:0}
+.tablewrap{overflow-x:auto;margin:10px 0 22px;border:1px solid var(--rule);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:15px;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--rule)}
+th{background:var(--pen-soft);font-weight:600} tr:last-child td{border-bottom:0}
+.box{border-left:3px solid var(--pen);padding:2px 0 4px 20px;margin:30px 0}
+.box h3{margin-top:4px}
+.box.errores{border-color:var(--warn);background:var(--warn-soft);border-radius:0 8px 8px 0;padding:14px 20px}
+.box.demo{border-color:var(--ok);background:var(--ok-soft);border-radius:0 8px 8px 0;padding:14px 20px}
+figure{margin:18px 0 24px}
+figure.diagram{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:14px;overflow-x:auto;text-align:center}
+pre.mermaid{margin:0;font-family:var(--sans);background:none}
+figure.chart{border:1px solid var(--rule);border-radius:8px;padding:16px;background:var(--sheet)}
+figcaption{font-family:var(--sans);font-size:14px;color:var(--muted);margin-top:8px}
+.bars{display:grid;grid-template-columns:minmax(150px,240px) 1fr 2em;gap:8px 12px;align-items:center;font-family:var(--sans);font-size:13.5px}
+.bars .track{background:var(--pen-soft);height:18px;border-radius:3px;overflow:hidden}
+.bars .bar{background:var(--pen);height:100%}
+.bars .bar.demo{background:var(--ok)}
+.bars .v{font-weight:600}
+.svgchart{width:100%;max-width:440px;height:auto;display:block;margin:0 auto;font-family:var(--sans)}
+.svgchart .grid{stroke:var(--grid)} .svgchart .axis{stroke:var(--muted);stroke-width:1.2}
+.svgchart .lbl{fill:var(--ink);font-size:13px} .svgchart .tick{fill:var(--muted);font-size:12px}
+.svgchart .eje{stroke:var(--pen);stroke-width:2.2} .svgchart .eje-t{fill:var(--pen);font-weight:600}
+.svgchart .perp{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 5}
+.svgchart .mirror{stroke:var(--muted);stroke-dasharray:2 4}
+.svgchart .v{stroke:var(--ink);stroke-width:1.8} .svgchart .tv{stroke:var(--warn);stroke-width:1.8;stroke-dasharray:5 4}
+.svgchart .pt{fill:var(--ink)} .svgchart .hollow{fill:var(--sheet);stroke:var(--warn);stroke-width:2}
+.svgchart .ah{fill:var(--ink)} .svgchart .ah2{fill:var(--warn)}
+details summary{cursor:pointer;color:var(--pen);font-weight:500}
+li.check{list-style:none;margin-left:-1.3em}
+li.check input{margin-right:8px;accent-color:var(--pen)}
+footer{max-width:760px;margin-top:60px;padding-top:16px;border-top:1px solid var(--rule);font-family:var(--sans);font-size:14px;color:var(--muted)}
+@media print{body{background:#fff;font-size:12pt} nav.toc{display:none} .layout{display:block} main{border:0;padding:0}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Contenido">
+<a class="back" href="./">← Volver a AGA</a>
+<p>Contenido</p>
+<ol>
+<li><a href="#s0"><span class="tnum">0</span>Cómo usar esta guía y prerequisitos</a></li>
+<li><a href="#s1"><span class="tnum">1</span>Definición de transformación lineal</a></li>
+<li><a href="#s2"><span class="tnum">2</span>Núcleo, imagen y teorema de la dimensión</a></li>
+<li><a href="#s3"><span class="tnum">3</span>Clasificación: mono, epi, iso</a></li>
+<li><a href="#s4"><span class="tnum">4</span>Matriz asociada (prioridad máxima)</a></li>
+<li><a href="#s5"><span class="tnum">5</span>Construir una TL que cumpla condiciones</a></li>
+<li><a href="#s6"><span class="tnum">6</span>Conexión con autovalores</a></li>
+<li><a href="#s7"><span class="tnum">7</span>Demostraciones que hay que saber escribir</a></li>
+<li><a href="#s8"><span class="tnum">8</span>Banco de ejercicios</a></li>
+<li><a href="#s9"><span class="tnum">9</span>Errores típicos y checklist</a></li>
+</ol>
+</nav>
+<main>
+<header class="cover">
+<p class="course">Álgebra y Geometría Analítica · UNNOBA · Guía para el examen final</p>
+<h1>Transformaciones lineales</h1>
+<p class="formula">\(T(\alpha u + \beta v) = \alpha T(u) + \beta T(v)\)</p>
+<p class="meta">Armada a partir de los 21 finales de agosto de 2024 a septiembre de 2026 y de los apuntes de la cátedra. Todos los ejemplos resueltos están verificados.</p>
+</header>
+
+<section class="sec" id="s0"><h2><span class="num" aria-hidden="true">0</span><span>Cómo usar esta guía y prerequisitos</span></h2>
+<p>Transformaciones lineales aparece en los 21 finales del proyecto, y casi siempre en 2 o 3 de los 8 ejercicios: son entre 20 y 30 de los 80 puntos. Para aprobar hacen falta 50, así que este tema solo puede sostener buena parte del examen.</p>
+<figure class="chart"><div class="bars" role="img" aria-label="Apariciones de cada tema en 21 finales">
+<span>Matriz asociada (bases B, B')</span><div class="track"><div class="bar" style="width:61.9%"></div></div><span class="v">13</span>
+<span>Clasificación mono / epi / iso</span><div class="track"><div class="bar" style="width:52.4%"></div></div><span class="v">11</span>
+<span>Núcleo e imagen</span><div class="track"><div class="bar" style="width:47.6%"></div></div><span class="v">10</span>
+<span>Construir una TL</span><div class="track"><div class="bar" style="width:23.8%"></div></div><span class="v">5</span>
+<span>Demo: Nu(T) es subespacio</span><div class="track"><div class="bar demo" style="width:19%"></div></div><span class="v">4</span>
+<span>Demo: probar que T es lineal</span><div class="track"><div class="bar demo" style="width:19%"></div></div><span class="v">4</span>
+<span>Demo: Im(T) es subespacio</span><div class="track"><div class="bar demo" style="width:14.3%"></div></div><span class="v">3</span>
+<span>Demo: inyectiva ⇔ Nu(T) = {0}</span><div class="track"><div class="bar demo" style="width:14.3%"></div></div><span class="v">3</span>
+<span>Demo: mono ⇔ epi</span><div class="track"><div class="bar demo" style="width:4.8%"></div></div><span class="v">1</span>
+</div><figcaption>Cantidad de finales (de 21, entre agosto de 2024 y septiembre de 2026) en que aparece cada tipo de ejercicio.</figcaption></figure>
+<p>Lo que más rinde por hora, en orden:</p>
+<ol>
+<li><strong>Matriz asociada en bases no canónicas</strong> (sección 4): aparece en 7 de los 8 finales de 2026 y siempre con el mismo esquema (pasar de \(A_{EB}\) o \(A_{BE}\) a \(A_{EE}\), calcular \(T(v)\), decidir si un vector está en el núcleo).</li>
+<li><strong>Clasificación con parámetro</strong> (sección 3): casi siempre se resuelve con un determinante o un rango.</li>
+<li><strong>Núcleo e imagen</strong> (sección 2): mecánico, pero hay que saberlo hacer en \(\mathbb{R}^n\), polinomios y matrices.</li>
+<li><strong>Las demostraciones</strong> (sección 7): son 10 puntos casi regalados si las tenés escritas y memorizadas. Siempre son las mismas cuatro.</li>
+<li><strong>Construir una TL</strong> (sección 5) y <strong>conexión con autovalores</strong> (sección 6).</li>
+</ol>
+<p>Cada sección tiene: definiciones, método paso a paso, ejemplos resueltos de finales reales, errores típicos. La sección 8 junta ejercicios de finales con su resultado para practicar sin mirar la resolución.</p>
+<p><strong>Formato del examen</strong> (se repite en todos): 8 ejercicios de 10 puntos, se aprueba con 50, todo debe estar justificado. Desde 2026 figura además que te pueden pedir explicar oralmente tus respuestas: no alcanza con copiar un método, hay que saber por qué funciona.</p>
+<h3>Notación de la cátedra</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Símbolo</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td>\(T : V \to W\)</td><td>Transformación del espacio \(V\) (dominio) al espacio \(W\) (codominio)</td></tr>
+<tr><td>\(Nu(T)\)</td><td>Núcleo de \(T\)</td></tr>
+<tr><td>\(Im(T)\)</td><td>Imagen de \(T\)</td></tr>
+<tr><td>\(\nu(T) = \dim Nu(T)\)</td><td>Nulidad</td></tr>
+<tr><td>\(\rho(T) = \dim Im(T)\)</td><td>Rango</td></tr>
+<tr><td>\((v)_B\) o \([v]_B\)</td><td>Coordenadas de \(v\) en la base \(B\) (vector columna)</td></tr>
+<tr><td>\(A_{BB'}\)</td><td>Matriz de \(T\) que recibe coordenadas en \(B\) y devuelve coordenadas en \(B'\)</td></tr>
+<tr><td>\(E\)</td><td>Base canónica</td></tr>
+<tr><td>\(P_2, P_3\)</td><td>Polinomios de grado \(\le 2\), \(\le 3\) (dim 3 y 4)</td></tr>
+<tr><td>\(M_2\) o \(M_{2\times 2}\)</td><td>Matrices \(2\times 2\) (dim 4)</td></tr>
+</tbody></table></div>
+<h3>Prerequisitos que la guía da por sabidos</h3>
+<p>Todo lo que sigue se apoya en estos tres puntos. Si al leer los ejemplos de abajo algún paso no te sale solo, frená ahí: es lo primero que hay que reforzar, antes que cualquier sección de TL. Los tres ejercicios del chequeo están al final de la sección 8 con su resultado.</p>
+<p><strong>1. Base y dimensión de un subespacio.</strong> Escribís la condición que define al subespacio, despejás variables, dejás las libres como parámetros y separás por parámetro.</p>
+<p>Ejemplo en \(M_2\): \(S = \{A \in M_2 : A \text{ es simétrica}\}\). Una matriz simétrica es \(\begin{pmatrix} a & b \\ b & c\end{pmatrix} = a\begin{pmatrix}1&0\\0&0\end{pmatrix} + b\begin{pmatrix}0&1\\1&0\end{pmatrix} + c\begin{pmatrix}0&0\\0&1\end{pmatrix}\). Esas tres matrices generan \(S\) y son LI, entonces son base y \(\dim S = 3\).</p>
+<p>Ejemplo en \(P_2\): \(S = \{p \in P_2 : p(1) = 0\}\). Si \(p = ax^2 + bx + c\), la condición es \(a + b + c = 0\), o sea \(c = -a - b\). Entonces \(p = a(x^2 - 1) + b(x - 1)\). Base \(\{x^2 - 1,\ x - 1\}\), \(\dim S = 2\).</p>
+<p><strong>2. Independencia lineal.</strong> Con polinomios o matrices, pasás cada vector a sus coordenadas en la base canónica y trabajás en \(\mathbb{R}^n\). Si tenés \(n\) vectores en un espacio de dimensión \(n\), son LI si y solo si el determinante de la matriz que forman es distinto de 0. Si no es cuadrada, escalonás y contás filas no nulas (rango).</p>
+<p>Ejemplo: \(\{1 - 2x,\ 3x^2,\ 2x + x^2\}\) en \(P_2\). Coordenadas en \(\{1, x, x^2\}\): \((1, -2, 0), (0, 0, 3), (0, 2, 1)\). El determinante de la matriz con esas columnas es \(-6 \neq 0\), así que son LI y forman base de \(P_2\) (final 2026-03).</p>
+<p><strong>3. Coordenadas en una base no canónica.</strong> Planteás \(v = \alpha_1 b_1 + \dots + \alpha_n b_n\), igualás componente a componente y resolvés el sistema. El resultado \((\alpha_1, \dots, \alpha_n)\) es \((v)_B\), en ese orden: si cambiás el orden de la base, cambian las coordenadas.</p>
+<p>Ejemplo (cátedra): \(v = (1, 2, 3)\), \(B = \{(1, 1, -1), (1, -1, 1), (-1, 1, 1)\}\). El sistema da \((v)_B = (3/2, 2, 5/2)\).</p>
+<p>Atajo que se usa muchísimo en TL: si \(C_{BE}\) es la matriz cuyas columnas son los vectores de \(B\), entonces \((v)_E = C_{BE}\,(v)_B\) y \((v)_B = C_{BE}^{-1}(v)_E\). En la sección 4 esto es la mitad del trabajo.</p>
+</section>
+
+<section class="sec" id="s1"><h2><span class="num" aria-hidden="true">1</span><span>Definición de transformación lineal</span></h2>
+<p>Una TL es una función entre espacios vectoriales que respeta la suma y el producto por escalar. Todo el resto del tema (núcleo, imagen, matriz asociada) sale de esas dos propiedades.</p>
+<h3>Definición</h3>
+<p>Sean \(V\) y \(W\) espacios vectoriales sobre \(\mathbb{R}\). Una función \(T : V \to W\) es una <strong>transformación lineal</strong> si cumple:</p>
+<div class="math">\[\text{(1) } T(u + v) = T(u) + T(v) \quad \forall\, u, v \in V\]</div>
+<div class="math">\[\text{(2) } T(\alpha \cdot v) = \alpha \cdot T(v) \quad \forall\, v \in V,\ \forall\, \alpha \in \mathbb{R}\]</div>
+<p>Forma equivalente en una sola condición (sirve para demostrar más rápido, pero en el final conviene probar las dos por separado, que es como lo corrige la cátedra):</p>
+<div class="math">\[T(\alpha u + \beta v) = \alpha\, T(u) + \beta\, T(v) \quad \forall\, u, v \in V,\ \forall\, \alpha, \beta \in \mathbb{R}\]</div>
+<p>Ojo con los ceros: en (1) la suma de la izquierda es la de \(V\) y la de la derecha es la de \(W\). Si \(V = P_2\) y \(W = M_2\), a la izquierda sumás polinomios y a la derecha matrices.</p>
+<h3>Propiedades que salen de la definición</h3>
+<ul>
+<li><strong>\(T(0_V) = 0_W\).</strong> Prueba: \(T(0_V) = T(0 \cdot 0_V) = 0 \cdot T(0_V) = 0_W\). Se usa en casi todas las demostraciones.</li>
+<li><strong>\(T(-v) = -T(v)\)</strong> y <strong>\(T(u - v) = T(u) - T(v)\).</strong> Sale de (2) con \(\alpha = -1\) y luego (1).</li>
+<li><strong>\(T\) respeta combinaciones lineales:</strong> \(T(\alpha_1 v_1 + \dots + \alpha_n v_n) = \alpha_1 T(v_1) + \dots + \alpha_n T(v_n)\).</li>
+</ul>
+<h3>Teorema fundamental de las TL</h3>
+<p>Si \(\{v_1, \dots, v_n\}\) es base de \(V\) y \(w_1, \dots, w_n\) son vectores cualesquiera de \(W\), existe <strong>una única</strong> TL con \(T(v_i) = w_i\). En criollo: una TL queda totalmente determinada por lo que le hace a una base.</p>
+<p>Ejemplo (cátedra): \(T(1, 0) = (5, 2)\) y \(T(0, 1) = (-1, 4)\). Como \((2, 3) = 2(1, 0) + 3(0, 1)\), resulta \(T(2, 3) = 2(5, 2) + 3(-1, 4) = (7, 16)\).</p>
+<p>Este teorema es la base de la sección 5 (construir TL) y de la matriz asociada (sección 4).</p>
+<h3>Método 1: probar que T es lineal</h3>
+<p>Plantilla que tenés que escribir tal cual en el examen:</p>
+<ol>
+<li><strong>Suma.</strong> «Sean \(u, v \in V\).» Escribís \(u\) y \(v\) genéricos (con componentes, o como polinomios o matrices genéricas). Calculás \(T(u + v)\) aplicando la fórmula a la suma, reorganizás y llegás a \(T(u) + T(v)\). Cada igualdad lleva su justificación: «por definición de \(T\)», «por propiedad distributiva», etc.</li>
+<li><strong>Escalar.</strong> «Sean \(v \in V\) y \(\alpha \in \mathbb{R}\).» Calculás \(T(\alpha v)\) y llegás a \(\alpha T(v)\).</li>
+<li><strong>Conclusión.</strong> «Como se cumplen ambas condiciones, \(T\) es una transformación lineal.»</li>
+</ol>
+<h3>Método 2: probar que T NO es lineal</h3>
+<p>Alcanza con <strong>un</strong> contraejemplo concreto, con números. Dos caminos, en este orden:</p>
+<ol>
+<li><strong>Mirá \(T(0)\).</strong> Si \(T(0_V) \neq 0_W\), ya está: \(T\) no es lineal. Es lo primero que hay que probar porque es inmediato.</li>
+<li><strong>Si \(T(0) = 0\), buscá un contraejemplo numérico</strong> para la suma o para el escalar. \(T(0) = 0\) es <strong>necesaria pero no suficiente</strong>: hay funciones que mandan el 0 al 0 y no son lineales.</li>
+</ol>
+<p>Señales de que \(T\) no es lineal: términos constantes sumados (\(x + 1\)), productos entre variables (\(xy\)), potencias (\(x^2\)), valor absoluto, raíces, determinante, norma.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+    A["¿T es lineal?"] --> B{"¿T(0) = 0?"}
+    B -- No --> C["NO es lineal<br/>(contraejemplo: v = 0)"]
+    B -- Sí --> D{"¿Hay productos, potencias,<br/>constantes, |x|, det?"}
+    D -- Sí --> E["Buscar contraejemplo<br/>numérico"]
+    D -- No --> F["Probar (1) y (2)<br/>con vectores genéricos"]</pre></figure>
+<p>El diagrama es la estrategia: primero lo barato (\(T(0)\)), después decidir si vas a demostrar o a refutar.</p>
+<h3>Tabla de casos típicos</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>T</th><th>¿Lineal?</th><th>Justificación corta</th></tr></thead>
+<tbody>
+<tr><td>\(T : P_2 \to P_2,\ T(p) = p'\) (derivada)</td><td>Sí</td><td>La derivada de una suma es la suma de las derivadas; \((\alpha p)' = \alpha p'\)</td></tr>
+<tr><td>\(T : M_2 \to M_2,\ T(X) = AX\) (\(A\) fija)</td><td>Sí</td><td>Distributiva: \(A(X + Y) = AX + AY\); \(A(kX) = k(AX)\)</td></tr>
+<tr><td>\(T : M_2 \to M_2,\ T(X) = AX - XA\)</td><td>Sí</td><td>Suma de dos TL es TL</td></tr>
+<tr><td>\(T : M_n \to M_n,\ T(X) = X^T\)</td><td>Sí</td><td>\((X + Y)^T = X^T + Y^T\); \((kX)^T = kX^T\)</td></tr>
+<tr><td>\(T : M_n \to \mathbb{R},\ T(X) = \operatorname{tr}(X)\)</td><td>Sí</td><td>La traza es suma de la diagonal</td></tr>
+<tr><td>\(T : P_2 \to \mathbb{R},\ T(p) = p(1)\) (evaluar)</td><td>Sí</td><td>\((p + q)(1) = p(1) + q(1)\)</td></tr>
+<tr><td>\(T : \mathbb{R}^3 \to \mathbb{R}^2,\ T(x, y, z) = (x, y)\)</td><td>Sí</td><td>Componentes lineales, sin constantes</td></tr>
+<tr><td>\(T : M_2 \to M_2,\ T(X) = X + A\ (A \neq 0)\)</td><td>No</td><td>\(T(0) = A \neq 0\)</td></tr>
+<tr><td>\(T(x, y) = (x + 1, y)\)</td><td>No</td><td>\(T(0, 0) = (1, 0) \neq (0, 0)\)</td></tr>
+<tr><td>\(T(x, y) = (xy, x)\)</td><td>No</td><td>\(T(0) = 0\), pero \(T(2(1,1)) = (4, 2) \neq 2T(1,1) = (2, 2)\)</td></tr>
+<tr><td>\(T : M_2 \to \mathbb{R},\ T(X) = \det X\)</td><td>No</td><td>\(\det(I + I) = 4 \neq \det I + \det I = 2\)</td></tr>
+<tr><td>\(T(x, y) = \sqrt{x^2 + y^2}\)</td><td>No</td><td>\(T(-1\cdot(1, 0)) = 1 \neq -1\cdot T(1, 0) = -1\)</td></tr>
+</tbody></table></div>
+
+<div class="box"><h3>Ejemplo de final resuelto 1: la derivada (2026-02 y 2026-06, ej. 4a)</h3>
+<p><strong>Enunciado.</strong> \(T : P_2 \to P_2\), \(T[p(x)] = p'(x)\). Demostrar que es una transformación lineal.</p>
+<p><strong>Suma.</strong> Sean \(p, q \in P_2\). Entonces \(T[p + q] = (p + q)' = p' + q' = T[p] + T[q]\). La igualdad del medio es la linealidad de la derivada.</p>
+<p><strong>Escalar.</strong> Sean \(p \in P_2\) y \(\alpha \in \mathbb{R}\). Entonces \(T[\alpha p] = (\alpha p)' = \alpha p' = \alpha T[p]\), por la regla de la constante por una función.</p>
+<p>Conclusión: \(T\) cumple ambas condiciones, es una TL.</p>
+<p>Sin citar propiedades de la derivada (más robusto si te repreguntan en el oral): \(p = ax^2 + bx + c\), \(q = a'x^2 + b'x + c'\). \(T(p) = 2ax + b\). \(p + q = (a + a')x^2 + (b + b')x + (c + c')\), entonces \(T(p + q) = 2(a + a')x + (b + b') = (2ax + b) + (2a'x + b') = T(p) + T(q)\). Igual con el escalar.</p>
+</div>
+<div class="box"><h3>Ejemplo de final resuelto 2: T(X) = A·X (2026-04, ej. 4a)</h3>
+<p><strong>Enunciado.</strong> \(T : M_{2\times2} \to M_{2\times2}\), \(T(X) = AX\) con \(A = \begin{pmatrix}2&1\\-1&0\end{pmatrix}\). Demostrar que es una TL.</p>
+<p><strong>Suma.</strong> Sean \(X, Y \in M_{2\times2}\). \(T(X + Y) = A(X + Y) = AX + AY = T(X) + T(Y)\), por la distributiva del producto de matrices.</p>
+<p><strong>Escalar.</strong> Sean \(X \in M_{2\times2}\) y \(k \in \mathbb{R}\). \(T(kX) = A(kX) = k(AX) = kT(X)\).</p>
+<p>Conclusión: \(T\) es lineal. La prueba no usa los números de \(A\): \(T(X) = AX\) es lineal para cualquier \(A\). Los números importan recién en el ítem b (isomorfismo, sección 3).</p>
+</div>
+<div class="box"><h3>Ejemplo de final resuelto 3: la proyección ortogonal (2025-11, ej. 3)</h3>
+<p><strong>Enunciado.</strong> \(B = \{u_1, u_2\}\) es base ortogonal de un subespacio \(S\). Probar que \(T(v) = \frac{\langle v, u_1\rangle}{\langle u_1, u_1\rangle}u_1 + \frac{\langle v, u_2\rangle}{\langle u_2, u_2\rangle}u_2\) es una TL.</p>
+<p><strong>Resolución.</strong> Sean \(v, w \in V\). Por la linealidad del producto interior en la primera componente, \(\langle v + w, u_i\rangle = \langle v, u_i\rangle + \langle w, u_i\rangle\). Reemplazando y distribuyendo queda \(T(v + w) = T(v) + T(w)\). Para el escalar, \(\langle \alpha v, u_i\rangle = \alpha\langle v, u_i\rangle\), y sale \(T(\alpha v) = \alpha T(v)\). La clave es saber que el producto interior es lineal en cada componente.</p>
+</div>
+<div class="box"><h3>Ejemplo de final resuelto 4: un conjunto que no es subespacio (2026-08, ej. 2)</h3>
+<p><strong>Enunciado.</strong> \(T : \mathbb{R}^n \to \mathbb{R}\) lineal. ¿Es \(S = \{v \in \mathbb{R}^n : T(v) = 1\}\) un subespacio?</p>
+<p><strong>Resolución.</strong> No. Como \(T\) es lineal, \(T(0) = 0 \neq 1\), entonces \(0 \notin S\). Todo subespacio contiene al vector nulo. Compará con \(\{v : T(v) = 0\} = Nu(T)\), que sí lo es (sección 7).</p>
+</div>
+<div class="box errores"><h3>Errores típicos</h3>
+<ul>
+<li><strong>Probar con un ejemplo numérico que \(T\) sí es lineal.</strong> Tiene que ser con vectores genéricos. Al revés sí: un solo ejemplo numérico alcanza para probar que NO es lineal.</li>
+<li><strong>Concluir linealidad solo porque \(T(0) = 0\).</strong> \(T(x, y) = (xy, x)\) manda 0 a 0 y no es lineal.</li>
+<li><strong>Olvidar alguna de las dos condiciones.</strong></li>
+<li><strong>No escribir los cuantificadores</strong> («sean \(u, v \in V\)», «sea \(\alpha \in \mathbb{R}\)»).</li>
+<li><strong>Confundir los espacios</strong>: en \(T : P_3 \to M_2\), \(T(p)\) es una matriz.</li>
+</ul>
+</div>
+</section>
+
+<section class="sec" id="s2"><h2><span class="num" aria-hidden="true">2</span><span>Núcleo, imagen y teorema de la dimensión</span></h2>
+<p>El núcleo es lo que \(T\) «aplasta» al cero; la imagen es todo lo que \(T\) alcanza. Sus dimensiones siempre suman \(\dim V\), y eso resuelve la mitad de los ejercicios de clasificación.</p>
+<h3>Definiciones</h3>
+<div class="math">\[Nu(T) = \{\, v \in V : T(v) = 0_W \,\} \subseteq V\]</div>
+<div class="math">\[Im(T) = \{\, w \in W : \exists\, v \in V \text{ tal que } T(v) = w \,\} \subseteq W\]</div>
+<ul>
+<li>\(Nu(T)\) vive en el <strong>dominio</strong> \(V\). \(Im(T)\) vive en el <strong>codominio</strong> \(W\). Confundir esto es el error más caro del tema.</li>
+<li>Ambos son subespacios (sección 7). Nunca son vacíos: \(0_V \in Nu(T)\) y \(0_W \in Im(T)\).</li>
+<li><strong>Nulidad:</strong> \(\nu(T) = \dim Nu(T)\). <strong>Rango:</strong> \(\rho(T) = \dim Im(T)\).</li>
+</ul>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+    subgraph V["Dominio V"]
+        N["Nu(T)"]
+        R["resto de V"]
+    end
+    subgraph W["Codominio W"]
+        Z["0_W"]
+        I["Im(T)"]
+    end
+    N -- T --> Z
+    R -- T --> I</pre></figure>
+<p>Todo el núcleo cae en un solo punto (\(0_W\)). La imagen es un subespacio de \(W\) que puede ser todo \(W\) (epimorfismo) o no.</p>
+<h3>Teorema de la dimensión</h3>
+<p>Si \(V\) tiene dimensión finita y \(T : V \to W\) es lineal:</p>
+<div class="math">\[\dim V = \dim Nu(T) + \dim Im(T) \qquad (\dim V = \nu(T) + \rho(T))\]</div>
+<p>Es \(\dim V\) (dominio), <strong>no</strong> \(\dim W\). Tres usos en el final:</p>
+<ol>
+<li><strong>Verificar</strong> lo que calculaste: si \(\nu + \rho \neq \dim V\), hay un error.</li>
+<li><strong>Ahorrar cálculo</strong>: si ya tenés \(\nu\), sabés cuántos vectores tiene la base de la imagen.</li>
+<li><strong>Probar imposibilidades</strong>: \(T : \mathbb{R}^4 \to \mathbb{R}^3\) nunca puede ser inyectiva, porque \(\rho \le 3\) obliga a \(\nu \ge 1\).</li>
+</ol>
+<h3>Método: base del núcleo</h3>
+<ol>
+<li>Planteá \(T(v) = 0_W\) con \(v\) genérico (en \(P_3\): \(p = ax^3 + bx^2 + cx + d\); en \(M_2\): \(X = \begin{pmatrix}a&b\\c&d\end{pmatrix}\)).</li>
+<li>Igualá componente a componente: queda un sistema homogéneo.</li>
+<li>Resolvelo, dejá las variables libres como parámetros.</li>
+<li>Reemplazá en el vector genérico y separá por parámetro: cada parámetro da un generador.</li>
+<li>Esos generadores son LI, así que son base. \(\dim Nu(T)\) = cantidad de parámetros libres.</li>
+</ol>
+<p>Si el único resultado es \(v = 0\), entonces \(Nu(T) = \{0_V\}\), \(\nu = 0\) y la base es el conjunto vacío.</p>
+<h3>Método: base de la imagen</h3>
+<p>Tres caminos. El A es el más seguro en el final.</p>
+<p><strong>A. Imagen de una base del dominio.</strong> Si \(\{v_1, \dots, v_n\}\) es base de \(V\), entonces \(Im(T) = \operatorname{gen}\{T(v_1), \dots, T(v_n)\}\). Calculás esos vectores, los pasás a coordenadas y eliminás los que sean combinación de los otros (escalonando).</p>
+<p><strong>B. Separar por variables.</strong> Escribís \(T(v)\) genérico y lo separás como suma de vectores fijos multiplicados por las variables. Después también hay que eliminar redundantes.</p>
+<p><strong>C. Ecuaciones implícitas.</strong> \(w\) está en \(Im(T)\) si el sistema \(T(v) = w\) tiene solución. Escalonás con \(w\) como término independiente: las filas que quedan \(0 = (\text{algo con } w)\) son las ecuaciones de \(Im(T)\).</p>
+<p>Ejemplo de C (cátedra): \(T(x, y, z) = (y - z, y + z, y - z)\). El sistema tiene la primera y tercera ecuación con el mismo miembro izquierdo, entonces es compatible solo si \(x = z\). \(Im(T) = \{(x, y, z) : x = z\} = \operatorname{gen}\{(1, 0, 1), (0, 1, 0)\}\).</p>
+<h3>Relación con la matriz asociada</h3>
+<ul>
+<li>\(Im(T)\) se lee en las <strong>columnas</strong> de \(A\): son las imágenes de los vectores de la base, en coordenadas.</li>
+<li>\(Nu(T)\) son las soluciones de \(Ax = 0\), pero <strong>en coordenadas de la base del dominio</strong>.</li>
+<li>\(\rho(T) = \operatorname{rango}(A)\) y \(\nu(T) = (\text{columnas}) - \operatorname{rango}(A)\), en cualquier par de bases.</li>
+</ul>
+<div class="box"><h3>Ejemplo 1: R³ con parámetro (2025-03, ej. 4)</h3>
+<p><strong>Enunciado.</strong> \(T(x, y, z) = (-2x + 4y + 2z,\ x + ky + kz,\ -x + 2y + z)\). (a) Demostrar que \(\rho(T) = 2\) para todo \(k\). (b) Para \(k = -2\), bases de \(Nu(T)\) e \(Im(T)\).</p>
+<p><strong>(a)</strong> Filas \((-2, 4, 2), (1, k, k), (-1, 2, 1)\). La primera es 2 veces la tercera: rango \(\le 2\). La segunda y la tercera no son proporcionales para ningún \(k\): \((1, k, k) = t(-1, 2, 1)\) pide \(t = -1\), y entonces \(k = -2\) y \(k = -1\) a la vez. Así \(\rho(T) = 2\) para todo \(k\).</p>
+<p><strong>(b)</strong> Con \(k = -2\): \(-x + 2y + z = 0\) y \(x - 2y - 2z = 0\). Sumando: \(z = 0\) y \(x = 2y\). \(Nu(T) = \operatorname{gen}\{(2, 1, 0)\}\), \(\nu = 1\).</p>
+<p>\(Im(T)\): columnas \((-2, 1, -1), (4, -2, 2), (2, -2, 1)\). La segunda es \(-2\) veces la primera. Base \(\{(-2, 1, -1), (2, -2, 1)\}\), \(\rho = 2\). Verificación: \(1 + 2 = 3\).</p>
+</div>
+<div class="box"><h3>Ejemplo 2: P₃ → R³ (2025-05, ej. 3)</h3>
+<p><strong>Enunciado.</strong> \(T(ax^3 + bx^2 + cx + d) = (a + b - d,\ a,\ b - d)\).</p>
+<p><strong>Núcleo.</strong> \(a = 0\), \(b = d\), y \(c\) libre. \(bx^2 + cx + b = b(x^2 + 1) + c\,x\). Base \(\{x^2 + 1, x\}\), \(\nu = 2\).</p>
+<p><strong>Imagen.</strong> \(T(p) = a(1, 1, 0) + b(1, 0, 1) + d(-1, 0, -1)\). Base \(\{(1, 1, 0), (1, 0, 1)\}\), \(\rho = 2\). Verificación: \(2 + 2 = 4 = \dim P_3\).</p>
+<p>Trampa: \(c\) no aparece en la fórmula. Eso no significa \(c = 0\); significa que es <strong>libre</strong> en el núcleo.</p>
+</div>
+<div class="box"><h3>Ejemplo 3: P₃ → M₂ (2024-08, ej. 8)</h3>
+<p><strong>Enunciado.</strong> \(T(ax^3 + bx^2 + cx + d) = \begin{pmatrix} a - d & 0 \\ a - d + c & d\end{pmatrix}\). Bases de \(Nu(T)\) e \(Im(T)\). Clasificar.</p>
+<p><strong>Núcleo.</strong> \(d = 0, a = 0, c = 0\); \(b\) libre. \(Nu(T) = \operatorname{gen}\{x^2\}\), \(\nu = 1\).</p>
+<p><strong>Imagen.</strong> Con \(s = a - d\): \(T(p) = s\begin{pmatrix}1&0\\1&0\end{pmatrix} + c\begin{pmatrix}0&0\\1&0\end{pmatrix} + d\begin{pmatrix}0&0\\0&1\end{pmatrix}\). Las tres son LI: \(\rho = 3\). Verificación: \(1 + 3 = 4\).</p>
+<p><strong>Clasificación.</strong> \(\nu = 1 \neq 0\): no es mono. \(\rho = 3 < 4\): no es epi. No es iso.</p>
+</div>
+<div class="box"><h3>Ejemplo 4: M₂ → P₃ (2024-11, ej. 4)</h3>
+<p><strong>Enunciado.</strong> \(T\begin{pmatrix}a&b\\c&d\end{pmatrix} = (a - b)x^3 + (a + c)x^2 + d\).</p>
+<p><strong>Núcleo.</strong> \(b = a, c = -a, d = 0\). \(Nu(T) = \operatorname{gen}\left\{\begin{pmatrix}1&1\\-1&0\end{pmatrix}\right\}\), \(\nu = 1\).</p>
+<p><strong>Imagen.</strong> Los coeficientes de \(x^3, x^2\) y el independiente son libres; el de \(x\) siempre es 0. \(Im(T) = \operatorname{gen}\{x^3, x^2, 1\}\), \(\rho = 3\).</p>
+</div>
+<div class="box"><h3>Ejemplo 5: vectores con la misma imagen (2025-02, ej. 3)</h3>
+<p><strong>Enunciado.</strong> \(T(x, y, z) = (x + y, x - y)\). (a) Nulidad y rango. (b) Dos vectores LI de \(\mathbb{R}^3\) con la misma imagen.</p>
+<p>(a) \(x = y = 0\), \(z\) libre: \(Nu(T) = \operatorname{gen}\{(0, 0, 1)\}\), \(\nu = 1\), \(\rho = 2\).</p>
+<p>(b) \(T(u) = T(v) \iff u - v \in Nu(T)\). Tomo \(u = (1, 0, 0)\) y \(v = (1, 0, 1)\): ambos van a \((1, 1)\) y son LI.</p>
+</div>
+<div class="box errores"><h3>Errores típicos</h3>
+<ul>
+<li><strong>Dar la base de la imagen con vectores del dominio</strong>, o la del núcleo con vectores del codominio.</li>
+<li><strong>Dar como base de la imagen todos los \(T(v_i)\) sin eliminar los dependientes.</strong></li>
+<li><strong>Olvidar variables que no aparecen</strong>: son libres en el núcleo.</li>
+<li><strong>Dejar la base del núcleo en coordenadas</strong> cuando el espacio es de polinomios o matrices.</li>
+<li><strong>Usar \(\dim W\) en el teorema de la dimensión.</strong> Es \(\dim V\).</li>
+<li><strong>Decir que el núcleo es vacío.</strong> Si solo tiene al 0, \(Nu(T) = \{0_V\}\).</li>
+</ul>
+</div>
+</section>
+
+<section class="sec" id="s3"><h2><span class="num" aria-hidden="true">3</span><span>Clasificación: monomorfismo, epimorfismo, isomorfismo</span></h2>
+<p>Clasificar es decidir si \(T\) es inyectiva, suryectiva o ambas. Se reduce a dos números: \(\nu(T)\) y \(\rho(T)\), comparados con \(\dim V\) y \(\dim W\). Con parámetro, casi siempre se resuelve con un determinante o un rango.</p>
+<h3>Definiciones</h3>
+<ul>
+<li><strong>Monomorfismo</strong> (inyectiva): \(T(v_1) = T(v_2) \Rightarrow v_1 = v_2\).</li>
+<li><strong>Epimorfismo</strong> (suryectiva): \(Im(T) = W\).</li>
+<li><strong>Isomorfismo</strong>: mono y epi a la vez.</li>
+<li>\(V \cong W\) si existe un isomorfismo entre ellos. Con dimensión finita: \(V \cong W \iff \dim V = \dim W\). Ejemplo: \(P_2 \cong \mathbb{R}^3\) vía \(T(a + bx + cx^2) = (a, b, c)\).</li>
+</ul>
+<h3>Criterios que se usan en el examen</h3>
+<p>Con \(n = \dim V\), \(m = \dim W\) y \(A\) la matriz asociada (\(m \times n\), en cualquier par de bases):</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Propiedad</th><th>Con subespacios</th><th>Con la matriz A</th></tr></thead>
+<tbody>
+<tr><td>Monomorfismo</td><td>\(Nu(T) = \{0_V\}\), o sea \(\nu = 0\)</td><td>\(\operatorname{rango}(A) = n\)</td></tr>
+<tr><td>Epimorfismo</td><td>\(Im(T) = W\), o sea \(\rho = m\)</td><td>\(\operatorname{rango}(A) = m\)</td></tr>
+<tr><td>Isomorfismo</td><td>\(\nu = 0\) y \(\rho = m\) (exige \(n = m\))</td><td>\(A\) cuadrada y \(\det A \neq 0\)</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>Si \(n > m\)</strong>: \(T\) <strong>nunca</strong> es mono. Puede ser epi.</li>
+<li><strong>Si \(n < m\)</strong>: \(T\) <strong>nunca</strong> es epi. Puede ser mono.</li>
+<li><strong>Si \(n = m\)</strong>: mono \(\iff\) epi \(\iff\) iso. Alcanza con verificar una sola cosa.</li>
+<li><strong>Si \(n \neq m\)</strong>: \(T\) nunca es isomorfismo.</li>
+</ul>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+    A["Comparar n = dim V<br/>con m = dim W"] --> B{"¿n = m?"}
+    B -- "Sí" --> C{"¿det A ≠ 0?"}
+    C -- "Sí" --> D["Isomorfismo<br/>(mono y epi)"]
+    C -- "No" --> E["Ni mono ni epi"]
+    B -- "n > m" --> F["No es mono<br/>Epi ⇔ rango A = m"]
+    B -- "n < m" --> G["No es epi<br/>Mono ⇔ rango A = n"]</pre></figure>
+<h3>Método con parámetro</h3>
+<ol>
+<li>Armá la matriz asociada (en canónicas suele ser lo más rápido).</li>
+<li>Compará dimensiones para saber qué se puede pedir.</li>
+<li><strong>Cuadrada</strong>: \(\det A\) en función del parámetro, factorizá. Donde \(\det A = 0\), \(T\) no es iso.</li>
+<li><strong>Rectangular \(m \times n\)</strong>: el rango es máximo si algún menor máximo es no nulo. Cae solo si <strong>todos</strong> se anulan a la vez.</li>
+<li>En los valores críticos, reemplazá y calculá el rango de verdad.</li>
+<li>Respuesta con el conjunto de valores y la justificación en una frase.</li>
+</ol>
+<div class="box"><h3>Ejemplo 1: cuadrada, no mono (2024-08, ej. 6)</h3>
+<p>\(T(X) = AX\) con \(A = \begin{pmatrix}1&0&0\\0&a&1\\a&3&4\end{pmatrix}\). Hallar los \(a\) tales que \(T\) no es monomorfismo.</p>
+<p>\(\det A = 1\cdot(4a - 3)\). Se anula en \(a = 3/4\). <strong>Respuesta:</strong> \(T\) no es mono si y solo si \(a = 3/4\).</p>
+</div>
+<div class="box"><h3>Ejemplo 2: cuadrada, epimorfismo (2025-04, ej. 5)</h3>
+<p>\(T(x, y, z) = (-\alpha x + 2y - z,\ (3\alpha - 1)y + 5z,\ (\alpha + 2)y + 2z)\).</p>
+<p>\(\det A = -\alpha\,[2(3\alpha - 1) - 5(\alpha + 2)] = -\alpha(\alpha - 12)\). <strong>Respuesta:</strong> epi \(\iff \alpha \notin \{0, 12\}\).</p>
+</div>
+<div class="box"><h3>Ejemplo 3: rectangular, epimorfismo (2024-11, ej. 7)</h3>
+<p>\(M_T = \begin{pmatrix}-1&4&a\\2&1 - a^2&6\end{pmatrix}\). Menores:</p>
+<ul>
+<li>Columnas 1 y 2: \(a^2 - 9 = (a - 3)(a + 3)\).</li>
+<li>Columnas 1 y 3: \(-2(a + 3)\).</li>
+<li>Columnas 2 y 3: \((a + 3)(a^2 - 3a + 8)\).</li>
+</ul>
+<p>Los tres se anulan a la vez solo en \(a = -3\). <strong>Respuesta:</strong> epi \(\iff a \neq -3\). Nunca es mono (\(n > m\)).</p>
+</div>
+<div class="box"><h3>Ejemplo 4: rectangular, monomorfismo (2026-07, ej. 6)</h3>
+<p>\(A_{EE'} = \begin{pmatrix}1&-1\\k&-2\\-3&3\end{pmatrix}\). Mono \(\iff\) columnas LI. Por las filas 1 y 3, la segunda columna tendría que ser \(-1\) por la primera, lo que exige \(k = 2\). <strong>Respuesta:</strong> mono \(\iff k \neq 2\).</p>
+</div>
+<div class="box"><h3>Ejemplo 5: T(X) = A·X es isomorfismo (2026-04, ej. 4b)</h3>
+<p>\(A = \begin{pmatrix}2&1\\-1&0\end{pmatrix}\), \(\det A = 1 \neq 0\). \(AX = 0 \Rightarrow X = A^{-1}0 = 0\). \(Nu(T) = \{0\}\) y por igualdad de dimensiones es iso. Regla general: \(T(X) = AX\) es iso \(\iff A\) inversible.</p>
+</div>
+<div class="box"><h3>Ejemplo 6: la derivada no es isomorfismo (2026-06, ej. 4b)</h3>
+<p>\(Nu(T) = \operatorname{gen}\{1\}\), \(\nu = 1\): no es mono. \(Im(T) = P_1\), \(x^2\) no tiene preimagen. No es iso.</p>
+</div>
+<div class="box"><h3>Ejemplo 7: dimensiones distintas (2025-11, ej. 7)</h3>
+<p>\(T : \mathbb{R}^3 \to M_{2\times2}\). \(3 \neq 4\): no hay isomorfismo posible. (Sí es mono; no puede ser epi.)</p>
+</div>
+<h3>Verdadero o falso que ya tomaron</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Afirmación</th><th>Valor</th><th>Justificación</th></tr></thead>
+<tbody>
+<tr><td>\(T : \mathbb{R}^3 \to \mathbb{R}^3\) con \(Nu(T) = \{(0, k, -k)\}\) es isomorfismo (2024-08)</td><td>Falsa</td><td>\(\nu = 1 \neq 0\)</td></tr>
+<tr><td>Si \(A \in M_{3\times2}\) es matriz de una TL con \(Nu = \{0\}\), el rango de \(A\) es 2 (2024-09, 2026-03)</td><td>Verdadera</td><td>\(2 = 0 + \rho\)</td></tr>
+<tr><td>\(T : \mathbb{R}^4 \to \mathbb{R}^3\) con base de \(Im(T)\) la canónica de \(\mathbb{R}^3\) es inyectiva (2025-03, 2026-05)</td><td>Falsa</td><td>\(\nu = 4 - 3 = 1\)</td></tr>
+<tr><td>\(T : V \to V\) con \(\dim Nu(T) > 1\) es isomorfismo (2026-09)</td><td>Falsa</td><td>\(\nu \neq 0\)</td></tr>
+</tbody></table></div>
+<div class="box errores"><h3>Errores típicos</h3>
+<ul>
+<li><strong>Concluir «no es iso» sin decir por qué.</strong></li>
+<li><strong>Usar el determinante con matrices no cuadradas.</strong></li>
+<li><strong>En rectangulares, anular un solo menor.</strong></li>
+<li><strong>Decir que \(T : \mathbb{R}^2 \to \mathbb{R}^3\) puede ser epi.</strong></li>
+<li><strong>Contestar al revés</strong> cuando piden que «no sea».</li>
+</ul>
+</div>
+</section>
+
+<section class="sec" id="s4"><h2><span class="num" aria-hidden="true">4</span><span>Matriz asociada a una TL (prioridad máxima)</span></h2>
+<p>La matriz asociada traduce \(T\) a una multiplicación de matrices, siempre respecto de una base de entrada y una de salida. Casi todos los errores del tema vienen de mezclar en qué base está cada vector. Si dominás esta sección, tenés un ejercicio casi seguro en 7 de cada 8 finales de 2026.</p>
+<h3>Definición</h3>
+<p>Sean \(B = \{b_1, \dots, b_n\}\) base de \(V\) y \(B'\) base de \(W\). La matriz \(A_{BB'}\) es \(m \times n\) y su <strong>columna i</strong> son las coordenadas en \(B'\) de \(T(b_i)\):</p>
+<div class="math">\[A_{BB'} = \Big[\ (T(b_1))_{B'}\ \Big|\ (T(b_2))_{B'}\ \Big|\ \cdots\ \Big|\ (T(b_n))_{B'}\ \Big]\]</div>
+<div class="math">\[A_{BB'} \cdot (v)_B = (T(v))_{B'}\]</div>
+<p><strong>Cómo leer los subíndices</strong> (convención de la cátedra): la <strong>primera</strong> letra es la base en la que <strong>entra</strong> el vector; la <strong>segunda</strong>, la base en la que <strong>sale</strong>.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Matriz</th><th>Recibe</th><th>Devuelve</th></tr></thead>
+<tbody>
+<tr><td>\(A_{EE}\)</td><td>\((v)_E\) (el vector tal cual)</td><td>\((T(v))_E\)</td></tr>
+<tr><td>\(A_{EB}\)</td><td>\((v)_E\)</td><td>\((T(v))_B\): hay que convertir la salida</td></tr>
+<tr><td>\(A_{BE}\)</td><td>\((v)_B\): hay que convertir la entrada</td><td>\((T(v))_E\)</td></tr>
+<tr><td>\(A_{BB'}\)</td><td>\((v)_B\)</td><td>\((T(v))_{B'}\)</td></tr>
+</tbody></table></div>
+<p>Tamaño: \(m \times n\), con \(n = \dim V\) (columnas) y \(m = \dim W\) (filas).</p>
+<h3>La matriz en bases canónicas</h3>
+<p>Las columnas son directamente \(T(e_1), \dots, T(e_n)\). Ejemplo: \(T(x, y, z) = (x - z, y - z)\) tiene \(A_{EE} = \begin{pmatrix}1&0&-1\\0&1&-1\end{pmatrix}\). Con polinomios: \(T : P_2 \to P_3\), \(T(p) = x\,p(x)\) da una matriz \(4\times3\) con columnas \((0,1,0,0), (0,0,1,0), (0,0,0,1)\).</p>
+<h3>La matriz de cambio de base</h3>
+<p>\(C_{BE}\) tiene como columnas los vectores de \(B\) en canónica:</p>
+<div class="math">\[(v)_E = C_{BE}\,(v)_B \qquad (v)_B = C_{EB}\,(v)_E, \quad C_{EB} = C_{BE}^{-1}\]</div>
+<h3>La fórmula que resuelve todo</h3>
+<div class="math">\[A_{EE} = C_{B'E} \cdot A_{BB'} \cdot C_{EB}\]</div>
+<p>Se lee <strong>de derecha a izquierda</strong>: entra en \(E\), \(C_{EB}\) lo pasa a \(B\), \(A_{BB'}\) lo transforma y lo deja en \(B'\), \(C_{B'E}\) lo vuelve a \(E\). <strong>Regla:</strong> las letras que se tocan tienen que coincidir.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+    A["(v)_E"] -- "C_EB = C_BE⁻¹" --> B["(v)_B"]
+    B -- "A_BB'" --> C["(T v)_B'"]
+    C -- "C_B'E" --> D["(T v)_E"]
+    A -. "A_EE" .-> D</pre></figure>
+<div class="tablewrap"><table>
+<thead><tr><th>Te dan</th><th>Querés</th><th>Fórmula</th><th>Final</th></tr></thead>
+<tbody>
+<tr><td>\(A_{EB}\)</td><td>\(A_{EE}\)</td><td>\(A_{EE} = C_{BE}\,A_{EB}\)</td><td>2025-08, 2026-02, 2026-04, 2026-08</td></tr>
+<tr><td>\(A_{BE}\)</td><td>\(A_{EE}\)</td><td>\(A_{EE} = A_{BE}\,C_{BE}^{-1}\)</td><td>2025-11</td></tr>
+<tr><td>\(A_{EE}\)</td><td>\(A_{BB'}\)</td><td>\(A_{BB'} = C_{B'E}^{-1}\,A_{EE}\,C_{BE}\)</td><td>2025-12</td></tr>
+<tr><td>Base de autovectores</td><td>\(A_{EE}\)</td><td>\(A_{EE} = PDP^{-1}\)</td><td>2025-07, 2026-06</td></tr>
+</tbody></table></div>
+<h3>Propiedad que ahorra tiempo</h3>
+<p>\(\rho(T) = \operatorname{rango}(A_{BB'})\) y \(\nu(T) = n - \operatorname{rango}(A_{BB'})\) con <strong>cualquier</strong> matriz asociada. También \(\det A_{BB} = 0 \iff \det A_{EE} = 0\). Lo que <strong>sí</strong> depende de la base: los vectores que salen de resolver \(Ax = 0\) son coordenadas en \(B\), no vectores.</p>
+
+<div class="box"><h3>Tarea 1: hallar A_BB' a partir de la expresión (2025-12, ej. 5)</h3>
+<p>\(T(x, y, z) = (2x - y,\ z - 4y)\), \(B_1 = \{(1, -1, 1), (1, 0, 1), (-1, 1, 0)\}\), \(B_2 = \{(1, -1), (1, 1)\}\). Calcular la imagen de \((2, -3, -1)\) con la matriz.</p>
+<p><strong>Paso 1.</strong> \(T(1, -1, 1) = (3, 5)\); \(T(1, 0, 1) = (2, 1)\); \(T(-1, 1, 0) = (-3, -4)\).</p>
+<p><strong>Paso 2.</strong> En \(B_2\): \(\alpha = (x - y)/2\), \(\beta = (x + y)/2\). Da \((-1, 4)\), \((1/2, 3/2)\), \((1/2, -7/2)\).</p>
+<p><strong>Paso 3.</strong> \(A = \begin{pmatrix}-1&1/2&1/2\\4&3/2&-7/2\end{pmatrix}\).</p>
+<p><strong>Paso 4.</strong> \((v)_{B_1} = (0, -1, -3)\). \(A(0, -1, -3) = (-2, 9) = (T(v))_{B_2}\). \(T(v) = -2(1, -1) + 9(1, 1) = (7, 11)\).</p>
+<p><strong>Verificación.</strong> Con la fórmula: \(T(2, -3, -1) = (7, 11)\).</p>
+</div>
+<div class="box"><h3>Tarea 2: de A_EB a A_EE (2026-02, ej. 8)</h3>
+<p>\(B = \{(-2, -1), (3, 3)\}\), \(A_{EB} = \begin{pmatrix}3&1\\4&0\end{pmatrix}\). (a) \((T(v))_E\) para \(v = (2, -3)\). (b) \(A_{EE}\).</p>
+<p><strong>(a)</strong> \(A_{EB}(2, -3) = (3, 8) = (T(v))_B\). \(T(v) = 3(-2, -1) + 8(3, 3) = (18, 21)\).</p>
+<p><strong>(b)</strong></p>
+<div class="math">\[A_{EE} = C_{BE}A_{EB} = \begin{pmatrix} -2 & 3 \\ -1 & 3 \end{pmatrix}\begin{pmatrix} 3 & 1 \\ 4 & 0 \end{pmatrix} = \begin{pmatrix} 6 & -2 \\ 9 & -1 \end{pmatrix}\]</div>
+<p><strong>Verificación cruzada.</strong> \(A_{EE}(2, -3) = (18, 21)\), igual que en (a).</p>
+<p><strong>Camino sin fórmula.</strong> La columna 1 de \(A_{EB}\), \((3, 4)\), son las coordenadas en \(B\) de \(T(e_1)\): \(T(e_1) = 3(-2, -1) + 4(3, 3) = (6, 9)\). Igual con la columna 2: \(T(e_2) = (-2, -1)\).</p>
+</div>
+<div class="box"><h3>Tarea 2 bis: rectangular (2026-04, ej. 8)</h3>
+<p>\(B = \{(1, -2), (2, 0)\}\), \(A_{E_3B} = \begin{pmatrix}2&-1&-3\\3&1&1\end{pmatrix}\).</p>
+<p><strong>(a)</strong> \(A_{E_3E_2} = C_{BE_2}A_{E_3B} = \begin{pmatrix}1&2\\-2&0\end{pmatrix}\begin{pmatrix}2&-1&-3\\3&1&1\end{pmatrix} = \begin{pmatrix}8&1&-1\\-4&2&6\end{pmatrix}\).</p>
+<p><strong>(b)</strong> Para \(v = (1, 2, -1)\): \((11, -6)\).</p>
+</div>
+<div class="box"><h3>Tarea 3: de A_BE a A_EE (2025-11, ej. 8)</h3>
+<p>\(B = \{(-2, 3), (-1, 3)\}\), \(A_{BE} = \begin{pmatrix}9&3\\12&0\end{pmatrix}\). Hallar \(A_{EE}\) y \(T(-1, 1)\).</p>
+<p>La entrada es en \(B\): \(A_{EE} = A_{BE}C_{BE}^{-1}\), \(\det C_{BE} = -3\).</p>
+<div class="math">\[C_{BE}^{-1} = \frac{1}{-3}\begin{pmatrix} 3 & 1 \\ -3 & -2 \end{pmatrix} = \begin{pmatrix} -1 & -1/3 \\ 1 & 2/3 \end{pmatrix}\]</div>
+<div class="math">\[A_{EE} = \begin{pmatrix} 9 & 3 \\ 12 & 0 \end{pmatrix}\begin{pmatrix} -1 & -1/3 \\ 1 & 2/3 \end{pmatrix} = \begin{pmatrix} -6 & -1 \\ -12 & -4 \end{pmatrix}\]</div>
+<p>\(T(-1, 1) = (5, 8)\). <strong>Verificación:</strong> \(A_{EE}(-2, 3) = (9, 12)\) = primera columna de \(A_{BE}\).</p>
+<p><strong>Diferencia clave:</strong> si \(B\) está en la <strong>salida</strong> (\(A_{EB}\)), \(C_{BE}\) va a la <strong>izquierda</strong> y no se invierte nada. Si está en la <strong>entrada</strong> (\(A_{BE}\)), va \(C_{BE}^{-1}\) a la <strong>derecha</strong>.</p>
+</div>
+<div class="box"><h3>Tarea 4: decidir si un vector está en el núcleo (2025-09 y 2026-05)</h3>
+<p>\(B = \{(2, 0, 0), (0, -1, 0), (0, 0, 1)\}\), \(A_{BE} = \begin{pmatrix}\alpha&-1&0\\3&-3\alpha&1\\0&0&2\end{pmatrix}\). (a) \(\alpha\) tal que \(\dim Nu(T) = 1\). (b) Para \(\alpha = -1\), ¿\((-4, -2, 0) \in Nu(T)\)?</p>
+<p><strong>(a)</strong> \(\nu = 1 \iff \operatorname{rango} = 2\). \(\det = 2(3 - 3\alpha^2) = 6(1 - \alpha^2)\): \(\alpha = \pm 1\).</p>
+<p><strong>(b)</strong> \((v)_B = (-2, 2, 0)\). \(A_{BE}(-2, 2, 0) = (0, 0, 0)\): <strong>sí</strong> está.</p>
+<p>En 2025-09 preguntan por \((2, -2, 0)\): \((v)_B = (1, 2, 0)\), \(A(1, 2, 0) = (-3, 9, 0) \neq 0\): <strong>no</strong> está. El error clásico es multiplicar \(A\) por el vector sin pasarlo a \(B\).</p>
+</div>
+<div class="box"><h3>Tarea 5: núcleo con parámetro, bases no canónicas en los dos lados (2026-09, ej. 6)</h3>
+<p>\(A_{BB'} = \begin{pmatrix}-1&1&1\\0&2&0\end{pmatrix}\), \(B = \{(-1, 2, 0), (1, 0, 1), (0, 1, 0)\}\), \(B' = \{(-1, 1), (2, -1)\}\). Hallar \(k\) tal que \((1, 2k + 1, 0) \in Nu(T)\).</p>
+<p>\(v \in Nu(T) \iff (T(v))_{B'} = (0, 0)\): \(B'\) no se usa. \((v)_B = (-1, 0, 2k + 3)\). \(A_{BB'}(v)_B = (2k + 4, 0)\). <strong>\(k = -2\).</strong></p>
+</div>
+<div class="box"><h3>Tarea 6: coordenadas de entrada en otra base (2025-02, ej. 4)</h3>
+<p>\(T(x, y, z, w) = (x, y, -x + y + z)\). Si \((v)_B = (2, 1, 1, 1)\) con \(B = \{(1, 1, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (1, 1, 1, 1)\}\): \(v = (3, 4, 2, 1)\) y \(T(v) = (3, 4, 3)\). No se puede multiplicar \(A\) por \((2, 1, 1, 1)\).</p>
+</div>
+<div class="box"><h3>Ejercicio armado: bases no canónicas en ambos lados</h3>
+<p>\(B = \{(1, 1), (1, -1)\}\), \(B' = \{(1, 0), (1, 1)\}\), \(A_{BB'} = \begin{pmatrix}1&2\\0&1\end{pmatrix}\). \(A_{EE} = C_{B'E}A_{BB'}C_{BE}^{-1} = \begin{pmatrix}2&-1\\1/2&-1/2\end{pmatrix}\).</p>
+<p><strong>Verificación.</strong> \(T(1, -1) = 2(1, 0) + (1, 1) = (3, 1)\); con \(A_{EE}\): \((3, 1)\).</p>
+</div>
+<h3>Método general</h3>
+<ol>
+<li>Anotá qué recibe y qué devuelve la matriz (primera letra, segunda letra).</li>
+<li>Si el vector no está en la base de entrada, convertilo.</li>
+<li>Multiplicá.</li>
+<li>Si el resultado sale en una base no canónica, recombinalo.</li>
+<li>Para \(A_{EE}\), armá el producto siguiendo el diagrama y verificá con un vector conocido.</li>
+</ol>
+<div class="box errores"><h3>Errores típicos</h3>
+<ul>
+<li><strong>Multiplicar la matriz por el vector en canónica cuando la entrada es \(B\).</strong></li>
+<li><strong>Dar \((T(v))_B\) como si fuera \(T(v)\).</strong></li>
+<li><strong>Poner los vectores de la base como filas en \(C_{BE}\).</strong> Van como columnas.</li>
+<li><strong>Invertir el orden del producto.</strong></li>
+<li><strong>Invertir cuando no hace falta.</strong> Con \(A_{EB}\) no se invierte nada.</li>
+<li><strong>Armar la matriz asociada por filas.</strong></li>
+<li><strong>No verificar.</strong></li>
+</ul>
+</div>
+</section>
+
+<section class="sec" id="s5"><h2><span class="num" aria-hidden="true">5</span><span>Construir una TL que cumpla condiciones</span></h2>
+<p>Todo sale del teorema fundamental: una TL queda definida al elegir las imágenes de una base del dominio.</p>
+<h3>Caso A: te dan las imágenes de una base</h3>
+<p><strong>Método 1 (combinación genérica).</strong> Verificá que es base; escribí \((x, y, z) = \alpha v_1 + \beta v_2 + \gamma v_3\), despejá; aplicá linealidad; verificá.</p>
+<p><strong>Método 2 (vectores canónicos).</strong> Escribí cada \(e_i\) como combinación de la base dada, aplicá \(T\): obtenés las columnas de \(A_{EE}\).</p>
+<p><strong>Método 3 (matricial).</strong> Con \(M\) = vectores \(v_i\) en columnas y \(N\) = imágenes en columnas:</p>
+<div class="math">\[A_{EE} = N \cdot M^{-1}\]</div>
+<div class="box"><h3>Ejemplo 1 (2025-05, ej. 4)</h3>
+<p>\(T(1, 0, 0) = (2, 1, 0)\), \(T(0, 1, 2) = (0, -1, 3)\), \(T(1, 0, -1) = (2, 1, -1)\).</p>
+<p>\(\det M = -1 \neq 0\). \(e_1 = v_1\), \(e_3 = v_1 - v_3\), \(e_2 = v_2 - 2v_1 + 2v_3\). \(T(e_1) = (2, 1, 0)\), \(T(e_3) = (0, 0, 1)\), \(T(e_2) = (0, -1, 1)\).</p>
+<p><strong>Respuesta.</strong> \(T(x, y, z) = (2x,\ x - y,\ y + z)\). Verificación: \(T(0, 1, 2) = (0, -1, 3)\).</p>
+</div>
+<div class="box"><h3>Ejemplo 2 (2026-03, ej. 3)</h3>
+<p>\(T(1, -1) = (3, -7, 6)\), \(T(2, 1) = (3, -5, -3)\). Sumando: \(3T(1, 0) = (6, -12, 3)\), \(T(1, 0) = (2, -4, 1)\), \(T(0, 1) = (-1, 3, -5)\).</p>
+<p><strong>Respuesta.</strong> \(T(x, y) = (2x - y,\ -4x + 3y,\ x - 5y)\).</p>
+</div>
+<h3>Caso B: te dan el núcleo y/o la imagen</h3>
+<ol>
+<li>Base del núcleo \(\{u_1, \dots, u_k\}\).</li>
+<li>Chequeo de dimensiones: si no cierran, <strong>no existe</strong> tal \(T\).</li>
+<li>Completá a una base del dominio con vectores que no estén en el núcleo.</li>
+<li>\(T(u_i) = 0\); \(T(w_j)\) = vectores LI de la imagen pedida.</li>
+<li>Expresión analítica como en el caso A.</li>
+<li>Verificá núcleo e imagen.</li>
+<li>Unicidad: <strong>no es única</strong>.</li>
+</ol>
+<div class="box"><h3>Ejemplo 3 (2025-11, ej. 5)</h3>
+<p>\(Nu(T) = \operatorname{gen}\{(1, 1)\}\), \(Im(T) = \operatorname{gen}\{(1, -1)\}\). Base \(\{(1, 1), (1, 0)\}\); \(T(1, 1) = 0\), \(T(1, 0) = (1, -1)\). \((x, y) = y(1, 1) + (x - y)(1, 0)\).</p>
+<p><strong>Respuesta.</strong> \(T(x, y) = (x - y,\ y - x)\). La cátedra propuso la proyección ortogonal \(((x - y)/2, (y - x)/2)\): también vale.</p>
+</div>
+<div class="box"><h3>Ejemplo 4 (2026-07, ej. 5)</h3>
+<p>\((0, -3) \in Nu(T)\), \(Im(T) = \{x - 2y = 0,\ y + z = 0\} = \operatorname{gen}\{(2, 1, -1)\}\). \(\nu = 1\), \(Nu = \operatorname{gen}\{(0, 1)\}\).</p>
+<p><strong>Respuesta.</strong> \(T(x, y) = (2x, x, -x)\).</p>
+</div>
+<div class="box"><h3>Ejemplo 5 (2026-08, ej. 4)</h3>
+<p>\(Nu(T) = \{x - 2y + z = 0\}\), base \(\{(2, 1, 0), (-1, 0, 1)\}\). Agrego \((0, 0, 1)\) y lo mando a \((1, 0, 0)\). \(\gamma = x - 2y + z\).</p>
+<p><strong>Respuesta.</strong> \(T(x, y, z) = (x - 2y + z, 0, 0)\).</p>
+</div>
+<div class="box"><h3>Ejemplo 6: con matrices (2025-08, ej. 5)</h3>
+<p>\(T : M_2 \to \mathbb{R}\) con las simétricas en el núcleo y epi. \(\nu = 3\), así \(Nu(T)\) = simétricas. Completo con \(\begin{pmatrix}0&1\\-1&0\end{pmatrix} \mapsto 1\).</p>
+<p><strong>Respuesta.</strong> \(T\begin{pmatrix}a&b\\c&d\end{pmatrix} = (b - c)/2\). No es única: \(k(b - c)\) con \(k \neq 0\) también.</p>
+</div>
+<div class="box errores"><h3>Errores típicos</h3>
+<ul>
+<li>No verificar que los vectores dados son base.</li>
+<li>Completar la base con un vector que ya está en el núcleo.</li>
+<li>Mandar los vectores agregados a vectores dependientes.</li>
+<li>Olvidar el chequeo de dimensiones.</li>
+<li>Dar solo las imágenes de la base cuando piden la expresión analítica.</li>
+</ul>
+</div>
+</section>
+
+<section class="sec" id="s6"><h2><span class="num" aria-hidden="true">6</span><span>Conexión con autovalores</span></h2>
+<p>Con una base de autovectores, la matriz asociada es diagonal con los autovalores en la diagonal.</p>
+<div class="math">\[A_{BB} = D = \begin{pmatrix} \lambda_1 & & 0 \\ & \ddots & \\ 0 & & \lambda_n \end{pmatrix} \qquad A_{EE} = P \cdot D \cdot P^{-1}\]</div>
+<p>\(P = C_{BE}\) tiene los autovectores como columnas. El orden de los autovalores en \(D\) coincide con el de los autovectores en \(P\).</p>
+<h3>Cómo reconocer un autovector en el enunciado</h3>
+<p>Si dice \(T(v) = k\,v\), \(v\) es autovector con autovalor \(k\). En 2026-06: \(T(1, 3) = (2, 6) = 2(1, 3)\).</p>
+<h3>Movimientos del plano</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Movimiento</th><th>Autovalores</th><th>En base de autovectores</th><th>Señal en A_EE</th></tr></thead>
+<tbody>
+<tr><td>Reflexión respecto de L</td><td>1 en L; −1 en la perpendicular</td><td>diag(1, −1)</td><td>simétrica, det −1, traza 0, \(A^2 = I\)</td></tr>
+<tr><td>Proyección ortogonal sobre L</td><td>1 en L; 0 en la perpendicular</td><td>diag(1, 0)</td><td>simétrica, det 0, \(A^2 = A\)</td></tr>
+<tr><td>Homotecia de razón k</td><td>k doble</td><td>\(kI\)</td><td>\(A = kI\)</td></tr>
+<tr><td>Rotación (θ ≠ 0°, 180°)</td><td>ninguno real</td><td>—</td><td>det 1, no simétrica</td></tr>
+</tbody></table></div>
+<figure class="chart"><svg class="svgchart" viewBox="0 0 424 384" role="img" aria-label="Reflexión respecto de la recta y = 2x">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah2" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<line class="axis" x1="24" y1="192" x2="360" y2="192"/><line class="axis" x1="192" y1="360" x2="192" y2="24"/>
+<line class="eje" x1="108" y1="360" x2="276" y2="24"/><text class="lbl eje-t" x="128" y="343">eje y = 2x (λ = 1)</text>
+<line class="perp" x1="24" y1="108" x2="360" y2="276"/><text class="lbl" x="356" y="294" text-anchor="end">y = −x/2 (λ = −1)</text>
+<line class="mirror" x1="318" y1="150" x2="150" y2="66"/>
+<line class="v" x1="192" y1="192" x2="234" y2="108" marker-end="url(#ah)"/>
+<line class="v" x1="192" y1="192" x2="108" y2="150" marker-end="url(#ah)"/>
+<line class="v" x1="192" y1="192" x2="318" y2="150" marker-end="url(#ah)"/>
+<line class="tv" x1="192" y1="192" x2="276" y2="234" marker-end="url(#ah2)"/>
+<line class="tv" x1="192" y1="192" x2="150" y2="66" marker-end="url(#ah2)"/>
+<circle class="pt" cx="234" cy="108" r="4.5"/><text class="lbl" x="244" y="112">v1 = T(v1) = (1, 2)</text>
+<circle class="pt" cx="108" cy="150" r="4.5"/><text class="lbl" x="104" y="138" text-anchor="middle">v2 = (−2, 1)</text>
+<circle class="hollow" cx="276" cy="234" r="4.5"/><text class="lbl" x="270" y="258" text-anchor="middle">T(v2) = (2, −1)</text>
+<circle class="pt" cx="318" cy="150" r="4.5"/><text class="lbl" x="318" y="138" text-anchor="middle">u = (3, 1)</text>
+<circle class="hollow" cx="150" cy="66" r="4.5"/><text class="lbl" x="140" y="60" text-anchor="end">T(u) = (−1, 3)</text>
+</svg><figcaption>Reflexión respecto de la recta y = 2x (final 2026-08, ej. 8.2). Llenos: vectores originales; huecos: sus imágenes.</figcaption></figure>
+<div class="box"><h3>Ejemplo 1: reflexión (2026-08, ej. 8.2)</h3>
+<p>\(T(1, 2) = (1, 2)\): \(\lambda = 1\). \(T(-2, 1) = -(-2, 1)\): \(\lambda = -1\). Son perpendiculares: es la <strong>reflexión respecto de \(y = 2x\)</strong>. \(A_B = \operatorname{diag}(1, -1)\).</p>
+<div class="math">\[A_E = P\,D\,P^{-1} = \frac{1}{5}\begin{pmatrix} -3 & 4 \\ 4 & 3 \end{pmatrix}\]</div>
+</div>
+<div class="box"><h3>Ejemplo 2 (2026-06, ej. 8)</h3>
+<p>\(T(1, 3) = (2, 6)\), \(T(-3, 1) = (3, -1)\). \(\lambda = 2\) y \(\lambda = -1\); \(A_B = \operatorname{diag}(2, -1)\).</p>
+<div class="math">\[A_E = \begin{pmatrix} 1 & -3 \\ 3 & 1 \end{pmatrix}\begin{pmatrix} 2 & 0 \\ 0 & -1 \end{pmatrix}\frac{1}{10}\begin{pmatrix} 1 & 3 \\ -3 & 1 \end{pmatrix} = \frac{1}{10}\begin{pmatrix} -7 & 9 \\ 9 & 17 \end{pmatrix}\]</div>
+<p>Verificación: \(A_E(1, 3) = (2, 6)\).</p>
+</div>
+<div class="box"><h3>Ejemplo 3: autoespacios con parámetro (2025-07, ej. 6 y 7)</h3>
+<p>\(\lambda_1 = -1\) doble, \(\lambda_2 = 2\). \(S = \operatorname{gen}\{(1, 0, -1), (-2, 1, 0), (-1, k, -k)\}\), \(W = \operatorname{gen}\{(1, 0, 1)\}\). Diagonalizable \(\iff \dim S = 2 \iff k - 1 = 0\): <strong>\(k = 1\)</strong>.</p>
+<div class="math">\[A_E = P\,D\,P^{-1} = \begin{pmatrix} 1/2 & 3 & 3/2 \\ 0 & -1 & 0 \\ 3/2 & 3 & 1/2 \end{pmatrix}\]</div>
+<p>Verificación: \(A_E(1, 0, 1) = (2, 0, 2)\).</p>
+</div>
+<h3>Relación con núcleo e imagen</h3>
+<ul>
+<li>\(\lambda = 0\) es autovalor \(\iff Nu(T) \neq \{0\}\); su autoespacio <strong>es</strong> el núcleo.</li>
+<li>\(T : V \to V\) es iso \(\iff\) 0 no es autovalor \(\iff \det A \neq 0\).</li>
+</ul>
+<div class="box errores"><h3>Errores típicos</h3>
+<ul>
+<li>Desordenar \(D\) respecto de \(P\).</li>
+<li>Poner \(P^{-1}DP\) en vez de \(PDP^{-1}\).</li>
+<li>Calcular el polinomio característico cuando ya te dan los autovectores.</li>
+<li>Decir «es una reflexión» sin nombrar el eje.</li>
+</ul>
+</div>
+</section>
+
+<section class="sec" id="s7"><h2><span class="num" aria-hidden="true">7</span><span>Demostraciones que hay que saber escribir</span></h2>
+<p>En 11 de los 21 finales hay una demostración de TL como ejercicio completo. Siempre son estas cuatro: hipótesis, tesis y cada paso justificado.</p>
+<h3>Lema previo: T(0_V) = 0_W</h3>
+<div class="math">\[T(0_V) = T(0 \cdot 0_V) = 0 \cdot T(0_V) = 0_W\]</div>
+<p>Subespacio: (i) \(0_V \in S\); (ii) cerrado para la suma; (iii) cerrado para el producto por escalar.</p>
+<div class="box demo"><h3>Demostración 1: Nu(T) es subespacio de V</h3>
+<p>(2025-07, 2025-11, 2026-04, 2026-07.)</p>
+<p><strong>Hipótesis.</strong> \(T : V \to W\) lineal. <strong>Tesis.</strong> \(Nu(T)\) es subespacio de \(V\).</p>
+<p>Por definición, \(Nu(T) \subseteq V\).</p>
+<p>(i) Por el lema, \(T(0_V) = 0_W\), entonces \(0_V \in Nu(T)\).</p>
+<p>(ii) Sean \(v_1, v_2 \in Nu(T)\). \(T(v_1 + v_2) = T(v_1) + T(v_2) = 0_W + 0_W = 0_W\). Luego \(v_1 + v_2 \in Nu(T)\).</p>
+<p>(iii) Sean \(v \in Nu(T)\), \(\alpha \in \mathbb{R}\). \(T(\alpha v) = \alpha T(v) = \alpha 0_W = 0_W\). Luego \(\alpha v \in Nu(T)\). ∎</p>
+<p><strong>Trampa.</strong> En 2025-11 el enunciado dice «subespacio de \(W\)». Es un error: demostrá lo correcto y aclaralo.</p>
+</div>
+<div class="box demo"><h3>Demostración 2: Im(T) es subespacio de W</h3>
+<p>(2025-08, 2026-02, 2026-06.)</p>
+<p>Por definición, \(Im(T) \subseteq W\).</p>
+<p>(i) \(T(0_V) = 0_W\): \(0_W \in Im(T)\).</p>
+<p>(ii) Sean \(w_1, w_2 \in Im(T)\): existen \(v_1, v_2 \in V\) con \(T(v_i) = w_i\). Como \(v_1 + v_2 \in V\) y \(T(v_1 + v_2) = w_1 + w_2\), \(w_1 + w_2 \in Im(T)\).</p>
+<p>(iii) Sean \(w \in Im(T)\), \(\alpha \in \mathbb{R}\): existe \(v\) con \(T(v) = w\). \(\alpha v \in V\) y \(T(\alpha v) = \alpha w\). ∎</p>
+<p><strong>Se suele olvidar:</strong> decir que \(v_1 + v_2\) y \(\alpha v\) están en \(V\).</p>
+</div>
+<div class="box demo"><h3>Demostración 3: T inyectiva ⇔ Nu(T) = {0_V}</h3>
+<p>(2024-08, 2024-09, 2025-05.)</p>
+<p><strong>(⇒)</strong> \(T\) inyectiva. \(\{0_V\} \subseteq Nu(T)\) por el lema. Si \(v \in Nu(T)\), \(T(v) = 0_W = T(0_V)\), y por inyectividad \(v = 0_V\). Por doble inclusión, \(Nu(T) = \{0_V\}\).</p>
+<p><strong>(⇐)</strong> \(Nu(T) = \{0_V\}\). Si \(T(v_1) = T(v_2)\), por linealidad \(T(v_1 - v_2) = 0_W\), entonces \(v_1 - v_2 \in Nu(T) = \{0_V\}\) y \(v_1 = v_2\). ∎</p>
+</div>
+<div class="box demo"><h3>Demostración 4: si dim V = dim W, mono ⇔ epi</h3>
+<p>(2025-09.) Con \(\dim V = \dim W = n\):</p>
+<ol>
+<li>mono \(\iff Nu(T) = \{0_V\}\) (demostración 3)</li>
+<li>\(\iff \dim Nu(T) = 0\)</li>
+<li>\(\iff \dim Im(T) = n\) (teorema de la dimensión)</li>
+<li>\(\iff \dim Im(T) = \dim W\)</li>
+<li>\(\iff Im(T) = W\) (\(Im(T)\) es subespacio de \(W\) con la misma dimensión finita: \(n\) vectores LI en un espacio de dimensión \(n\) son base)</li>
+<li>\(\iff\) epi. ∎</li>
+</ol>
+<p><strong>Se suele olvidar:</strong> justificar el paso 5.</p>
+</div>
+<div class="box demo"><h3>Demostración extra: probar que T es lineal</h3>
+<p>2025-11, 2026-02, 2026-04 y 2026-06. Resueltas en la sección 1.</p>
+</div>
+<h3>Cómo estudiarlas</h3>
+<ol>
+<li>Leela entera una vez entendiendo cada paso.</li>
+<li>Escribila en papel sin mirar.</li>
+<li>Compará y marcá cada justificación que te faltó.</li>
+<li>Repetila al día siguiente y antes del examen.</li>
+<li>Explicala en voz alta como si fuera el oral.</li>
+</ol>
+</section>
+
+<section class="sec" id="s8"><h2><span class="num" aria-hidden="true">8</span><span>Banco de ejercicios para practicar</span></h2>
+<p>No están resueltos en las secciones anteriores. Resolvelos en papel y recién después mirá el resultado.</p>
+<h3>Núcleo e imagen</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Final</th><th>Enunciado</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td>2024-09, ej. 3</td><td>\(T(ax^3 + bx^2 + cx + d) = (a + b + c,\ a + b,\ c)\). Bases de \(Nu(T)\) e \(Im(T)\)</td><td><details><summary>Ver resultado</summary>\(Nu = \operatorname{gen}\{x^3 - x^2, 1\}\), \(\nu = 2\). \(Im = \operatorname{gen}\{(1, 1, 0), (1, 0, 1)\}\)</details></td></tr>
+<tr><td>2025-12, ej. 4</td><td>\(T(ax^3 + bx^2 + cx + d) = \begin{pmatrix}a - b & b - a\\ c & 2c\end{pmatrix}\)</td><td><details><summary>Ver resultado</summary>\(Nu = \operatorname{gen}\{x^3 + x^2, 1\}\). \(Im = \operatorname{gen}\left\{\begin{pmatrix}1&-1\\0&0\end{pmatrix}, \begin{pmatrix}0&0\\1&2\end{pmatrix}\right\}\)</details></td></tr>
+<tr><td>2026-07, ej. 4</td><td>\(T(ax^3 + bx^2 + cx + d) = \begin{pmatrix}b + c + d & b + c + d\\ c + d & d\end{pmatrix}\)</td><td><details><summary>Ver resultado</summary>\(Nu = \operatorname{gen}\{x^3\}\). \(Im = \operatorname{gen}\left\{\begin{pmatrix}1&1\\0&0\end{pmatrix}, \begin{pmatrix}1&1\\1&0\end{pmatrix}, \begin{pmatrix}1&1\\1&1\end{pmatrix}\right\}\)</details></td></tr>
+<tr><td>2026-09, ej. 5</td><td>\(T(ax^2 + bx + c) = (a - c,\ b - c)\)</td><td><details><summary>Ver resultado</summary>\(Nu = \operatorname{gen}\{x^2 + x + 1\}\). \(Im = \mathbb{R}^2\)</details></td></tr>
+</tbody></table></div>
+<h3>Clasificación</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Final</th><th>Enunciado</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td>2025-06, ej. 5</td><td>\(A_T = \begin{pmatrix}1&2&-1\\2&3&5\end{pmatrix}\). ¿Epi?</td><td><details><summary>Ver resultado</summary>Sí: menor de columnas 1 y 2 vale \(-1\)</details></td></tr>
+<tr><td>2025-02, ej. 5</td><td>\(T(x, y, z, w) = (x, y, -x + y + z)\). Clasificar</td><td><details><summary>Ver resultado</summary>Epi; no mono (\(\nu = 1\)); no iso</details></td></tr>
+<tr><td>2025-07, ej. 2</td><td>\(T(ax^3 + bx^2 + cx + d) = (a + b + c + d,\ a + b + c,\ a + b,\ c)\). (a) ¿Iso? (b) Base de \(Im(T)\)</td><td><details><summary>Ver resultado</summary>(a) No: \(Nu = \operatorname{gen}\{x^3 - x^2\}\). (b) \(\{(1,1,1,0), (1,1,0,1), (1,0,0,0)\}\)</details></td></tr>
+<tr><td>2026-03, ej. 4</td><td>\(T(ax^2 + bx + c) = (a + 2b + 2c,\ 2b - a,\ 2b + c)\). ¿Iso?</td><td><details><summary>Ver resultado</summary>No: \(\det = 0\)</details></td></tr>
+<tr><td>2025-09, ej. 6a</td><td>\(A = \begin{pmatrix}k&k + 6&0\\0&0&k - 2\\1&k + 2&0\end{pmatrix}\). \(k\) para que no sea inyectiva</td><td><details><summary>Ver resultado</summary>\(\det A = -(k - 2)^2(k + 3)\): \(k = 2\) o \(k = -3\)</details></td></tr>
+</tbody></table></div>
+<h3>Matriz asociada</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Final</th><th>Enunciado</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td>2025-08, ej. 8</td><td>\(B = \{(1, 2), (1, 1)\}\), \(A_{EB} = \begin{pmatrix}2&1\\-1&3\end{pmatrix}\). (a) \(A_{EE}\) y \(T(-2, 4)\). (b) Clasificar</td><td><details><summary>Ver resultado</summary>\(A_{EE} = \begin{pmatrix}1&4\\3&5\end{pmatrix}\); \(T(-2, 4) = (14, 14)\); \(\det = -7\): iso</details></td></tr>
+<tr><td>2026-08, ej. 8.1</td><td>\(B = \{(1, -1), (2, 3)\}\), \(A_{EB} = \begin{pmatrix}3&1\\1&0\end{pmatrix}\). \(A_{EE}\)</td><td><details><summary>Ver resultado</summary>\(A_{EE} = \begin{pmatrix}5&1\\0&-1\end{pmatrix}\)</details></td></tr>
+<tr><td>2025-09, ej. 3</td><td>\(B = \{(2,0,0), (0,-1,0), (0,0,1)\}\), \(A_{BE} = \begin{pmatrix}k&-1&0\\3&-3k&1\\0&0&2\end{pmatrix}\). (a) \(k\) para \(\nu = 1\). (b) \(k = -1\): ¿\((2, -2, 0) \in Nu\)?</td><td><details><summary>Ver resultado</summary>(a) \(k = \pm 1\). (b) No: \(A(1, 2, 0) = (-3, 9, 0)\)</details></td></tr>
+</tbody></table></div>
+<h3>Ejercicios armados con formato de final</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Enunciado</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td>\(T : M_2 \to M_2\), \(T(X) = X - X^T\). (a) TL. (b) Bases de \(Nu\) e \(Im\). (c) Clasificar</td><td><details><summary>Ver resultado</summary>(b) \(Nu\) = simétricas (dim 3); \(Im = \operatorname{gen}\left\{\begin{pmatrix}0&1\\-1&0\end{pmatrix}\right\}\). (c) Ni mono ni epi</details></td></tr>
+<tr><td>\(T : P_2 \to P_2\), \(T(p) = p + p'\). (a) Matriz en \(\{1, x, x^2\}\). (b) ¿Iso?</td><td><details><summary>Ver resultado</summary>(a) Columnas \((1,0,0), (1,1,0), (0,2,1)\). (b) Sí, \(\det = 1\)</details></td></tr>
+</tbody></table></div>
+<h3>Chequeo de prerequisitos</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Enunciado</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td>Base y dimensión de \(S = \{A \in M_2 : A = A^T,\ \operatorname{tr}(A) = 0\}\)</td><td><details><summary>Ver resultado</summary>\(\begin{pmatrix}a&b\\b&-a\end{pmatrix}\): base \(\left\{\begin{pmatrix}1&0\\0&-1\end{pmatrix}, \begin{pmatrix}0&1\\1&0\end{pmatrix}\right\}\), dim 2</details></td></tr>
+<tr><td>¿Para qué \(k\) es LI \(\{1 + x,\ x + x^2,\ 1 + kx^2\}\)?</td><td><details><summary>Ver resultado</summary>\(\det = k + 1\): LI \(\iff k \neq -1\)</details></td></tr>
+<tr><td>\((p)_B\) para \(p = 2 + 3x - x^2\), \(B = \{1, 1 + x, 1 + x + x^2\}\)</td><td><details><summary>Ver resultado</summary>\((-1, 4, -1)\)</details></td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="s9"><h2><span class="num" aria-hidden="true">9</span><span>Errores típicos y checklist de examen</span></h2>
+<div class="box errores"><h3>Los cinco errores más caros</h3>
+<ol>
+<li><strong>Base equivocada en la matriz asociada.</strong></li>
+<li><strong>Núcleo e imagen en el espacio equivocado.</strong></li>
+<li><strong>Base de la imagen con vectores dependientes.</strong></li>
+<li><strong>Clasificar sin justificar.</strong></li>
+<li><strong>Demostraciones con pasos sin justificar.</strong></li>
+</ol>
+</div>
+<h3>Checklist antes de entregar cada ejercicio</h3>
+<ul>
+<li class="check"><input type="checkbox" aria-label="Marcar"> ¿Escribí el dominio, el codominio y sus dimensiones?</li>
+<li class="check"><input type="checkbox" aria-label="Marcar"> ¿Verifiqué \(\dim V = \nu + \rho\)?</li>
+<li class="check"><input type="checkbox" aria-label="Marcar"> ¿Las bases están en el espacio correcto y son LI?</li>
+<li class="check"><input type="checkbox" aria-label="Marcar"> En matriz asociada: ¿anoté qué recibe y qué devuelve? ¿convertí entrada y salida?</li>
+<li class="check"><input type="checkbox" aria-label="Marcar"> ¿Hice una multiplicación de control?</li>
+<li class="check"><input type="checkbox" aria-label="Marcar"> Con parámetro: ¿revisé los valores críticos y contesté lo que pedían?</li>
+<li class="check"><input type="checkbox" aria-label="Marcar"> En demostraciones: ¿hipótesis, tesis, justificación de cada paso, las dos implicaciones?</li>
+<li class="check"><input type="checkbox" aria-label="Marcar"> ¿La respuesta final está escrita como frase?</li>
+</ul>
+<h3>Resumen de una página</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Si te piden…</th><th>Hacés…</th></tr></thead>
+<tbody>
+<tr><td>Probar que T es TL</td><td>Suma y escalar con vectores genéricos</td></tr>
+<tr><td>Probar que T no es TL</td><td>\(T(0) \neq 0\), o un contraejemplo numérico</td></tr>
+<tr><td>Base del núcleo</td><td>\(T(v) = 0\), sistema homogéneo, separar por parámetros</td></tr>
+<tr><td>Base de la imagen</td><td>\(T\) de una base del dominio, sacar dependientes</td></tr>
+<tr><td>¿Es mono?</td><td>\(\nu = 0\); rango \(= n\). Si \(n > m\), nunca</td></tr>
+<tr><td>¿Es epi?</td><td>\(\rho = m\); rango \(= m\). Si \(n < m\), nunca</td></tr>
+<tr><td>¿Es iso?</td><td>\(n = m\) y \(\det A \neq 0\)</td></tr>
+<tr><td>\(A_{EE}\) desde \(A_{EB}\)</td><td>\(C_{BE}\,A_{EB}\)</td></tr>
+<tr><td>\(A_{EE}\) desde \(A_{BE}\)</td><td>\(A_{BE}\,C_{BE}^{-1}\)</td></tr>
+<tr><td>¿\(v \in Nu(T)\)? con \(A_{BE}\)</td><td>Pasar \(v\) a \((v)_B\), multiplicar, ver si da 0</td></tr>
+<tr><td>TL con imágenes de una base</td><td>Genérico en esa base y linealidad</td></tr>
+<tr><td>TL con núcleo dado</td><td>Base del núcleo, completar, mandar el resto a vectores LI</td></tr>
+<tr><td>Matriz en base de autovectores</td><td>\(D\) con los autovalores; \(A_E = PDP^{-1}\)</td></tr>
+</tbody></table></div>
+<h3>Orden sugerido</h3>
+<ol>
+<li>Secciones 0 y 1, más el chequeo de prerequisitos.</li>
+<li>Sección 2 y sus ejercicios del banco.</li>
+<li>Sección 3 y sus ejercicios.</li>
+<li>Sección 4 en dos sesiones (Tareas 1–3, después 4–6).</li>
+<li>Secciones 5 y 6.</li>
+<li>Sección 7: una demostración por día, de memoria.</li>
+<li>Antes del examen: un final entero de 2026 con tiempo real.</li>
+</ol>
+</section>
+<footer>Guía de estudio de Transformaciones Lineales · AGA UNNOBA. <a href="./">Volver a AGA</a></footer>
+</main>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {delimiters:[{left:"\\[",right:"\\]",display:true},{left:"\\(",right:"\\)",display:false}], ignoredTags:["script","noscript","style","textarea","pre"], throwOnError:false});
+  }
+  var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  if (window.mermaid) {
+    mermaid.initialize({ startOnLoad:false, theme: dark ? "dark" : "neutral", fontFamily:"IBM Plex Sans, sans-serif", flowchart:{ htmlLabels:true, curve:"basis" } });
+    mermaid.run({ querySelector: ".mermaid" });
+  }
+});
+</script>
+</body>
+</html>
