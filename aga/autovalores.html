@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autovalores y diagonalización para el final</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+/* Layout: columna de lectura de 880px sobre papel cuadriculado; cada concepto = texto corto + gráfico manipulable + preguntas rápidas. */
+:root{
+  --bg:#e6eaee; --surface:#f2f4f6; --ink:#1a232d; --muted:#556272; --line:#c9d1da;
+  --accent:#1f4fd8; --accent-soft:#e6ecfd;
+  --nu:#c2410c; --im:#0f766e; --warn:#b45309; --e1:#c2410c; --e2:#2b8a3e;
+  --good:#1a7f3c; --bad:#b42318;
+  --serif:'Newsreader',Georgia,serif; --sans:'IBM Plex Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1218; --surface:#161d26; --ink:#e5eaf0; --muted:#9aa7b6; --line:#2c3846;
+    --accent:#7ea6ff; --accent-soft:#1c2a47;
+    --nu:#ff9a63; --im:#4fd1c0; --warn:#f0b45a; --e1:#ff9a63; --e2:#6fd28a;
+    --good:#5bd184; --bad:#ff7b6e;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1218; --surface:#161d26; --ink:#e5eaf0; --muted:#9aa7b6; --line:#2c3846;
+  --accent:#7ea6ff; --accent-soft:#1c2a47;
+  --nu:#ff9a63; --im:#4fd1c0; --warn:#f0b45a; --e1:#ff9a63; --e2:#6fd28a;
+  --good:#5bd184; --bad:#ff7b6e;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);
+  color:var(--ink);font:16px/1.6 var(--sans);-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px 80px}
+header.top{padding:44px 0 18px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:600 clamp(30px,6vw,46px)/1.1 var(--serif);margin:10px 0 12px;text-wrap:balance}
+h2{font:600 clamp(24px,4.5vw,32px)/1.15 var(--serif);margin:0 0 6px;text-wrap:balance}
+h3{font:600 17px/1.3 var(--sans);margin:22px 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:18px;color:var(--muted);max-width:60ch}
+nav.toc{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);margin:0 -18px;padding:8px 18px;display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
+nav.toc a{font:500 13px var(--sans);color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+nav.toc button{margin-left:auto;font:500 13px var(--sans);color:var(--ink);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;flex:none}
+nav.toc button:hover,nav.toc button:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+section.sec{margin-top:46px;scroll-margin-top:58px}
+.sec-n{font:500 13px var(--mono);color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+.card.def{border-left:4px solid var(--accent)}
+.card.warn{border-left:4px solid var(--warn)}
+.card.recipe{border-left:4px solid var(--im)}
+.card h4{margin:0 0 6px;font:600 13px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.card ol,.card ul{margin:6px 0 0;padding-left:22px}
+.card li{margin:3px 0}
+code,.m{font-family:var(--mono);font-size:.92em}
+.nu{color:var(--nu);font-weight:600}.im{color:var(--im);font-weight:600}.ac{color:var(--accent);font-weight:600}
+table.t{border-collapse:collapse;width:100%;font-size:15px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.t th{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.scroll{overflow-x:auto}
+/* matrices */
+.mx{display:inline-block;vertical-align:middle;margin:0 .2em;padding:.05em .45em;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:5px;line-height:1.35}
+.mx-in{display:inline-grid;gap:.1em .85em;text-align:center}
+.mx-in i{font-style:normal;font-family:var(--mono);font-size:.95em}
+/* graphic widgets */
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin:16px 0}
+.fig-title{font:600 14px var(--sans);margin:0 0 2px}
+.fig-sub{font-size:14px;color:var(--muted);margin:0 0 10px;max-width:70ch}
+.fig-row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.fig-row>.pane{flex:1 1 300px;min-width:0}
+svg.pl{width:100%;height:auto;display:block;touch-action:none;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+svg.pl text{fill:var(--muted);font:11px var(--mono)}
+svg.pl .gl{stroke:var(--line);stroke-width:1}
+svg.pl .ax{stroke:var(--muted);stroke-width:1.4}
+svg.pl .tg{stroke:var(--accent);stroke-width:1;opacity:.45}
+svg.pl .sq0{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3}
+svg.pl .sq1{fill:var(--accent);fill-opacity:.16;stroke:var(--accent);stroke-width:1.6}
+svg.pl .F0{fill:var(--muted);fill-opacity:.35;stroke:none}
+svg.pl .F1{fill:var(--accent);fill-opacity:.55;stroke:var(--accent);stroke-width:1}
+svg.pl .nuline{stroke:var(--nu);stroke-width:2.4;stroke-dasharray:7 5}
+svg.pl .imline{stroke:var(--im);stroke-width:3.4;opacity:.85}
+svg.pl .ae1{stroke:var(--e1);fill:var(--e1);stroke-width:2.4}
+svg.pl .ae2{stroke:var(--e2);fill:var(--e2);stroke-width:2.4}
+svg.pl .au{stroke:var(--e1);fill:var(--e1);stroke-width:2.4}
+svg.pl .av{stroke:var(--e2);fill:var(--e2);stroke-width:2.4}
+svg.pl .aw{stroke:var(--ink);fill:var(--ink);stroke-width:1.6}
+svg.pl .dash{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3;fill:none}
+svg.pl .ring{fill:none;stroke:var(--ink);stroke-width:2.4}
+svg.pl .dot{fill:var(--accent);stroke:var(--surface);stroke-width:1.5}
+svg.pl .sqm{fill:none;stroke:var(--warn);stroke-width:2.4}
+svg.pl .dotm{fill:var(--warn);stroke:var(--surface);stroke-width:1.5}
+svg.pl .bgrid{stroke:var(--accent);stroke-width:1.2;opacity:.55}
+svg.pl .handle{fill:var(--surface);stroke:var(--accent);stroke-width:2.4;cursor:grab}
+svg.pl .kerp{stroke:var(--nu);stroke-width:2.6;fill:none}
+svg.pl .kerf{fill:var(--nu);fill-opacity:.2;stroke:var(--nu);stroke-width:1.4}
+svg.pl .imf{fill:var(--im);fill-opacity:.14}
+svg.pl .ptm{fill:var(--accent);stroke:var(--surface);stroke-width:1.5}
+svg.pl .eon{stroke:var(--accent);fill:var(--accent);stroke-width:3.2}
+svg.pl .eoff{stroke:var(--line);fill:var(--line);stroke-width:2}
+svg.pl text.lon{fill:var(--accent);font-weight:600}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px;margin:10px 0}
+.ctrl label{font:500 13px var(--mono);display:flex;flex-direction:column;gap:2px;color:var(--muted)}
+.ctrl label b{color:var(--ink);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=number],select{font:500 14px var(--mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);width:100%;min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+button.b{font:500 13px var(--sans);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button.b:hover{border-color:var(--accent);color:var(--accent)}
+button.b.on{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button.b.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) button.b.pri,:root:not([data-theme="light"]) button.b.on{color:#0b1220}}
+:root[data-theme="dark"] button.b.pri,:root[data-theme="dark"] button.b.on{color:#0b1220}
+.readout{font:14px/1.7 var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.readout .k{color:var(--muted)}
+.chip{display:inline-block;font:600 12px var(--mono);padding:2px 9px;border-radius:999px;border:1px solid var(--line);margin:0 4px 4px 0}
+.chip.yes{color:var(--good);border-color:var(--good)}
+.chip.no{color:var(--bad);border-color:var(--bad)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font:13px var(--mono);color:var(--muted);margin:8px 0 0}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+/* quick checks */
+.checks{display:grid;gap:10px;margin:16px 0}
+.check{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.check .q{font-weight:500;margin:0 0 8px}
+.check .opts{display:grid;gap:6px}
+.check button.o{text-align:left;font:15px var(--sans);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.check button.o:hover:not(:disabled){border-color:var(--accent)}
+.check button.o.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.check button.o.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
+.check .why{margin:8px 0 0;font-size:14px;color:var(--muted)}
+.tag{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+/* exercise bank */
+.bank-head{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:12px 0}
+.prog{font:500 14px var(--mono);color:var(--muted)}
+.tier{margin:0 0 10px}
+.tier-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:4px}
+.tier-h b{font:600 13px var(--sans)}
+.tier-h span{font:400 12px var(--sans);color:var(--muted)}
+.tabrow{display:flex;gap:6px;flex-wrap:wrap}
+.pri{font:600 11px var(--mono);padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.pri.must{background:color-mix(in srgb,var(--bad) 14%,var(--surface));color:var(--ink);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+.pri.imp{background:color-mix(in srgb,var(--warn) 18%,var(--surface));color:var(--ink)}
+#plan ol{margin:6px 0 0;padding-left:20px}
+#plan li{margin:4px 0;max-width:none}
+.tabs{margin:10px 0 14px}
+.tabs button{font:500 13px var(--sans);padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tabs button:hover{border-color:var(--accent)}
+.tabs button.sel{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.tabs button small{font:500 11px var(--mono);color:var(--muted);margin-left:6px}
+.fam .famh{font:600 20px var(--serif,var(--sans));margin:4px 0 4px}
+.fam .famline{font:500 13px var(--mono);color:var(--muted);margin:0 0 6px;max-width:none}
+.fam .famex{font:600 15px var(--sans);margin:18px 0 4px}
+details.fd{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:8px 0;padding:8px 14px}
+details.fd summary{cursor:pointer;font:600 14px var(--sans)}
+details.fd ul,details.fd ol{margin:8px 0 4px;padding-left:20px}
+details.fd li{margin:4px 0;max-width:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.chips button{width:40px;height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:500 14px var(--mono);cursor:pointer;position:relative}
+.chips button.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.chips button.ok{background:color-mix(in srgb,var(--good) 18%,var(--surface))}
+.chips button.hard{background:color-mix(in srgb,var(--warn) 22%,var(--surface))}
+.chips button.fail{background:color-mix(in srgb,var(--bad) 18%,var(--surface))}
+.chips button small{position:absolute;right:3px;bottom:1px;font-size:8px;color:var(--muted)}
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.ex-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.lvl{font:600 11px var(--mono);padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.ex .stmt{font-size:17px;margin:6px 0 14px}
+.ex .stmt p{max-width:none}
+.reveal{border-left:3px solid var(--line);padding:6px 0 6px 14px;margin:10px 0}
+.reveal.hint{border-color:var(--warn)}
+.reveal.step{border-color:var(--accent)}
+.reveal.final{border-color:var(--good);background:color-mix(in srgb,var(--good) 8%,transparent)}
+.reveal .lab{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.mark{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.steps-note{font-size:13px;color:var(--muted);margin:8px 0 0}
+footer{margin-top:50px;font-size:13px;color:var(--muted)}
+@media (max-width:520px){.card,.fig,.ex{padding:12px}.chips button{width:36px;height:36px}}
+/* v2 · legibilidad: enunciado destacado, partes a) b) c) separadas, pasos numerados, botones y fichas más grandes */
+:root{--paper:#f8f9fb;--rule:#d3dae3;--tint:#eef2fb}
+:root[data-theme="dark"]{--paper:#1a222c;--rule:#33414f;--tint:#1b2638}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#1a222c;--rule:#33414f;--tint:#1b2638}}
+body{font-size:17px;line-height:1.7}
+p{max-width:66ch}
+.lead{font-size:19px}
+.mx{margin:0 .3em;padding:.1em .55em;font-size:1.06em}
+.mx-in{gap:.15em 1em}
+/* panel del ejercicio */
+.ex{background:var(--paper);border:1px solid var(--rule);border-top:4px solid var(--accent);border-radius:14px;padding:24px 28px 20px;box-shadow:0 1px 3px rgba(20,30,45,.07)}
+.ex-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.ex-meta .lvl,.ex-meta .pri{font-size:12px}
+h4.extitle{font:600 20px/1.3 var(--serif);margin:6px 0 4px;color:var(--ink)}
+.ex .same{font:400 14px/1.5 var(--sans);color:var(--muted);margin:0 0 14px}
+.ex .stmt{background:var(--tint);border:1px solid color-mix(in srgb,var(--accent) 22%,var(--rule));border-left:5px solid var(--accent);border-radius:10px;padding:16px 20px;margin:14px 0 18px;font-size:18px}
+.ex .stmt .intro{font-size:19px;line-height:1.7;margin:0 0 12px;max-width:none}
+.ex .stmt .intro:last-child{margin-bottom:0}
+.ex .stmt .part{display:grid;grid-template-columns:34px 1fr;gap:4px;align-items:baseline;margin:0 0 10px;font-size:18px;line-height:1.75}
+.ex .stmt .part:last-child{margin-bottom:0}
+.ex .stmt .pl{font:600 16px var(--mono);color:var(--accent)}
+.ex .stmt .part>div{max-width:none}
+/* pistas y pasos */
+.reveal{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;border:0;border-radius:10px;padding:12px 14px;margin:12px 0;background:color-mix(in srgb,var(--accent) 5%,var(--paper));border:1px solid color-mix(in srgb,var(--accent) 18%,var(--rule))}
+.reveal.hint{background:color-mix(in srgb,var(--warn) 9%,var(--paper));border-color:color-mix(in srgb,var(--warn) 35%,var(--rule))}
+.reveal.final{background:color-mix(in srgb,var(--good) 10%,var(--paper));border-color:color-mix(in srgb,var(--good) 40%,var(--rule))}
+.reveal .num{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font:600 14px var(--mono)}
+.reveal.hint .num{background:var(--warn)}
+.reveal.final .num{background:var(--good)}
+:root[data-theme="dark"] .reveal .num{color:#0b1220}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .reveal .num{color:#0b1220}}
+.reveal .body{font-size:17px;line-height:1.85;min-width:0}
+.reveal .lab{display:block;font:600 11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:2px 0 3px}
+/* botones y fichas */
+.btns{gap:10px;margin:14px 0 6px}
+button.b{font:500 15px var(--sans);padding:10px 16px;min-height:42px;border-radius:10px}
+.mark{gap:10px;margin-top:18px;padding-top:16px}
+.mark button.b{min-height:40px}
+.chips{gap:8px;margin:10px 0 18px}
+.chips button{width:46px;height:46px;border-radius:10px;font-size:15px;border-width:2px}
+.chips button small{font-size:11px;right:4px;bottom:2px}
+.steps-note{font-size:14px;margin:10px 0 0}
+/* apartados */
+.fam .famh{font:600 26px/1.2 var(--serif);margin:8px 0 6px}
+.fam .famline{font:500 13px/1.6 var(--mono);margin:0 0 10px}
+.fam .famex{font:600 17px var(--sans);margin:24px 0 6px}
+details.fd{padding:10px 16px;border-radius:12px}
+details.fd summary{font:600 15px var(--sans)}
+details.fd li{font-size:16px;line-height:1.65}
+.tabs button{font:500 14px var(--sans);padding:8px 14px}
+.tier-h b{font:600 14px var(--sans)}
+.tier-h span{font-size:13px}
+@media (max-width:520px){
+  .ex{padding:16px 14px 14px}
+  .ex .stmt{padding:12px 12px 12px 14px;font-size:17px}
+  .ex .stmt .intro{font-size:18px}
+  .ex .stmt .part{grid-template-columns:28px 1fr;font-size:17px}
+  .reveal{grid-template-columns:28px 1fr;gap:10px;padding:10px 10px}
+  .reveal .num{width:26px;height:26px;font-size:13px}
+  .reveal .body{font-size:16.5px}
+  h4.extitle{font-size:18px}
+  .chips button{width:42px;height:42px}
+}
+
+/* autovalores */
+svg.pl .evl{stroke:var(--im);stroke-width:2.4;stroke-dasharray:7 5;opacity:.9}
+svg.pl .evl2{stroke:var(--nu);stroke-width:2.4;stroke-dasharray:7 5;opacity:.9}
+svg.pl .vin{stroke:var(--accent);fill:var(--accent);stroke-width:2.6}
+svg.pl .vout{stroke:var(--e1);fill:var(--e1);stroke-width:2.6}
+svg.pl .vok{stroke:var(--good);fill:var(--good);stroke-width:3.4}
+svg.pl .ell{fill:var(--accent);fill-opacity:.12;stroke:var(--accent);stroke-width:1.6}
+svg.pl .circ{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3}
+svg.pl .rt{fill:none;stroke:var(--ink);stroke-width:1.4}
+.proof{margin:10px 0;padding:10px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}
+.proof summary{cursor:pointer;font:600 15px var(--sans)}
+.proof ol{margin:8px 0 4px;padding-left:22px}.proof li{margin:4px 0}
+table.inv{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+table.inv th,table.inv td{border:1px solid var(--rule);padding:7px 10px;text-align:left}
+table.inv th{background:var(--tint);font:600 13px var(--mono)}
+table.mg{border-collapse:collapse;width:100%;font:14px var(--mono);margin-top:6px}
+table.mg th,table.mg td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+td.okc{color:var(--good);font-weight:600}td.nok{color:var(--bad);font-weight:600}
+</style>
+</head>
+<body>
+<a href="./" style="position:fixed;top:10px;right:12px;z-index:9999;font:500 13px 'IBM Plex Sans',system-ui,sans-serif;background:#18223A;color:#fff;padding:6px 12px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">← AGA</a>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Álgebra y Geometría Analítica · UNNOBA · Final</div>
+  <h1>Autovalores y diagonalización, para verlos y practicarlos</h1>
+  <p class="lead">Cada idea tiene un gráfico que podés mover y preguntas rápidas. Al final hay ejercicios agrupados por tipo, tal como salieron en los 21 finales que revisamos, y marcados según cuáles hacer sí o sí: primero los «Sí o sí» (★), después los importantes (●).</p>
+  <div class="card">
+    <h4>Qué te toca en el final</h4>
+    <p style="margin-bottom:6px">Autovalores apareció en los 21 finales y ocupa en promedio 2 de los 8 ejercicios. Los pedidos que se repiten:</p>
+    <ol>
+      <li>«¿Es diagonalizable?» con un parámetro k, α o a,b: casi siempre es el ejercicio más largo de la unidad.</li>
+      <li>Hallar autovalores y autovectores y diagonalizar (matrices 2×2 o 3×3).</li>
+      <li>Una demostración corta: matrices semejantes, det de una matriz ortogonal, λ autovalor ⇔ |A − λI| = 0.</li>
+      <li>Diagonalización ortogonal de una matriz simétrica, o construir A a partir de sus autovectores.</li>
+    </ol>
+    <p style="margin:8px 0 0"><b>Con poco tiempo:</b> la sección 7 arranca mostrando solo los «Sí o sí» (★). Leé las secciones 1 a 6 una vez y andá directo a los ejercicios.</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Secciones">
+  <a href="#s1">1 · Autovector</a><a href="#s2">2 · Cómo se calcula</a><a href="#s3">3 · ¿Diagonalizable?</a><a href="#s4">4 · Simétricas</a><a href="#s5">5 · Semejanza y demos</a><a href="#s6">6 · Construir A</a><a href="#s7">7 · Ejercicios por tipo</a><button type="button" id="themeBtn">Tema</button>
+</nav>
+
+<section class="sec" id="s1">
+  <div class="sec-n">01</div>
+  <h2>Qué es un autovector</h2>
+  <p>Una matriz A deforma el plano. Casi todos los vectores cambian de dirección, pero algunos <b>solo se estiran o se achican</b>: siguen sobre su misma recta. Esos son los autovectores y el factor de estiramiento es el autovalor.</p>
+  <div class="card def"><h4>Definición</h4>
+    <p style="margin:0 0 6px"><code>A·v = λ·v</code> con <b>v ≠ 0</b>. λ es el autovalor, v el autovector.</p>
+    <p style="margin:0">El vector nulo cumple la ecuación para cualquier λ, por eso <b>no se cuenta</b> como autovector. Un autovalor puede ser 0 (entonces v está en el núcleo de A).</p></div>
+
+  <div class="fig" id="g1">
+    <p class="fig-title">Gráfico 1 · ¿Dónde A·v queda sobre la recta de v?</p>
+    <p class="fig-sub">Arrastrá el punto azul v. El vector naranja es A·v. Cuando los dos quedan sobre la misma recta, se pone verde y aparece λ. Probá con «Rotación»: no hay ninguna posición.</p>
+    <div class="fig-row">
+      <div class="pane"><svg class="pl" id="g1svg" viewBox="0 0 380 380" role="img" aria-label="Plano con el vector v y su imagen A por v"></svg></div>
+      <div class="pane">
+        <div class="ctrl">
+          <label>a (fila 1, col 1) <b id="g1va"></b><input type="range" id="g1a" min="-3" max="3" step="0.5" value="2"></label>
+          <label>b (fila 1, col 2) <b id="g1vb"></b><input type="range" id="g1b" min="-3" max="3" step="0.5" value="1"></label>
+          <label>c (fila 2, col 1) <b id="g1vc"></b><input type="range" id="g1c" min="-3" max="3" step="0.5" value="1"></label>
+          <label>d (fila 2, col 2) <b id="g1vd"></b><input type="range" id="g1d" min="-3" max="3" step="0.5" value="2"></label>
+        </div>
+        <div class="btns" id="g1pre"></div>
+        <div class="readout" id="g1out"></div>
+      </div>
+    </div>
+    <div class="legend"><span><i style="border-color:var(--accent)"></i>v</span><span><i style="border-color:var(--e1)"></i>A·v</span><span><i style="border-color:var(--good)"></i>autovector</span><span><i style="border-color:var(--im);border-top-style:dashed"></i>rectas de autovectores</span></div>
+  </div>
+  <div class="checks" id="ck1"></div>
+</section>
+
+<section class="sec" id="s2">
+  <div class="sec-n">02</div>
+  <h2>Cómo se calculan: tres pasos</h2>
+  <div class="card recipe"><h4>Receta</h4>
+    <ol style="margin:0">
+      <li><b>Polinomio característico.</b> <code>p(λ) = det(A − λI)</code>. Sus raíces son los autovalores. En 2×2: <code>λ² − (traza)·λ + det A</code>.</li>
+      <li><b>Autoespacio de cada λ.</b> Resolvé <code>(A − λI)·x = 0</code>. El conjunto de soluciones es <code>E<sub>λ</sub></code>, un subespacio. Una base de E<sub>λ</sub> son los autovectores.</li>
+      <li><b>Control.</b> Multiplicá A por el autovector: tiene que dar λ·v. Si no da, hay un error de cuenta.</li>
+    </ol></div>
+  <p>Para λ fijo, la matriz A − λI <b>tiene que ser singular</b> (si no, solo x = 0 resolvería el sistema y λ no sería autovalor). Si al escalonar te queda una matriz con rango completo, te equivocaste en λ.</p>
+  <div class="fig" id="g2">
+    <p class="fig-title">Gráfico 2 · Calculadora paso a paso (2×2)</p>
+    <p class="fig-sub">Elegí una de las matrices que salieron en los finales o movés los números. Mirá cómo la traza y el determinante arman el polinomio, y cómo las rectas punteadas son los autoespacios.</p>
+    <div class="ctrl"><label>Matriz <select id="g2sel"></select></label></div>
+    <div class="fig-row">
+      <div class="pane"><svg class="pl" id="g2svg" viewBox="0 0 340 340" role="img" aria-label="Plano con las rectas de autovectores de la matriz elegida"></svg></div>
+      <div class="pane">
+        <div class="ctrl">
+          <label>a <b id="g2va"></b><input type="range" id="g2a" min="-12" max="12" step="1" value="7"></label>
+          <label>b <b id="g2vb"></b><input type="range" id="g2b" min="-12" max="12" step="1" value="1"></label>
+          <label>c <b id="g2vc"></b><input type="range" id="g2c" min="-12" max="12" step="1" value="3"></label>
+          <label>d <b id="g2vd"></b><input type="range" id="g2d" min="-12" max="12" step="1" value="5"></label>
+        </div>
+        <div class="readout" id="g2out"></div>
+      </div>
+    </div>
+  </div>
+  <div class="checks" id="ck2"></div>
+</section>
+
+<section class="sec" id="s3">
+  <div class="sec-n">03</div>
+  <h2>¿Es diagonalizable? Multiplicidades</h2>
+  <p>A es diagonalizable si existe una base de ℝⁿ formada por autovectores. Entonces <code>A = P·D·P⁻¹</code>: las columnas de P son los autovectores y D tiene los autovalores en la diagonal, en el mismo orden.</p>
+  <div class="card def"><h4>Los dos números que importan por cada autovalor λ</h4>
+    <p style="margin:0 0 6px"><b>Multiplicidad algebraica MA</b>: cuántas veces aparece λ como raíz del polinomio característico.</p>
+    <p style="margin:0 0 6px"><b>Multiplicidad geométrica MG</b>: <code>dim E<sub>λ</sub> = n − rango(A − λI)</code>.</p>
+    <p style="margin:0">Siempre <code>1 ≤ MG ≤ MA</code>. <b>A es diagonalizable ⇔ MG = MA para todo λ</b> (con todas las raíces reales). Atajo: si tiene n autovalores distintos, es diagonalizable sin hacer más cuentas.</p></div>
+  <p>Solo hay que mirar con cuidado los autovalores <b>repetidos</b>: los simples (MA = 1) siempre cumplen MG = 1.</p>
+
+  <div class="fig" id="g3">
+    <p class="fig-title">Gráfico 3 · El caso que se rompe: autovalor doble</p>
+    <p class="fig-sub">Matriz triangular con a, d en la diagonal y b arriba. Poné d igual a a: si b = 0 todo el plano son autovectores (diagonalizable). Si b ≠ 0, solo queda una recta y la matriz <b>no</b> es diagonalizable.</p>
+    <div class="fig-row">
+      <div class="pane"><svg class="pl" id="g3svg" viewBox="0 0 340 340" role="img" aria-label="Rectas de autovectores de una matriz triangular"></svg></div>
+      <div class="pane">
+        <div class="ctrl">
+          <label>a <b id="g3va"></b><input type="range" id="g3a" min="-3" max="3" step="1" value="2"></label>
+          <label>d <b id="g3vd"></b><input type="range" id="g3d" min="-3" max="3" step="1" value="2"></label>
+          <label>b <b id="g3vb"></b><input type="range" id="g3b" min="-3" max="3" step="1" value="1"></label>
+        </div>
+        <div class="readout" id="g3out"></div>
+      </div>
+    </div>
+    <div class="legend"><span><i style="border-color:var(--accent)"></i>e₂</span><span><i style="border-color:var(--e1)"></i>A·e₂</span><span><i style="border-color:var(--im);border-top-style:dashed"></i>rectas de autovectores</span></div>
+  </div>
+
+  <h3>Con parámetro: ¿para qué k deja de ser diagonalizable?</h3>
+  <p>Es el pedido más repetido. Método: (1) hallá los autovalores en función de k. (2) Los valores de k que <b>repiten</b> un autovalor son los únicos sospechosos. (3) En cada uno calculá el rango de A − λI y comparalo con MA. Con el gráfico de abajo ves cuáles son los valores críticos en matrices reales de los finales.</p>
+  <div class="fig" id="g4">
+    <p class="fig-title">Gráfico 4 · Barrido de parámetro</p>
+    <p class="fig-sub">Elegí la matriz (cada una salió en un final) y movés el parámetro. La tabla muestra MA, MG y el veredicto. Buscá en qué valores cambia el veredicto: son los valores críticos.</p>
+    <div class="ctrl"><label>Matriz <select id="g4sel"></select></label>
+      <label><span id="g4pn">k</span> <b id="g4vp"></b><input type="range" id="g4p" min="-6" max="6" step="1" value="0"></label></div>
+    <div class="readout" id="g4out"></div>
+  </div>
+  <div class="checks" id="ck3"></div>
+</section>
+
+<section class="sec" id="s4">
+  <div class="sec-n">04</div>
+  <h2>Matrices simétricas y diagonalización ortogonal</h2>
+  <p>Si A es <b>simétrica</b> (A = Aᵗ), pasan tres cosas buenas: (1) todos los autovalores son reales, (2) siempre es diagonalizable, (3) los autovectores de autovalores distintos son <b>ortogonales</b>. Entonces se puede elegir P con columnas ortonormales (P⁻¹ = Pᵗ) y <code>A = P·D·Pᵗ</code>.</p>
+  <div class="card recipe"><h4>Receta de diagonalización ortogonal</h4>
+    <ol style="margin:0">
+      <li>Autovalores y autoespacios, como siempre.</li>
+      <li>Si un autovalor es doble (dim E = 2), los dos autovectores que te salen <b>no son ortogonales entre sí</b> en general: aplicá Gram-Schmidt dentro de ese autoespacio.</li>
+      <li>Normalizá cada vector (dividí por su norma). Eso arma Q = P.</li>
+      <li>D = diag(autovalores) en el mismo orden. Control: Qᵗ·Q = I.</li>
+    </ol></div>
+  <div class="fig" id="g5">
+    <p class="fig-title">Gráfico 5 · Una simétrica estira en dos direcciones perpendiculares</p>
+    <p class="fig-sub">La circunferencia unidad se transforma en una elipse. Los ejes de la elipse son los autovectores, y son perpendiculares. Probá con una matriz no simétrica en el gráfico 1 para ver que ahí no pasa.</p>
+    <div class="fig-row">
+      <div class="pane"><svg class="pl" id="g5svg" viewBox="0 0 340 340" role="img" aria-label="Circunferencia unidad y su imagen elíptica por una matriz simétrica"></svg></div>
+      <div class="pane">
+        <div class="ctrl">
+          <label>a <b id="g5va"></b><input type="range" id="g5a" min="-3" max="3" step="0.5" value="2"></label>
+          <label>b (= c) <b id="g5vb"></b><input type="range" id="g5b" min="-3" max="3" step="0.5" value="1"></label>
+          <label>d <b id="g5vd"></b><input type="range" id="g5d" min="-3" max="3" step="0.5" value="1"></label>
+        </div>
+        <div class="readout" id="g5out"></div>
+      </div>
+    </div>
+  </div>
+  <div class="checks" id="ck4"></div>
+</section>
+
+<section class="sec" id="s5">
+  <div class="sec-n">05</div>
+  <h2>Semejanza y propiedades: las demostraciones</h2>
+  <p>A y B son <b>semejantes</b> si existe P inversible con <code>B = P⁻¹·A·P</code>. Representan la misma transformación en bases distintas. Por eso comparten todo lo que no depende de la base, pero no los autovectores (que son coordenadas en una base).</p>
+  <table class="inv">
+    <tr><th>Lo comparten A y B semejantes</th><th>No lo comparten</th></tr>
+    <tr><td>Polinomio característico y autovalores · determinante · traza · rango · invertibilidad</td><td>Los autovectores (si v es de A, P⁻¹v es de B) · las entradas de la matriz</td></tr>
+  </table>
+  <div class="fig" id="g6">
+    <p class="fig-title">Gráfico 6 · Misma transformación, dos matrices</p>
+    <p class="fig-sub">Elegí A y una P. B = P⁻¹AP tiene los mismos autovalores pero distintos autovectores: mirá cómo cambian los vectores.</p>
+    <div class="ctrl"><label>A <select id="g6A"></select></label><label>P <select id="g6P"></select></label></div>
+    <div class="readout" id="g6out"></div>
+  </div>
+
+  <h3>Las demostraciones que se repiten (esqueletos)</h3>
+  <details class="proof"><summary>1 · Semejantes ⇒ mismos autovalores (4 finales)</summary>
+    <ol><li>B = P⁻¹AP. Escribí |B − λI| = |P⁻¹AP − λI|.</li><li>λI = P⁻¹(λI)P, entonces B − λI = P⁻¹(A − λI)P.</li><li>|P⁻¹(A−λI)P| = |P⁻¹|·|A−λI|·|P| = |A−λI|, porque |P⁻¹|·|P| = 1.</li><li>Mismo polinomio característico ⇒ mismas raíces.</li></ol></details>
+  <details class="proof"><summary>2 · Semejantes ⇒ mismo determinante (2 finales)</summary>
+    <ol><li>|B| = |P⁻¹AP| = |P⁻¹|·|A|·|P|.</li><li>Los determinantes son números, conmutan: = |A|·|P⁻¹|·|P| = |A|·1.</li></ol></details>
+  <details class="proof"><summary>3 · λ es autovalor de A ⇔ |A − λI| = 0 (2 finales)</summary>
+    <ol><li>λ autovalor ⇔ existe x ≠ 0 con Ax = λx.</li><li>⇔ (A − λI)x = 0 tiene solución no trivial.</li><li>⇔ A − λI no es inversible (un sistema cuadrado homogéneo tiene solución no trivial si y solo si la matriz es singular).</li><li>⇔ |A − λI| = 0.</li></ol></details>
+  <details class="proof"><summary>4 · El determinante de una matriz ortogonal es 1 o −1 (3 finales)</summary>
+    <ol><li>Ortogonal: PᵗP = I.</li><li>Determinante a ambos lados: |Pᵗ|·|P| = 1.</li><li>|Pᵗ| = |P|, entonces |P|² = 1.</li><li>|P| = 1 o |P| = −1.</li></ol></details>
+  <details class="proof"><summary>5 · E<sub>λ</sub> es un subespacio (1 final)</summary>
+    <ol><li>E<sub>λ</sub> = {x : Ax = λx}. El 0 está: A0 = 0 = λ0.</li><li>Suma: A(x+y) = Ax + Ay = λx + λy = λ(x+y).</li><li>Escalar: A(cx) = cAx = cλx = λ(cx).</li></ol></details>
+  <div class="checks" id="ck5"></div>
+</section>
+
+<section class="sec" id="s6">
+  <div class="sec-n">06</div>
+  <h2>Construir A a partir de autovectores</h2>
+  <p>Si te dan autovectores y autovalores, A está determinada: <code>A = P·D·P⁻¹</code>. P tiene los autovectores como columnas y D los autovalores en el <b>mismo orden</b>. Es lo opuesto de diagonalizar.</p>
+  <div class="card recipe"><h4>Ejemplo corto (salió en 2025-06)</h4>
+    <p style="margin:0 0 6px">v₁ = (1,3) con λ₁ = 20 y v₂ = (−3,1) con λ₂ = −10.</p>
+    <p style="margin:0 0 6px">P = {{m:1,-3;3,1}}, D = {{m:20,0;0,-10}}, P⁻¹ = (1/10)·{{m:1,3;-3,1}}.</p>
+    <p style="margin:0">A = P·D·P⁻¹ = {{m:-7,9;9,17}}. Control: A·(1,3) = (−7+27, 9+51) = (20,60) = 20·(1,3). ✓</p></div>
+  <p>Para una <b>simétrica</b> con autoespacios perpendiculares, hay un atajo: A = Σ λᵢ·uᵢuᵢᵗ con uᵢ unitarios (proyecciones). Aparece en los finales de 2025-12 y 2026-03.</p>
+  <div class="checks" id="ck6"></div>
+</section>
+
+<section class="sec" id="s7">
+  <div class="sec-n">07</div>
+  <h2>Apartados por tipo de ejercicio</h2>
+  <p>Cada apartado es un tipo de pedido que salió en los finales: cuántas veces apareció, las variantes, la receta, las trampas y ejercicios. En cada ejercicio probá primero en papel, después abrí las pistas y los pasos de a uno.</p>
+  <div class="card" id="plan"></div>
+  <div class="bank-head">
+    <div class="prog" id="prog"></div>
+    <div class="ctrl" style="margin:0;grid-template-columns:minmax(160px,220px)"><select id="flt" aria-label="Filtrar ejercicios"><option value="must">Solo «Sí o sí»</option><option value="imp">Sí o sí + importantes</option><option value="all">Todos</option><option value="redo">Para repetir</option></select></div>
+  </div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Apartados"></div>
+  <div class="fam" id="panel"></div>
+</section>
+
+<footer>Los resultados de los ejercicios con matrices y parámetros están verificados con álgebra simbólica. Los marcados «Variante» los armé yo con el mismo método: no salieron textuales en los finales. Lo cubierto es lo que apareció en los 21 finales; no garantiza que el próximo no traiga algo nuevo. Si algo no cierra, decímelo y lo corrijo.</footer>
+</div>
+<script>
+(function(){
+'use strict';
+const $=(s,r)=>(r||document).querySelector(s);
+const f2=n=>{let s=String(Math.round(n*100)/100);s=s.replace('-','−');return s==='−0'?'0':s;};
+function frac(x){
+  if(Math.abs(x-Math.round(x))<1e-9) return f2(Math.round(x));
+  for(let d=2;d<=12;d++){const n=Math.round(x*d); if(Math.abs(x-n/d)<1e-9) return (n<0?'−':'')+Math.abs(n)+'/'+d;}
+  return f2(x);
+}
+function mx(rows){
+  const nc=rows[0].length;
+  return '<span class="mx"><span class="mx-in" style="grid-template-columns:repeat('+nc+',auto)">'+rows.flat().map(v=>'<i>'+String(v).replace(/^-/,'−')+'</i>').join('')+'</span></span>';
+}
+function mk(s){
+  return s.replace(/\{\{m:([^}]*)\}\}/g,(_,t)=>mx(t.split(';').map(r=>r.split(',').map(x=>x.trim()))));
+}
+const svgNS='http://www.w3.org/2000/svg';
+function arrowSVG(x1,y1,x2,y2,cls){
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy); if(L<1) return '';
+  const ux=dx/L,uy=dy/L,h=9,w=4.5;
+  const bx=x2-ux*h,by=y2-uy*h;
+  return '<line class="'+cls+'" x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+bx.toFixed(1)+'" y2="'+by.toFixed(1)+'"/>'+
+   '<polygon class="'+cls+'" stroke-width="1" points="'+x2.toFixed(1)+','+y2.toFixed(1)+' '+(bx-uy*w).toFixed(1)+','+(by+ux*w).toFixed(1)+' '+(bx+uy*w).toFixed(1)+','+(by-ux*w).toFixed(1)+'"/>';
+}
+function plane(S,R){const s=S/(2*R);return {S,R,s,X:x=>S/2+x*s,Y:y=>S/2-y*s};}
+function gridSVG(P,step){
+  let o='';
+  for(let k=-Math.floor(P.R);k<=Math.floor(P.R);k+=step){
+    o+='<line class="'+(k===0?'ax':'gl')+'" x1="'+P.X(k)+'" y1="'+P.Y(-P.R)+'" x2="'+P.X(k)+'" y2="'+P.Y(P.R)+'"/>';
+    o+='<line class="'+(k===0?'ax':'gl')+'" x1="'+P.X(-P.R)+'" y1="'+P.Y(k)+'" x2="'+P.X(P.R)+'" y2="'+P.Y(k)+'"/>';
+  }
+  return o;
+}
+function ln(P,p,q,cls){return '<line class="'+cls+'" x1="'+P.X(p[0]).toFixed(1)+'" y1="'+P.Y(p[1]).toFixed(1)+'" x2="'+P.X(q[0]).toFixed(1)+'" y2="'+P.Y(q[1]).toFixed(1)+'"/>';}
+function pg(P,pts,cls){return '<polygon class="'+cls+'" points="'+pts.map(p=>P.X(p[0]).toFixed(1)+','+P.Y(p[1]).toFixed(1)).join(' ')+'"/>';}
+function ar(P,a,b,cls){return arrowSVG(P.X(a[0]),P.Y(a[1]),P.X(b[0]),P.Y(b[1]),cls);}
+function tx(P,p,t,dx,dy){return '<text x="'+(P.X(p[0])+(dx||6)).toFixed(1)+'" y="'+(P.Y(p[1])+(dy||-6)).toFixed(1)+'">'+t+'</text>';}
+function svgPoint(svg,ev,P){
+  const r=svg.getBoundingClientRect();
+  const sx=(ev.clientX-r.left)/r.width*P.S, sy=(ev.clientY-r.top)/r.height*P.S;
+  return [(sx-P.S/2)/P.s,-(sy-P.S/2)/P.s];
+}
+/* algebra utilities for G3 */
+function rref(M){
+  const A=M.map(r=>r.slice()),m=A.length,n=A[0].length,piv=[];let r=0;
+  for(let c=0;c<n&&r<m;c++){
+    let p=r;for(let i=r+1;i<m;i++) if(Math.abs(A[i][c])>Math.abs(A[p][c])) p=i;
+    if(Math.abs(A[p][c])<1e-9) continue;
+    [A[r],A[p]]=[A[p],A[r]];
+    const d=A[r][c];A[r]=A[r].map(v=>v/d);
+    for(let i=0;i<m;i++) if(i!==r){const f=A[i][c];A[i]=A[i].map((v,j)=>v-f*A[r][j]);}
+    piv.push(c);r++;
+  }
+  return {A,piv};
+}
+function nullBasis(M){
+  const n=M[0].length,{A,piv}=rref(M),free=[];
+  for(let c=0;c<n;c++) if(!piv.includes(c)) free.push(c);
+  return free.map(fc=>{const v=Array(n).fill(0);v[fc]=1;piv.forEach((pc,i)=>{v[pc]=-A[i][fc];});return v;});
+}
+function vtxt(v){return '('+v.map(frac).join(', ')+')';}
+
+
+/* ===== utilidades de autovalores ===== */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b>1e-9){[a,b]=[b,a%b];}return a;}
+function nice(v){
+  const m=Math.max(...v.map(Math.abs));if(m<1e-9)return v;
+  let w=v.map(x=>x/m);
+  for(let k=1;k<=24;k++){
+    const u=w.map(x=>x*k);
+    if(u.every(x=>Math.abs(x-Math.round(x))<1e-6)){
+      let r=u.map(Math.round),g=r.reduce((a,b)=>gcd(a,b),0)||1;r=r.map(x=>x/g);
+      const f=r.find(x=>x!==0);if(f<0)r=r.map(x=>-x);
+      return r.map(x=>x===0?0:x);
+    }
+  }
+  return v.map(x=>Math.round(x/m*100)/100);
+}
+function eig2(a,b,c,d){
+  const t=a+d,dt=a*d-b*c,disc=t*t/4-dt;
+  if(disc<-1e-9) return {t,dt,disc,real:false,l:[]};
+  const s=Math.sqrt(Math.max(disc,0));
+  const l=Math.abs(s)<1e-9?[t/2]:[t/2+s,t/2-s];
+  return {t,dt,disc,real:true,l,dbl:Math.abs(s)<1e-9};
+}
+function evec2(a,b,c,d,lam){
+  const r1=[a-lam,b],r2=[c,d-lam];
+  const n1=Math.hypot(...r1),n2=Math.hypot(...r2);
+  if(n1<1e-9&&n2<1e-9) return null;
+  const r=n1>=n2?r1:r2;
+  return [-r[1],r[0]];
+}
+function lineThrough(P,v,cls){
+  const L=P.R*3,n=Math.hypot(v[0],v[1]);
+  return ln(P,[-L*v[0]/n,-L*v[1]/n],[L*v[0]/n,L*v[1]/n],cls);
+}
+function ptr(svg,P,onMove){
+  let on=false;
+  svg.addEventListener('pointerdown',e=>{on=true;try{svg.setPointerCapture(e.pointerId);}catch(_){}onMove(svgPoint(svg,e,P));});
+  svg.addEventListener('pointermove',e=>{if(on)onMove(svgPoint(svg,e,P));});
+  const off=()=>{on=false;};
+  svg.addEventListener('pointerup',off);svg.addEventListener('pointercancel',off);
+}
+
+/* ===== G1 ===== */
+(function(){
+  const svg=$('#g1svg'),P=plane(380,6);
+  const st={a:2,b:1,c:1,d:2,th:0.6};
+  const PRE=[['Simétrica',2,1,1,2],['Diagonal',2,0,0,1],['No simétrica',2,1,0,1],['Cizalla',1,1,0,1],['Escala ×2',2,0,0,2],['Reflexión',1,0,0,-1],['Rotación 90°',0,-1,1,0]];
+  const R0=1.5;
+  function draw(){
+    const {a,b,c,d}=st,E=eig2(a,b,c,d);
+    const v=[R0*Math.cos(st.th),R0*Math.sin(st.th)],Av=[a*v[0]+b*v[1],c*v[0]+d*v[1]];
+    const cross=v[0]*Av[1]-v[1]*Av[0],nn=Math.hypot(...v)*Math.hypot(...Av);
+    const par=nn>1e-9&&Math.abs(cross)/nn<0.05, zero=nn<1e-9;
+    let o=gridSVG(P,1);
+    o+='<circle class="circ" cx="'+P.X(0)+'" cy="'+P.Y(0)+'" r="'+(R0*P.s)+'"/>';
+    if(E.real){E.l.forEach((l,i)=>{const w=evec2(a,b,c,d,l);if(w)o+=lineThrough(P,w,i?'evl2':'evl');});}
+    o+=ar(P,[0,0],Av,par?'vok':'vout');
+    o+=ar(P,[0,0],v,par?'vok':'vin');
+    o+=tx(P,Av,'A·v',8,-8)+tx(P,v,'v',8,-8);
+    o+='<circle class="handle" cx="'+P.X(v[0])+'" cy="'+P.Y(v[1])+'" r="10"/>';
+    svg.innerHTML=o;
+    let h='<span class="k">A =</span> '+mx([[f2(a),f2(b)],[f2(c),f2(d)]])+'<br>';
+    if(zero) h+='A·v = 0: v está en el núcleo, λ = 0.<br>';
+    else if(par){const lam=(v[0]*Av[0]+v[1]*Av[1])/(v[0]*v[0]+v[1]*v[1]);h+='<span class="chip yes">autovector</span> A·v = λ·v con <b>λ = '+f2(lam)+'</b><br>';}
+    else h+='<span class="chip no">no es autovector</span> A·v no está sobre la recta de v<br>';
+    h+='<span class="k">p(λ) =</span> λ² − '+f2(E.t)+'λ + '+f2(E.dt)+'<br>';
+    if(!E.real) h+='<span class="k">Autovalores:</span> no hay reales (discriminante negativo)';
+    else h+='<span class="k">Autovalores:</span> '+E.l.map(f2).join(' y ');
+    $('#g1out').innerHTML=h;
+    ['a','b','c','d'].forEach(k=>{$('#g1v'+k).textContent=f2(st[k]);});
+  }
+  ptr(svg,P,p=>{st.th=Math.atan2(p[1],p[0]);draw();});
+  ['a','b','c','d'].forEach(k=>$('#g1'+k).addEventListener('input',e=>{st[k]=parseFloat(e.target.value);draw();}));
+  const pb=$('#g1pre');
+  PRE.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='b';b.textContent=p[0];b.onclick=()=>{st.a=p[1];st.b=p[2];st.c=p[3];st.d=p[4];['a','b','c','d'].forEach(k=>{$('#g1'+k).value=st[k];});draw();};pb.appendChild(b);});
+  const snap=document.createElement('button');snap.type='button';snap.className='b pri';snap.textContent='Llevar v a un autovector';
+  let sn=0;snap.onclick=()=>{const E=eig2(st.a,st.b,st.c,st.d);if(!E.real)return;const l=E.l[sn%E.l.length];sn++;const w=evec2(st.a,st.b,st.c,st.d,l);if(w){st.th=Math.atan2(w[1],w[0]);draw();}};
+  pb.appendChild(snap);
+  draw();
+})();
+
+/* ===== G2 ===== */
+(function(){
+  const svg=$('#g2svg'),P=plane(340,5);
+  const PRE=[['2026-08 · [[7,1],[3,5]]',7,1,3,5],['2026-06 · [[−1,8],[4,3]]',-1,8,4,3],['2026-04 · [[−11,8],[8,1]] simétrica',-11,8,8,1],['2026-02 · [[−2,6],[6,7]] simétrica',-2,6,6,7],['2025-11 · [[0,1],[2,1]]',0,1,2,1],['2025-06 · [[−7,9],[9,17]]',-7,9,9,17],['Con autovalor doble · [[2,1],[0,2]]',2,1,0,2],['Sin autovalores reales · [[0,−1],[1,0]]',0,-1,1,0]];
+  const sel=$('#g2sel');PRE.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p[0];sel.appendChild(o);});
+  const st={a:7,b:1,c:3,d:5};
+  function fmtv(v){return '('+v.map(x=>f2(x)).join(', ')+')';}
+  function draw(){
+    const {a,b,c,d}=st,E=eig2(a,b,c,d);
+    let o=gridSVG(P,1),h='<span class="k">A =</span> '+mx([[a,b],[c,d]])+'<br>';
+    h+='<b>1.</b> traza = '+f2(E.t)+', det = '+f2(E.dt)+'<br>p(λ) = λ² − '+f2(E.t)+'λ + '+f2(E.dt)+'<br>';
+    if(!E.real){h+='<b>2.</b> discriminante '+f2(E.disc*4)+' &lt; 0: no hay autovalores reales.';}
+    else{
+      h+='<b>2.</b> autovalores: '+E.l.map(f2).join(' y ')+(E.dbl?' (doble)':'')+'<br>';
+      E.l.forEach((l,i)=>{
+        const w=evec2(a,b,c,d,l);
+        if(!w){h+='<b>3.</b> A − '+f2(l)+'I = 0: todo vector es autovector.<br>';return;}
+        const nv=nice(w);
+        o+=lineThrough(P,w,i?'evl2':'evl');
+        o+=ar(P,[0,0],nv.map(x=>x*Math.min(1,4/Math.max(...nv.map(Math.abs)))),'vok');
+        o+=tx(P,nv.map(x=>x*Math.min(1,4/Math.max(...nv.map(Math.abs)))),'λ='+f2(l),8,-8);
+        h+='<b>3.</b> E<sub>'+f2(l)+'</sub> = gen{'+fmtv(nv)+'}';
+        const ok=Math.abs(a*nv[0]+b*nv[1]-l*nv[0])<1e-6&&Math.abs(c*nv[0]+d*nv[1]-l*nv[1])<1e-6;
+        h+=ok?' <span class="chip yes">A·v = λ·v ✓</span><br>':'<br>';
+      });
+      if(E.dbl&&evec2(a,b,c,d,E.l[0])) h+='<span class="chip no">MG = 1 &lt; MA = 2: no diagonalizable</span>';
+      else if(E.l.length===2) h+='<span class="chip yes">dos autovalores distintos: diagonalizable</span>';
+    }
+    svg.innerHTML=o;
+    $('#g2out').innerHTML=h;
+    ['a','b','c','d'].forEach(k=>{$('#g2v'+k).textContent=st[k];$('#g2'+k).value=st[k];});
+  }
+  sel.onchange=()=>{const p=PRE[+sel.value];st.a=p[1];st.b=p[2];st.c=p[3];st.d=p[4];draw();};
+  ['a','b','c','d'].forEach(k=>$('#g2'+k).addEventListener('input',e=>{st[k]=parseInt(e.target.value,10);draw();}));
+  draw();
+})();
+
+/* ===== G3 ===== */
+(function(){
+  const svg=$('#g3svg'),P=plane(340,5);
+  const st={a:2,d:2,b:1};
+  function draw(){
+    const {a,d,b}=st;
+    let o=gridSVG(P,1),h='<span class="k">A =</span> '+mx([[a,b],[0,d]])+'<br>';
+    const rows=[];
+    if(a!==d){
+      o+=lineThrough(P,[1,0],'evl')+lineThrough(P,[b,d-a],'evl2');
+      rows.push([a,1,1],[d,1,1]);
+      h+='Autovalores distintos: '+a+' y '+d+'. Dos rectas de autovectores.<br><span class="chip yes">diagonalizable</span>';
+    } else if(b===0){
+      o+='<rect x="0" y="0" width="'+P.S+'" height="'+P.S+'" fill="var(--im)" fill-opacity=".12"/>';
+      rows.push([a,2,2]);
+      h+='λ = '+a+' doble, A − λI = 0, rango 0: MG = 2 = MA. Todo el plano son autovectores.<br><span class="chip yes">diagonalizable</span>';
+    } else {
+      o+=lineThrough(P,[1,0],'evl');
+      rows.push([a,2,1]);
+      h+='λ = '+a+' doble, pero A − λI = '+mx([[0,b],[0,0]])+' tiene rango 1: MG = 1 &lt; MA = 2. Una sola recta.<br><span class="chip no">NO diagonalizable</span>';
+    }
+    o+=ar(P,[0,0],[0,1],'vin')+ar(P,[0,0],[b,d],'vout')+tx(P,[0,1],'e₂',8,-4)+tx(P,[b,d],'A·e₂',8,-8);
+    svg.innerHTML=o;
+    $('#g3out').innerHTML=h;
+    ['a','d','b'].forEach(k=>{$('#g3v'+k).textContent=st[k];});
+  }
+  ['a','d','b'].forEach(k=>$('#g3'+k).addEventListener('input',e=>{st[k]=parseInt(e.target.value,10);draw();}));
+  draw();
+})();
+
+/* ===== G4 ===== */
+(function(){
+  const M=[
+    {n:'2025-05 · [[3,−1,0],[−1,3,0],[−1,1,k]]',p:'k',q:null,mat:(k)=>[[3,-1,0],[-1,3,0],[-1,1,k]],eig:(k)=>[k,2,4]},
+    {n:'2025-03 · [[k,−1,3],[0,2,0],[0,1,−1]]',p:'k',q:null,mat:(k)=>[[k,-1,3],[0,2,0],[0,1,-1]],eig:(k)=>[k,2,-1]},
+    {n:'2025-04 · [[−2,0,0],[−3,4,−4],[0,0,α]]',p:'α',q:null,mat:(k)=>[[-2,0,0],[-3,4,-4],[0,0,k]],eig:(k)=>[-2,4,k]},
+    {n:'2024-09 · [[a,b,0],[0,−1,0],[0,0,1]]',p:'a',q:'b',mat:(a,b)=>[[a,b,0],[0,-1,0],[0,0,1]],eig:(a)=>[a,-1,1]},
+    {n:'2025-07 · [[5,0,0],[0,−1,b],[3,0,a]]',p:'a',q:'b',mat:(a,b)=>[[5,0,0],[0,-1,b],[3,0,a]],eig:(a)=>[5,-1,a]},
+    {n:'2024-11 · [[k,−1,−1],[−1,k,1],[0,0,3]]',p:'k',q:null,mat:(k)=>[[k,-1,-1],[-1,k,1],[0,0,3]],eig:(k)=>[k+1,k-1,3]}
+  ];
+  const sel=$('#g4sel');M.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=m.n;sel.appendChild(o);});
+  const qlab=document.createElement('label');qlab.innerHTML='<span id="g4qn">b</span> <b id="g4vq"></b><input type="range" id="g4q" min="-3" max="3" step="1" value="1">';
+  $('#g4p').parentNode.parentNode.appendChild(qlab);
+  const rev=document.createElement('div');rev.className='btns';rev.innerHTML='<button class="b" type="button" id="g4rev">Revelar valores críticos (−6 a 6)</button>';
+  $('#g4out').after(rev);const crit=document.createElement('p');crit.id='g4crit';crit.className='steps-note';rev.after(crit);
+  let showCrit=false;
+  function analyse(m,p,q){
+    const A=m.mat(p,q),ev=m.eig(p,q),groups=[];
+    ev.forEach(l=>{const g=groups.find(x=>Math.abs(x.l-l)<1e-9);if(g)g.ma++;else groups.push({l,ma:1});});
+    groups.forEach(g=>{const S=A.map((r,i)=>r.map((v,j)=>v-(i===j?g.l:0)));g.mg=3-rref(S).piv.length;});
+    return {A,groups,diag:groups.every(g=>g.mg===g.ma)};
+  }
+  function draw(){
+    const m=M[+sel.value],p=parseInt($('#g4p').value,10),q=parseInt($('#g4q').value,10);
+    $('#g4pn').textContent=m.p;$('#g4vp').textContent=p;
+    qlab.style.display=m.q?'':'none';$('#g4qn').textContent=m.q||'';$('#g4vq').textContent=q;
+    const R=analyse(m,p,q);
+    let h='<span class="k">A =</span> '+mx(R.A)+'<table class="mg"><tr><th>λ</th><th>MA</th><th>MG</th><th></th></tr>'+
+      R.groups.map(g=>'<tr><td>'+f2(g.l)+'</td><td>'+g.ma+'</td><td>'+g.mg+'</td><td class="'+(g.mg===g.ma?'okc':'nok')+'">'+(g.mg===g.ma?'ok':'MG &lt; MA')+'</td></tr>').join('')+'</table>'+
+      '<div style="margin-top:8px"><span class="chip '+(R.diag?'yes':'no')+'">'+(R.diag?'diagonalizable':'NO diagonalizable')+'</span></div>';
+    $('#g4out').innerHTML=h;
+    crit.textContent='';
+    if(showCrit){
+      const bad=[];for(let k=-6;k<=6;k++){if(!analyse(m,k,q).diag)bad.push(k);}
+      crit.textContent=(m.q?'Con '+m.q+' = '+f2(q)+' fijo, no':'No')+' es diagonalizable para '+m.p+' = '+(bad.length?bad.map(f2).join(', '):'ningún valor entre −6 y 6')+'.';
+    }
+  }
+  sel.onchange=()=>{showCrit=false;draw();};
+  $('#g4p').addEventListener('input',draw);$('#g4q').addEventListener('input',draw);
+  $('#g4rev').onclick=()=>{showCrit=true;draw();};
+  draw();
+})();
+
+/* ===== G5 ===== */
+(function(){
+  const svg=$('#g5svg'),P=plane(340,5);
+  const st={a:2,b:1,d:1};
+  function draw(){
+    const {a,b,d}=st,E=eig2(a,b,b,d);
+    let o=gridSVG(P,1);
+    o+='<circle class="circ" cx="'+P.X(0)+'" cy="'+P.Y(0)+'" r="'+P.s+'"/>';
+    const pts=[];for(let i=0;i<=72;i++){const t=i/72*2*Math.PI,x=Math.cos(t),y=Math.sin(t);pts.push([a*x+b*y,b*x+d*y]);}
+    o+=pg(P,pts,'ell');
+    let h='<span class="k">A =</span> '+mx([[f2(a),f2(b)],[f2(b),f2(d)]])+'<br>';
+    const l1=E.l[0],l2=E.l.length>1?E.l[1]:null;
+    if(l2===null){h+='λ = '+f2(l1)+' doble: la elipse es una circunferencia y cualquier base ortonormal sirve.';}
+    else{
+      const u=evec2(a,b,b,d,l1),w=evec2(a,b,b,d,l2),nu=Math.hypot(...u),nw=Math.hypot(...w);
+      const uu=[u[0]/nu,u[1]/nu],ww=[w[0]/nw,w[1]/nw];
+      o+=lineThrough(P,uu,'evl')+lineThrough(P,ww,'evl2');
+      o+=ar(P,[0,0],[l1*uu[0],l1*uu[1]],'vok')+ar(P,[0,0],[l2*ww[0],l2*ww[1]],'vok');
+      const m=0.35;o+='<polyline class="rt" points="'+[[m*uu[0],m*uu[1]],[m*(uu[0]+ww[0]),m*(uu[1]+ww[1])],[m*ww[0],m*ww[1]]].map(q=>P.X(q[0]).toFixed(1)+','+P.Y(q[1]).toFixed(1)).join(' ')+'"/>';
+      const dot=uu[0]*ww[0]+uu[1]*ww[1];
+      h+='λ₁ = '+f2(l1)+', λ₂ = '+f2(l2)+'<br>u₁ = '+vtxt(nice(u))+' · u₂ = '+vtxt(nice(w))+'<br>u₁·u₂ = '+f2(Math.abs(dot)<1e-9?0:dot)+' <span class="chip yes">perpendiculares</span><br>Normalizados: Q = [u₁ u₂], D = diag('+f2(l1)+', '+f2(l2)+')';
+    }
+    svg.innerHTML=o;
+    $('#g5out').innerHTML=h;
+    ['a','b','d'].forEach(k=>{$('#g5v'+k).textContent=f2(st[k]);});
+  }
+  ['a','b','d'].forEach(k=>$('#g5'+k).addEventListener('input',e=>{st[k]=parseFloat(e.target.value);draw();}));
+  draw();
+})();
+
+/* ===== G6 ===== */
+(function(){
+  const AS=[['[[7,1],[3,5]]',[[7,1],[3,5]]],['[[0,1],[2,1]]',[[0,1],[2,1]]],['[[−1,8],[4,3]]',[[-1,8],[4,3]]]];
+  const PS=[['[[1,1],[0,1]]',[[1,1],[0,1]]],['[[2,0],[0,1]]',[[2,0],[0,1]]],['[[1,2],[1,3]]',[[1,2],[1,3]]],['[[0,1],[1,0]]',[[0,1],[1,0]]]];
+  const sa=$('#g6A'),sp=$('#g6P');
+  AS.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=x[0];sa.appendChild(o);});
+  PS.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=x[0];sp.appendChild(o);});
+  const mul=(X,Y)=>X.map((r,i)=>Y[0].map((_,j)=>r.reduce((s,_,k)=>s+X[i][k]*Y[k][j],0)));
+  const inv=X=>{const d=X[0][0]*X[1][1]-X[0][1]*X[1][0];return [[X[1][1]/d,-X[0][1]/d],[-X[1][0]/d,X[0][0]/d]];};
+  const fm=X=>mx(X.map(r=>r.map(frac)));
+  function draw(){
+    const A=AS[+sa.value][1],Pm=PS[+sp.value][1],Pi=inv(Pm),B=mul(Pi,mul(A,Pm));
+    const EA=eig2(A[0][0],A[0][1],A[1][0],A[1][1]),EB=eig2(B[0][0],B[0][1],B[1][0],B[1][1]);
+    const vecs=(M,E)=>E.l.map(l=>{const w=evec2(M[0][0],M[0][1],M[1][0],M[1][1],l);return 'λ='+f2(l)+': '+vtxt(nice(w));}).join(' · ');
+    let h='<span class="k">A =</span> '+fm(A)+' &nbsp; <span class="k">P =</span> '+fm(Pm)+' &nbsp; <span class="k">B = P⁻¹AP =</span> '+fm(B)+'<br>';
+    h+='<span class="k">det A</span> = '+f2(EA.dt)+', <span class="k">det B</span> = '+f2(EB.dt)+' &nbsp; <span class="k">traza A</span> = '+f2(EA.t)+', <span class="k">traza B</span> = '+f2(EB.t)+'<br>';
+    h+='<span class="k">Autovalores de A:</span> '+EA.l.map(f2).join(', ')+' &nbsp; <span class="k">de B:</span> '+EB.l.map(f2).join(', ')+' <span class="chip yes">iguales</span><br>';
+    h+='<span class="k">Autovectores de A:</span> '+vecs(A,EA)+'<br><span class="k">Autovectores de B:</span> '+vecs(B,EB)+'<br>';
+    const same=EA.l.every(l=>{const wa=nice(evec2(A[0][0],A[0][1],A[1][0],A[1][1],l)),wb=nice(evec2(B[0][0],B[0][1],B[1][0],B[1][1],l));return wa.join()===wb.join();});
+    h+=same?'<span class="chip yes">con esta P los autovectores coinciden de casualidad</span>':'<span class="chip no">los autovectores cambian: v<sub>B</sub> = P⁻¹·v<sub>A</sub></span>';
+    $('#g6out').innerHTML=h;
+  }
+  sa.onchange=draw;sp.onchange=draw;draw();
+})();
+
+/* ===== Preguntas rápidas ===== */
+const CHECKS={
+ ck1:[
+  {q:'A·v = (6, −3) y v = (2, −1). ¿v es autovector de A?',o:['Sí, con λ = 3','Sí, con λ = −3','No, porque (6,−3) ≠ (2,−1)','No, porque λ tiene que ser 1'],c:0,w:'(6,−3) = 3·(2,−1). Alcanza con que A·v sea múltiplo de v: el múltiplo es λ.'},
+  {q:'¿Puede ser λ = 0 un autovalor de A?',o:['No, nunca','Sí, y entonces A no es inversible','Sí, y entonces v = 0','Solo si A es la matriz nula'],c:1,w:'λ = 0 significa A·v = 0 con v ≠ 0, o sea Nu(A) ≠ {0}: A no es inversible. Lo que no puede ser cero es el autovector.'},
+  {q:'Con la rotación de 90° en ℝ², ¿cuántos autovalores reales tiene?',o:['Dos','Uno','Ninguno','Infinitos'],c:2,w:'Ningún vector real queda sobre su recta al rotar 90°. Su polinomio λ² + 1 no tiene raíces reales.'}
+ ],
+ ck2:[
+  {q:'A es 2×2 con traza 5 y determinante 6. ¿Cuáles son sus autovalores?',o:['2 y 3','1 y 6','−2 y −3','5 y 6'],c:0,w:'p(λ) = λ² − 5λ + 6 = (λ − 2)(λ − 3). La suma de autovalores es la traza y el producto es el determinante.'},
+  {q:'Escalonás A − 3I y queda una matriz de rango completo (sin fila de ceros). ¿Qué pasó?',o:['3 es autovalor con E₃ = {0}','3 no es autovalor (o te equivocaste en la cuenta)','3 es autovalor doble','A no es cuadrada'],c:1,w:'Si A − 3I fuera inversible, solo x = 0 resolvería el sistema, y 3 no sería autovalor. Para un autovalor verdadero, A − λI siempre es singular.'},
+  {q:'Para A 3×3 con λ = 2 autovalor, A − 2I tiene rango 1. ¿Cuánto vale dim E₂?',o:['1','2','3','0'],c:1,w:'dim E_λ = n − rango(A − λI) = 3 − 1 = 2.'}
+ ],
+ ck3:[
+  {q:'A es 3×3 con autovalores 1, 4 y 7. ¿Es diagonalizable?',o:['Sí, sin más cuentas','No sé: hay que mirar los autoespacios','Solo si es simétrica','No, falta un autovalor'],c:0,w:'Tres autovalores distintos en una matriz 3×3 dan tres autovectores LI. Es diagonalizable sin hacer nada más.'},
+  {q:'λ = 5 es raíz doble del polinomio característico y A − 5I tiene rango 2 (A es 3×3). ¿Qué pasa?',o:['A es diagonalizable','A no es diagonalizable','No se puede decir','5 no es autovalor'],c:1,w:'MG = 3 − 2 = 1 < MA = 2. Falta un autovector para completar una base: no es diagonalizable.'},
+  {q:'Con parámetro k, el polinomio es (λ − 2)(λ − 3)(λ − k). ¿Qué valores de k hay que revisar?',o:['Todos los reales','k = 2 y k = 3, donde se repite un autovalor','Solo k = 0','Ninguno: siempre es diagonalizable'],c:1,w:'Para los demás k hay tres autovalores distintos y alcanza. Solo en k = 2 o k = 3 aparece un autovalor doble y hay que calcular el rango.'},
+  {q:'«MG puede ser mayor que MA.» ¿Verdadero o falso?',o:['Verdadero','Falso: siempre MG ≤ MA'],c:1,w:'Siempre 1 ≤ MG ≤ MA. Por eso MG = MA es la mejor situación posible.'}
+ ],
+ ck4:[
+  {q:'A es simétrica con autovalores distintos 1 y 3 y autovectores u (de 1) y w (de 3). ¿Cuánto vale u·w?',o:['1','0','3','Depende de A'],c:1,w:'En una simétrica, autovectores de autovalores distintos son ortogonales: u·w = 0.'},
+  {q:'A = {{m:1,2;3,4}}. ¿Se puede diagonalizar ortogonalmente?',o:['Sí, siempre se puede','No: no es simétrica','Solo si el determinante es 1','Depende de los autovalores'],c:1,w:'La diagonalización ortogonal exige A simétrica (Aᵗ = A). Esta matriz no lo es.'},
+  {q:'En una simétrica 3×3 con λ = −1 doble, los dos autovectores que obtenés de E₋₁…',o:['Ya son ortogonales','Hay que ortogonalizarlos con Gram-Schmidt','Hay que descartar uno','Se multiplican por −1'],c:1,w:'Dentro de un mismo autoespacio los autovectores que encontrás no tienen por qué ser ortogonales. Gram-Schmidt dentro de E_λ y después normalizás.'}
+ ],
+ ck5:[
+  {q:'A y B son semejantes. ¿Cuál de estas cosas NO se conserva en general?',o:['El determinante','Los autovalores','Los autovectores','La traza'],c:2,w:'Si v es autovector de A, el de B es P⁻¹v: cambia. Autovalores, determinante y traza sí se conservan.'},
+  {q:'P es ortogonal. ¿Cuánto vale |P|²?',o:['0','1','−1','Cualquiera'],c:1,w:'PᵗP = I ⇒ |P|·|P| = 1. Por eso |P| = ±1.'},
+  {q:'«Si A es inversible, 0 es autovalor.» ¿Verdadero o falso?',o:['Verdadero','Falso: 0 es autovalor justamente si A NO es inversible'],c:1,w:'λ = 0 es autovalor ⇔ |A − 0·I| = |A| = 0 ⇔ A no es inversible.'}
+ ],
+ ck6:[
+  {q:'v₁ tiene λ₁ = 2 y v₂ tiene λ₂ = 5. Armás P = [v₂ v₁]. ¿Cómo tiene que ser D?',o:['diag(2, 5)','diag(5, 2)','Da igual','La identidad'],c:1,w:'D debe seguir el orden de las columnas de P: primera columna v₂ ⇒ primer lugar λ₂ = 5.'},
+  {q:'Te piden A = P·D·P⁻¹ y escribís P⁻¹·D·P. ¿Qué pasa?',o:['Es lo mismo','Obtenés otra matriz, casi siempre equivocada','Obtenés Aᵗ','Obtenés A⁻¹'],c:1,w:'El orden importa: A·v = λ·v se cumple con P·D·P⁻¹ (P lleva coordenadas en la base de autovectores a la canónica).'}
+ ]
+};
+Object.entries(CHECKS).forEach(([id,list])=>{
+  const box=$('#'+id);
+  list.forEach(it=>{
+    const d=document.createElement('div');d.className='check';
+    d.innerHTML='<div class="tag">Pregunta rápida</div><p class="q">'+mk(it.q)+'</p><div class="opts"></div><p class="why" hidden></p>';
+    const opts=$('.opts',d);
+    it.o.forEach((t,i)=>{
+      const b=document.createElement('button');b.type='button';b.className='o';b.textContent=t;
+      b.onclick=()=>{
+        [...opts.children].forEach((x,j)=>{x.disabled=true;if(j===it.c)x.classList.add('right');});
+        if(i!==it.c) b.classList.add('wrong');
+        const w=$('.why',d);w.hidden=false;w.textContent=(i===it.c?'Bien. ':'No. ')+it.w;
+      };
+      opts.appendChild(b);
+    });
+    box.appendChild(d);
+  });
+});
+
+/* ===== Ejercicios ===== */
+const EX=[];
+/* ---- DIAG ---- */
+EX.push(
+{k:'D1',fam:'DIAG',lvl:1,tag:'Diagonalizar una matriz 2×2',same:'Salió en 2026-08.',
+ q:`Sea A = {{m:7,1;3,5}}.<br>a) Hallá los autovalores de A.<br>b) Hallá una base de cada autoespacio.<br>c) Hallá matrices P y D tales que A = P·D·P⁻¹.`,
+ hints:['En 2×2: p(λ) = λ² − (traza)·λ + det A.','Para cada λ resolvé (A − λI)x = 0: queda una sola ecuación independiente.'],
+ steps:['Traza = 7 + 5 = 12 y det A = 35 − 3 = 32. Entonces p(λ) = λ² − 12λ + 32 = (λ − 8)(λ − 4). Autovalores: λ₁ = 8 y λ₂ = 4.',
+  'Para λ = 8: A − 8I = {{m:-1,1;3,-3}}. La ecuación es −x + y = 0, o sea y = x. E₈ = gen{(1,1)}.',
+  'Para λ = 4: A − 4I = {{m:3,1;3,1}}. La ecuación es 3x + y = 0, o sea y = −3x. E₄ = gen{(1,−3)}.',
+  'Dos autovalores distintos en una matriz 2×2: A es diagonalizable. P = {{m:1,1;1,-3}} (autovectores en columnas) y D = {{m:8,0;0,4}} (en el mismo orden).',
+  'Control: A·(1,−3) = (7 − 3, 3 − 15) = (4, −12) = 4·(1,−3). ✓']},
+{k:'D2',fam:'DIAG',lvl:1,tag:'Diagonalizar una matriz 2×2',same:'Salió en 2026-06.',
+ q:`Sea A = {{m:-1,8;4,3}}. Hallá los autovalores, una base de autovectores y matrices P y D con A = P·D·P⁻¹.`,
+ hints:['Traza = 2 y determinante = −3 − 32.'],
+ steps:['Traza = 2, det A = −3 − 32 = −35. p(λ) = λ² − 2λ − 35 = (λ − 7)(λ + 5). Autovalores: 7 y −5.',
+  'λ = 7: A − 7I = {{m:-8,8;4,-4}} ⇒ y = x ⇒ E₇ = gen{(1,1)}.',
+  'λ = −5: A + 5I = {{m:4,8;4,8}} ⇒ x + 2y = 0 ⇒ E₋₅ = gen{(−2,1)}.',
+  'P = {{m:1,-2;1,1}}, D = {{m:7,0;0,-5}}. Control: A·(−2,1) = (2 + 8, −8 + 3) = (10, −5) = −5·(−2,1). ✓']},
+{k:'D3',fam:'DIAG',lvl:2,tag:'Diagonalizar una matriz 3×3 con autovalores distintos',same:'Salió en 2025-11.',
+ q:`Sea A = {{m:1,4,-3;8,5,-6;3,3,-3}}. Hallá una base de ℝ³ formada por autovectores de A y diagonalizala: dá P y D.`,
+ hints:['La traza es 3: te sirve de control para los autovalores. Además det A = 0, así que 0 es autovalor.','Para cada autovalor, escalonar A − λI y leer la solución.'],
+ steps:['Desarrollando |A − λI| queda p(λ) = −λ(λ + 3)(λ − 6). Control: −3 + 0 + 6 = 3 = traza ✓. Autovalores: −3, 0 y 6.',
+  'E₋₃: A + 3I = {{m:4,4,-3;8,8,-6;3,3,0}}. Fila 3: x + y = 0. Fila 1: 4(x + y) − 3z = 0 ⇒ z = 0. E₋₃ = gen{(−1,1,0)}.',
+  'E₀: A = {{m:1,4,-3;8,5,-6;3,3,-3}}. Fila 3: z = x + y. Fila 1: x + 4y − 3(x + y) = −2x + y = 0 ⇒ y = 2x, z = 3x. E₀ = gen{(1,2,3)}.',
+  'E₆: A − 6I = {{m:-5,4,-3;8,-1,-6;3,3,-9}}. Fila 3: x + y − 3z = 0. Restándola a la fila 1: −6x + 3y = 0 ⇒ y = 2x, y luego z = x. E₆ = gen{(1,2,1)}.',
+  'Tres autovalores distintos ⇒ diagonalizable. P = {{m:-1,1,1;1,2,2;0,3,1}} (columnas en el orden −3, 0, 6) y D = diag(−3, 0, 6).',
+  'Control: A·(1,2,1) = (1 + 8 − 3, 8 + 10 − 6, 3 + 6 − 3) = (6,12,6) = 6·(1,2,1). ✓']},
+{k:'D4',fam:'DIAG',lvl:2,tag:'Diagonalizar con un autovalor doble (k fijo)',same:'Salió en 2025-09 (el inciso a es de TL).',
+ q:`Sea A(k) = {{m:k,k+6,0;0,0,k-2;1,k+2,0}} y T: ℝ³ → ℝ³ con T(X) = A(k)·X.<br>a) Hallá los valores de k para los que T no es inyectiva.<br>b) Para k = 2, ¿A es diagonalizable? Si lo es, hallá P y D.`,
+ hints:['(a) T no es inyectiva ⇔ det A(k) = 0.','(b) Con k = 2 la fila del medio es nula: el polinomio característico sale rápido.'],
+ steps:['(a) det A(k) = −(k − 2)²(k + 3). Se anula para k = 2 y k = −3: son los valores donde T no es inyectiva.',
+  '(b) Con k = 2: A = {{m:2,8,0;0,0,0;1,4,0}}. Desarrollando por la segunda fila: p(λ) = λ²(2 − λ). Autovalores: 0 (doble) y 2 (simple).',
+  'λ = 0: A tiene rango 1 (las filas (2,8,0) y (1,4,0) son proporcionales y la del medio es nula). MG = 3 − 1 = 2 = MA. La ecuación es x + 4y = 0 ⇒ E₀ = gen{(−4,1,0), (0,0,1)}.',
+  'λ = 2: A − 2I = {{m:0,8,0;0,-2,0;1,4,-2}} ⇒ y = 0 y x = 2z ⇒ E₂ = gen{(2,0,1)}.',
+  'MG = MA en los dos autovalores ⇒ A es diagonalizable. P = {{m:-4,0,2;1,0,0;0,1,1}} y D = diag(0, 0, 2).']},
+{k:'D5',fam:'DIAG',lvl:2,tag:'Primero hallar k, después diagonalizar',same:'Salió en 2026-03.',
+ q:`Sea A(k) = {{m:-1,0,0;2,2,0;0,k,k-2}}. Para los valores de k en los que A no es inversible, ¿A es diagonalizable? Si lo es, hallá P y D.`,
+ hints:['A no es inversible ⇔ det A = 0. La matriz es triangular inferior.'],
+ steps:['A es triangular: det A = (−1)·2·(k − 2). No es inversible solo para k = 2.',
+  'Con k = 2: A = {{m:-1,0,0;2,2,0;0,2,0}}. Autovalores (diagonal): −1, 2 y 0. Tres distintos ⇒ diagonalizable.',
+  'E₋₁: A + I = {{m:0,0,0;2,3,0;0,2,1}} ⇒ 2x + 3y = 0 y 2y + z = 0. Con y = −2: x = 3, z = 4. E₋₁ = gen{(3,−2,4)}.',
+  'E₂: A − 2I = {{m:-3,0,0;2,0,0;0,2,-2}} ⇒ x = 0 y y = z. E₂ = gen{(0,1,1)}.',
+  'E₀: A = {{m:-1,0,0;2,2,0;0,2,0}} ⇒ x = 0 y y = 0. E₀ = gen{(0,0,1)}.',
+  'P = {{m:3,0,0;-2,1,0;4,1,1}} (columnas en el orden −1, 2, 0) y D = diag(−1, 2, 0).']},
+{k:'D6',fam:'DIAG',lvl:3,tag:'Un autoespacio y su complemento ortogonal',same:'Salió en 2024-08.',
+ q:`Sea A = {{m:-3,0,4;9,3,-6;3,0,1}}. Hallá S⊥, siendo S el autoespacio asociado al autovalor λ = 3.`,
+ hints:['Primero una base de S = Nu(A − 3I). Después S⊥ son los vectores perpendiculares a toda la base de S.','No hace falta calcular los otros autovalores.'],
+ steps:['A − 3I = {{m:-6,0,4;9,0,-6;3,0,-2}}. Las tres filas son múltiplos de (3, 0, −2): queda una sola ecuación, 3x − 2z = 0.',
+  'Solución: y libre y x = 2z/3. S = gen{(0,1,0), (2,0,3)}. dim S = 2 (es un plano).',
+  'S⊥ = {(a,b,c) : (a,b,c)·(0,1,0) = 0 y (a,b,c)·(2,0,3) = 0} ⇒ b = 0 y 2a + 3c = 0.',
+  'S⊥ = gen{(3,0,−2)}: es el vector normal del plano 3x − 2z = 0, se lee directo de la ecuación. Control: dim S + dim S⊥ = 2 + 1 = 3 ✓.']},
+{k:'D7',fam:'DIAG',lvl:1,tag:'Diagonalizar una matriz 2×2 (variante)',same:'Variante: la armé yo con el mismo método.',
+ q:`Sea A = {{m:4,-2;1,1}}. Hallá P y D con A = P·D·P⁻¹.`,
+ hints:['Traza = 5, det = 6.'],
+ steps:['p(λ) = λ² − 5λ + 6 = (λ − 2)(λ − 3). Autovalores 2 y 3.',
+  'λ = 2: A − 2I = {{m:2,-2;1,-1}} ⇒ y = x ⇒ gen{(1,1)}.',
+  'λ = 3: A − 3I = {{m:1,-2;1,-2}} ⇒ x = 2y ⇒ gen{(2,1)}.',
+  'P = {{m:1,2;1,1}}, D = {{m:2,0;0,3}}. Control: A·(2,1) = (8 − 2, 2 + 1) = (6,3) = 3·(2,1). ✓']}
+);
+/* ---- PARAM ---- */
+EX.push(
+{k:'PM1',fam:'PARAM',lvl:2,tag:'¿Para qué α no es diagonalizable?',same:'Salió en 2025-04.',
+ q:`Sea A = {{m:-2,0,0;-3,4,-4;0,0,α}}. Hallá los valores de α para los que A NO es diagonalizable.`,
+ hints:['Desarrollá por la primera fila y después por la tercera: el polinomio se factoriza solo.','Los únicos sospechosos son los α que repiten un autovalor.'],
+ steps:['p(λ) = (−2 − λ)(4 − λ)(α − λ). Autovalores: −2, 4 y α.',
+  'Si α ≠ −2 y α ≠ 4, los tres autovalores son distintos ⇒ diagonalizable. Quedan dos casos para revisar.',
+  'α = 4: λ = 4 es doble. A − 4I = {{m:-6,0,0;-3,0,-4;0,0,0}} tiene rango 2 (las dos filas no nulas no son proporcionales). MG = 3 − 2 = 1 < 2 = MA ⇒ NO diagonalizable.',
+  'α = −2: λ = −2 es doble. A + 2I = {{m:0,0,0;-3,6,-4;0,0,0}} tiene rango 1. MG = 3 − 1 = 2 = MA ⇒ diagonalizable.',
+  'Respuesta: A no es diagonalizable únicamente para α = 4.']},
+{k:'PM2',fam:'PARAM',lvl:2,tag:'¿Para qué k es diagonalizable?',same:'Salió en 2025-05.',
+ q:`Sea A = {{m:3,-1,0;-1,3,0;-1,1,k}}. Hallá los valores de k para los que A es diagonalizable.`,
+ hints:['Desarrollá por la tercera columna: queda (k − λ) por el determinante de un bloque 2×2.'],
+ steps:['p(λ) = (k − λ)·[(3 − λ)² − 1] = (k − λ)(λ − 2)(λ − 4). Autovalores: k, 2 y 4.',
+  'Si k ∉ {2, 4}: tres autovalores distintos ⇒ diagonalizable. Revisamos k = 2 y k = 4.',
+  'k = 4: λ = 4 doble. A − 4I = {{m:-1,-1,0;-1,-1,0;-1,1,0}} tiene rango 2 (la tercera fila no es múltiplo de las otras). MG = 1 < 2 ⇒ NO diagonalizable.',
+  'k = 2: λ = 2 doble. A − 2I = {{m:1,-1,0;-1,1,0;-1,1,0}}: todas las filas son múltiplos de (1,−1,0), rango 1. MG = 2 = MA ⇒ diagonalizable.',
+  'Respuesta: A es diagonalizable para todo k ≠ 4.']},
+{k:'PM3',fam:'PARAM',lvl:2,tag:'¿Para qué k es diagonalizable?',same:'Salió en 2025-03.',
+ q:`Sea A = {{m:k,-1,3;0,2,0;0,1,-1}}. Hallá los valores de k para los que A es diagonalizable.`,
+ hints:['Desarrollá por la segunda fila.'],
+ steps:['p(λ) = (2 − λ)(k − λ)(−1 − λ). Autovalores: 2, k y −1.',
+  'Para k ∉ {2, −1}: tres autovalores distintos ⇒ diagonalizable.',
+  'k = 2: A − 2I = {{m:0,-1,3;0,0,0;0,1,-3}}. Las filas son proporcionales: rango 1, MG = 2 = MA ⇒ diagonalizable.',
+  'k = −1: A + I = {{m:0,-1,3;0,3,0;0,1,0}}. Las filas (0,−1,3) y (0,3,0) son independientes: rango 2, MG = 1 < 2 ⇒ NO diagonalizable.',
+  'Respuesta: A es diagonalizable para todo k ≠ −1.']},
+{k:'PM4',fam:'PARAM',lvl:3,tag:'Dos parámetros: ¿para qué a, b NO es diagonalizable?',same:'Salió en 2024-09.',
+ q:`Sea A = {{m:a,b,0;0,-1,0;0,0,1}}. Hallá todos los valores de a y b para los que A NO es diagonalizable.`,
+ hints:['A es triangular: los autovalores están en la diagonal.','Revisá por separado a = −1 y a = 1; en cada caso, el valor de b puede importar o no.'],
+ steps:['Autovalores: a, −1 y 1.',
+  'Si a ∉ {−1, 1}: tres distintos ⇒ diagonalizable, para cualquier b. Revisamos a = −1 y a = 1.',
+  'a = −1: λ = −1 doble. A + I = {{m:0,b,0;0,0,0;0,0,2}}. La tercera fila siempre es no nula. Si b ≠ 0, el rango es 2 ⇒ MG = 1 < 2 ⇒ NO diagonalizable. Si b = 0, el rango es 1 ⇒ MG = 2 ⇒ diagonalizable.',
+  'a = 1: λ = 1 doble. A − I = {{m:0,b,0;0,-2,0;0,0,0}}. Las filas (0,b,0) y (0,−2,0) son proporcionales: rango 1 ⇒ MG = 2 ⇒ diagonalizable para cualquier b.',
+  'Respuesta: A NO es diagonalizable exactamente cuando a = −1 y b ≠ 0.']},
+{k:'PM5',fam:'PARAM',lvl:3,tag:'Dos parámetros: ¿para qué a, b NO es diagonalizable?',same:'Salió en 2025-07.',
+ q:`Sea A = {{m:5,0,0;0,-1,b;3,0,a}}. ¿Para qué valores de a y b la matriz A NO es diagonalizable?`,
+ hints:['Desarrollá por la primera fila.','Hay dos valores de a sospechosos. En uno de ellos b no importa.'],
+ steps:['p(λ) = (5 − λ)(−1 − λ)(a − λ). Autovalores: 5, −1 y a.',
+  'Si a ∉ {5, −1}: distintos ⇒ diagonalizable. Revisamos a = 5 y a = −1.',
+  'a = 5: λ = 5 doble. A − 5I = {{m:0,0,0;0,-6,b;3,0,0}}. Las filas 2 y 3 son independientes sea cual sea b: rango 2 ⇒ MG = 1 < 2 ⇒ NO diagonalizable, para todo b.',
+  'a = −1: λ = −1 doble. A + I = {{m:6,0,0;0,0,b;3,0,0}}. Si b ≠ 0, rango 2 ⇒ MG = 1 ⇒ NO diagonalizable. Si b = 0, rango 1 ⇒ MG = 2 ⇒ diagonalizable.',
+  'Respuesta: A no es diagonalizable cuando a = 5 (con cualquier b) o cuando a = −1 y b ≠ 0.']},
+{k:'PM6',fam:'PARAM',lvl:2,tag:'Dos valores de k concretos',same:'Salió en 2026-07.',
+ q:`Sea A(k) = {{m:k,-1,0;-k,2,-k;0,-1,k}}. ¿Es A diagonalizable para k = 0? ¿Y para k = 1?`,
+ hints:['Los autovalores de A(k) son 0, k y k + 2. Podés sustituir cada k desde el principio.'],
+ steps:['El polinomio característico es p(λ) = −λ(λ − k)(λ − k − 2). Autovalores: 0, k y k + 2.',
+  'k = 1: autovalores 0, 1 y 3, distintos ⇒ diagonalizable.',
+  'k = 0: autovalores 0 (doble) y 2. A = {{m:0,-1,0;0,2,0;0,-1,0}} tiene rango 1 (las tres filas son proporcionales a (0,1,0)) ⇒ MG(0) = 3 − 1 = 2 = MA ⇒ diagonalizable.',
+  'Respuesta: diagonalizable en los dos casos. Un autovalor doble no alcanza para romper la diagonalización: hay que mirar el rango.']},
+{k:'PM7',fam:'PARAM',lvl:2,tag:'Una matriz concreta que NO es diagonalizable',same:'Salió en 2025-12.',
+ q:`¿Es A = {{m:4,0,0;-1,2,-4;0,-1,2}} diagonalizable? Justificá.`,
+ hints:['Desarrollá por la primera fila: queda un bloque 2×2 fácil.'],
+ steps:['p(λ) = (4 − λ)·[(2 − λ)² − 4] = (4 − λ)·λ·(λ − 4) = −λ(λ − 4)². Autovalores: 0 (simple) y 4 (doble).',
+  'λ = 4: A − 4I = {{m:0,0,0;-1,-2,-4;0,-1,-2}}. Las dos últimas filas no son proporcionales: rango 2.',
+  'MG(4) = 3 − 2 = 1 < 2 = MA(4).',
+  'Respuesta: A NO es diagonalizable.']},
+{k:'PM8',fam:'PARAM',lvl:2,tag:'Dos valores repetidos, solo uno rompe (variante)',same:'Variante: la armé yo con el mismo método.',
+ q:`Sea A = {{m:k,1,0;0,2,0;0,0,3}}. ¿Para qué valores de k la matriz A NO es diagonalizable?`,
+ hints:['Los sospechosos son k = 2 y k = 3. Calculá el rango de A − λI en cada uno.'],
+ steps:['Triangular: autovalores k, 2 y 3. Sospechosos: k = 2 y k = 3.',
+  'k = 2: A − 2I = {{m:0,1,0;0,0,0;0,0,1}} tiene rango 2 ⇒ MG = 1 < 2 ⇒ NO diagonalizable.',
+  'k = 3: A − 3I = {{m:0,1,0;0,-1,0;0,0,0}} tiene rango 1 ⇒ MG = 2 = MA ⇒ diagonalizable.',
+  'Respuesta: solo k = 2. Los dos valores repetidos eran sospechosos, pero únicamente uno rompe la diagonalización.']},
+{k:'PM9',fam:'PARAM',lvl:3,tag:'¿Diagonalizable sin tener la matriz?',same:'Salió en 2025-09.',
+ q:`Sea A ∈ ℝ³ˣ³ tal que {(1,0,1), (0,0,1)} es una base de Nu(A) y λ = 1 es un autovalor de A. ¿Es A diagonalizable? Justificá.`,
+ hints:['Nu(A) es el autoespacio de λ = 0. ¿Cuánto vale su dimensión?','La suma de las multiplicidades algebraicas no puede pasar de 3.'],
+ steps:['Nu(A) = E₀ y tiene dimensión 2: 0 es autovalor con MG(0) = 2, y por lo tanto MA(0) ≥ 2.',
+  'λ = 1 es otro autovalor: MA(1) ≥ 1.',
+  'Como MA(0) + MA(1) ≤ 3, solo queda MA(0) = 2 y MA(1) = 1.',
+  'MG(0) = 2 = MA(0). Y el autovalor simple 1 tiene MG(1) = 1 = MA(1) (un autovalor simple siempre cumple eso).',
+  'Respuesta: A es diagonalizable. Una base de autovectores: (1,0,1), (0,0,1) y un autovector de λ = 1.']}
+);
+/* ---- PAR ---- */
+EX.push(
+{k:'R1',fam:'PAR',lvl:2,tag:'Hallar k para que un vector sea autovector, y diagonalizar',same:'Salió en 2025-08.',
+ q:`Sea A(k) = {{m:k-3,0,1;0,1,0;2,1,0}}.<br>a) Hallá k para que (1, 0, 1)ᵗ sea autovector de A y el autovalor correspondiente.<br>b) Con ese k, ¿A es diagonalizable? Si lo es, hallá P y D.`,
+ hints:['(a) Calculá A·(1,0,1)ᵗ con k general y exigí que sea λ·(1,0,1)ᵗ.','(b) Con k ya fijado, la segunda fila de A es (0,1,0): desarrollá por ahí.'],
+ steps:['(a) A·(1,0,1)ᵗ = (k − 3 + 1, 0, 2) = (k − 2, 0, 2). Tiene que ser λ·(1,0,1): hacen falta k − 2 = λ y 2 = λ.',
+  'Entonces λ = 2 y k = 4. Con k = 4: A = {{m:1,0,1;0,1,0;2,1,0}}.',
+  '(b) Desarrollando por la segunda fila: p(λ) = (1 − λ)·[(1 − λ)(−λ) − 2] = (1 − λ)(λ² − λ − 2) = (1 − λ)(λ − 2)(λ + 1). Autovalores: 1, 2 y −1, distintos ⇒ diagonalizable.',
+  'E₂ = gen{(1,0,1)} (ya lo teníamos). E₁: A − I = {{m:0,0,1;0,0,0;2,1,-1}} ⇒ z = 0 y 2x + y = 0 ⇒ gen{(−1,2,0)}. E₋₁: A + I = {{m:2,0,1;0,2,0;2,1,1}} ⇒ y = 0 y z = −2x ⇒ gen{(1,0,−2)}.',
+  'P = {{m:1,-1,1;0,2,0;1,0,-2}} (columnas en el orden 2, 1, −1) y D = diag(2, 1, −1).']},
+{k:'R2',fam:'PAR',lvl:2,tag:'Autovector con λ conocido y caso con autovalor triple',same:'Salió en 2026-05.',
+ q:`Sea A(k) = {{m:1,-1,-1;-1,1,-1;2,2,k}}.<br>a) Verificá que v = (1,−1,0) es autovector de A para cualquier k y hallá su autovalor.<br>b) Para k = 4, ¿A es diagonalizable?`,
+ hints:['(a) Multiplicá. La tercera componente de v es 0: la tercera columna no interviene.','(b) Con k = 4 el polinomio es una potencia perfecta.'],
+ steps:['(a) A·v = (1 + 1, −1 − 1, 2 − 2) = (2, −2, 0) = 2·v. Es autovector con λ = 2, sin importar k.',
+  '(b) En general p(λ) = −(λ − 2)(λ² − kλ + 4). Con k = 4: λ² − 4λ + 4 = (λ − 2)², así que p(λ) = −(λ − 2)³. Autovalor 2, triple.',
+  'A − 2I = {{m:-1,-1,-1;-1,-1,-1;2,2,2}}: todas las filas son múltiplos de (1,1,1). Rango 1 ⇒ MG = 3 − 1 = 2 < 3 = MA.',
+  'Respuesta: para k = 4, A NO es diagonalizable. (E₂ es el plano x + y + z = 0.)']},
+{k:'R3',fam:'PAR',lvl:3,tag:'Tres parámetros desde un autovector',same:'Salió en 2025-02.',
+ q:`Sea A = {{m:3,0,a;3,-1,b;-2,0,c}}. Hallá a, b y c para que (2, 0, −1) sea autovector de A con autovalor λ = −1. Para esos valores, hallá los demás autovalores y autovectores y decidí si A es diagonalizable.`,
+ hints:['Calculá A·(2,0,−1) y compará con −1·(2,0,−1) componente a componente.','Con los valores hallados, la segunda columna de A es (0,−1,0): desarrollá por ahí.'],
+ steps:['A·(2,0,−1) = (6 − a, 6 − b, −4 − c). Tiene que ser −(2,0,−1) = (−2, 0, 1).',
+  '6 − a = −2 ⇒ a = 8. 6 − b = 0 ⇒ b = 6. −4 − c = 1 ⇒ c = −5. Entonces A = {{m:3,0,8;3,-1,6;-2,0,-5}}.',
+  'p(λ) = (−1 − λ)·[(3 − λ)(−5 − λ) + 16] = (−1 − λ)(λ² + 2λ + 1) = −(λ + 1)³. Único autovalor: λ = −1, triple.',
+  'A + I = {{m:4,0,8;3,0,6;-2,0,-4}}: todas las filas son múltiplos de (1,0,2). Una sola ecuación: x + 2z = 0.',
+  'E₋₁ = gen{(0,1,0), (−2,0,1)}: MG = 2 < 3 = MA ⇒ A NO es diagonalizable.']},
+{k:'R4',fam:'PAR',lvl:3,tag:'Parámetros y autovalores desde tres autovectores',same:'Salió en 2024-09.',
+ q:`Sea A = {{m:r,s,t;-12,6,16;0,0,2}} y sean v₁ = (1,2,0), v₂ = (2,6,0) y v₃ = (−2,−2,−1) autovectores de A. Hallá r, s y t y los autovalores correspondientes.`,
+ hints:['Para cada v, mirá la fila que sea más fácil primero: la que no tiene incógnitas.','Con v₁ = (1,2,0), la segunda fila de A·v₁ no tiene incógnitas.'],
+ steps:['Segunda fila de A·v₁ = λ₁v₁: −12·1 + 6·2 = 0 = λ₁·2 ⇒ λ₁ = 0.',
+  'Primera fila con v₁: r + 2s = λ₁·1 = 0 ⇒ r + 2s = 0.',
+  'Con v₂ = (2,6,0): segunda fila: −24 + 36 = 12 = λ₂·6 ⇒ λ₂ = 2. Primera fila: 2r + 6s = 2·2 = 4 ⇒ r + 3s = 2.',
+  'Restando (r + 3s = 2) − (r + 2s = 0): s = 2, y entonces r = −4.',
+  'Con v₃ = (−2,−2,−1): tercera fila: 2·(−1) = −2 = λ₃·(−1) ⇒ λ₃ = 2. Primera fila: −2r − 2s − t = 2·(−2) ⇒ 8 − 4 − t = −4 ⇒ t = 8.',
+  'Respuesta: r = −4, s = 2, t = 8; autovalores 0, 2, 2. Control (segunda fila con v₃): 24 − 12 − 16 = −4 = 2·(−2) ✓. Además v₁, v₂, v₃ son LI (det = −2 ≠ 0), así que A es diagonalizable.']},
+{k:'R5',fam:'PAR',lvl:2,tag:'Hallar k por el tipo de autovalores',same:'Salió en 2024-11.',
+ q:`Sea A(k) = {{m:k,-1,-1;-1,k,1;0,0,3}}.<br>a) Hallá k para que A tenga exactamente dos autovalores distintos y λ = 5 sea uno de ellos.<br>b) Con ese k, ¿A es diagonalizable?`,
+ hints:['Desarrollá por la tercera fila: los autovalores son 3, k − 1 y k + 1.','k − 1 y k + 1 nunca son iguales entre sí.'],
+ steps:['p(λ) = (3 − λ)·[(k − λ)² − 1] = (3 − λ)(k − 1 − λ)(k + 1 − λ). Autovalores: 3, k − 1 y k + 1.',
+  'Como k − 1 ≠ k + 1, para tener solo dos distintos uno de ellos debe valer 3.',
+  'Si k + 1 = 3 (k = 2): autovalores 3, 1, 3. No aparece el 5. Si k − 1 = 3 (k = 4): autovalores 3, 5, 3. ✓',
+  'Respuesta (a): k = 4, con autovalores 5 (simple) y 3 (doble).',
+  '(b) A − 3I = {{m:1,-1,-1;-1,1,1;0,0,0}}: las dos primeras filas son opuestas, rango 1 ⇒ MG(3) = 2 = MA ⇒ A es diagonalizable.']},
+{k:'R6',fam:'PAR',lvl:1,tag:'Hallar a para que 5 sea autovalor (variante)',same:'Variante: la armé yo con el mismo método.',
+ q:`Sea A = {{m:a,2;1,3}}. Hallá a para que λ = 5 sea autovalor de A, y calculá el otro autovalor y los autovectores.`,
+ hints:['λ = 5 es autovalor ⇔ det(A − 5I) = 0.'],
+ steps:['det(A − 5I) = (a − 5)(3 − 5) − 2·1 = −2(a − 5) − 2 = 0 ⇒ a = 4.',
+  'Con a = 4: traza 7 y det 12 − 2 = 10. p(λ) = λ² − 7λ + 10 = (λ − 5)(λ − 2). El otro autovalor es 2.',
+  'E₅: A − 5I = {{m:-1,2;1,-2}} ⇒ x = 2y ⇒ gen{(2,1)}. E₂: A − 2I = {{m:2,2;1,1}} ⇒ x = −y ⇒ gen{(−1,1)}.']}
+);
+/* ---- DOR ---- */
+EX.push(
+{k:'O1',fam:'DOR',lvl:2,tag:'Diagonalización ortogonal 2×2',same:'Salió en 2026-04.',
+ q:`Sea A = {{m:-11,8;8,1}}. Hallá una matriz ortogonal Q y una diagonal D tales que QᵗAQ = D.`,
+ hints:['A es simétrica: se puede. Los autovectores de autovalores distintos ya van a ser ortogonales; solo falta normalizar.'],
+ steps:['Traza = −10, det = −11 − 64 = −75. p(λ) = λ² + 10λ − 75 = (λ − 5)(λ + 15).',
+  'E₅: A − 5I = {{m:-16,8;8,-4}} ⇒ 2x − y = 0 ⇒ gen{(1,2)}. E₋₁₅: A + 15I = {{m:4,8;8,16}} ⇒ x + 2y = 0 ⇒ gen{(−2,1)}.',
+  'Control: (1,2)·(−2,1) = −2 + 2 = 0 ✓ (en una simétrica, autovalores distintos dan autovectores ortogonales).',
+  'Normalizamos: ‖(1,2)‖ = √5. Q = (1/√5)·{{m:1,-2;2,1}} y D = {{m:5,0;0,-15}}. Control: QᵗQ = I.']},
+{k:'O2',fam:'DOR',lvl:2,tag:'Diagonalización ortogonal 2×2',same:'Salió en 2026-02.',
+ q:`Sea A = {{m:-2,6;6,7}}. Hallá Q ortogonal y D diagonal con QᵗAQ = D.`,
+ hints:['Traza = 5, det = −14 − 36 = −50.'],
+ steps:['p(λ) = λ² − 5λ − 50 = (λ − 10)(λ + 5).',
+  'E₁₀: A − 10I = {{m:-12,6;6,-3}} ⇒ y = 2x ⇒ gen{(1,2)}. E₋₅: A + 5I = {{m:3,6;6,12}} ⇒ x = −2y ⇒ gen{(−2,1)}.',
+  'Q = (1/√5)·{{m:1,-2;2,1}} y D = {{m:10,0;0,-5}}. (Son los mismos autovectores que en la matriz de 2026-04: cambian los autovalores.)']},
+{k:'O3',fam:'DOR',lvl:3,tag:'Diagonalización ortogonal 3×3 con autovalor doble',same:'Salió en 2026-09.',
+ q:`Sea A = {{m:0,1,1;1,0,1;1,1,0}}. Hallá una matriz ortogonal Q y una diagonal D tales que QᵗAQ = D.`,
+ hints:['λ = 2 con (1,1,1) se ve a ojo: la suma de cada fila da 2.','El otro autovalor es doble y su autoespacio es un plano: ahí hace falta Gram-Schmidt.'],
+ steps:['A·(1,1,1) = (2,2,2): λ = 2 con (1,1,1). Traza = 0, así que los otros dos autovalores suman −2. A + I = {{m:1,1,1;1,1,1;1,1,1}} tiene rango 1 ⇒ λ = −1 con MG = 2. Entonces p(λ) = −(λ − 2)(λ + 1)².',
+  'E₂ = gen{(1,1,1)}. E₋₁ = {x + y + z = 0} = gen{(−1,1,0), (−1,0,1)}.',
+  'Los dos de E₋₁ no son ortogonales entre sí: (−1,1,0)·(−1,0,1) = 1. Gram-Schmidt: u₁ = (−1,1,0); u₂ = (−1,0,1) − (1/2)(−1,1,0) = (−1/2, −1/2, 1), que puede escalarse a (−1,−1,2).',
+  'Normalizamos: q₁ = (1,1,1)/√3, q₂ = (−1,1,0)/√2, q₃ = (−1,−1,2)/√6.',
+  'Q = [q₁ q₂ q₃] y D = diag(2, −1, −1). Control: (−1,−1,2)·(1,1,1) = 0 ✓ y (−1,−1,2)·(−1,1,0) = 0 ✓.']},
+{k:'O4',fam:'DOR',lvl:2,tag:'¿Base ortogonal de autovectores? P que diagonaliza ortogonalmente',same:'Esta matriz salió en tres finales: 2025-02, 2025-03 y 2026-07 (con k = 1).',
+ q:`Sea A = {{m:1,-1,0;-1,2,-1;0,-1,1}}.<br>a) ¿Existe una base de ℝ³ formada por autovectores de A? ¿Puede ser ortogonal?<br>b) Hallá una matriz P que diagonalice ortogonalmente a A.`,
+ hints:['A es simétrica: eso responde (a) sin cuentas.','Autovalores: 0, 1 y 3. Hacé las tres cuentas y comprobá la ortogonalidad.'],
+ steps:['(a) A es simétrica ⇒ es diagonalizable (hay base de autovectores) y se puede elegir ortogonal.',
+  'p(λ) = −λ(λ − 1)(λ − 3). Control: traza = 4 = 0 + 1 + 3 ✓. Tres autovalores distintos.',
+  'E₀: la suma de cada fila da 0 ⇒ A·(1,1,1) = 0 ⇒ gen{(1,1,1)}. E₁: A − I = {{m:0,-1,0;-1,1,-1;0,-1,0}} ⇒ y = 0 y x + z = 0 ⇒ gen{(−1,0,1)}. E₃: A − 3I = {{m:-2,-1,0;-1,-1,-1;0,-1,-2}} ⇒ y = −2x y z = x ⇒ gen{(1,−2,1)}.',
+  'Ortogonales de a pares: (1,1,1)·(−1,0,1) = 0, (1,1,1)·(1,−2,1) = 0, (−1,0,1)·(1,−2,1) = 0 ✓.',
+  'Normalizando: P = {{m:1/√3,-1/√2,1/√6;1/√3,0,-2/√6;1/√3,1/√2,1/√6}} y D = diag(0, 1, 3). Aprendete los autovectores: (1,1,1), (−1,0,1), (1,−2,1).']},
+{k:'O5',fam:'DOR',lvl:2,tag:'Autovalor doble sin necesidad de Gram-Schmidt (variante)',same:'Variante: la armé yo con el mismo método.',
+ q:`Sea A = {{m:2,0,0;0,3,1;0,1,3}}. Hallá Q ortogonal y D diagonal con QᵗAQ = D.`,
+ hints:['Los autovalores salen del bloque 2×2. Antes de aplicar Gram-Schmidt, comprobá si ya son ortogonales.'],
+ steps:['p(λ) = (2 − λ)·[(3 − λ)² − 1] = (2 − λ)(2 − λ)(4 − λ). Autovalores: 2 (doble) y 4.',
+  'E₄: A − 4I = {{m:-2,0,0;0,-1,1;0,1,-1}} ⇒ x = 0 y y = z ⇒ gen{(0,1,1)}. E₂: A − 2I = {{m:0,0,0;0,1,1;0,1,1}} ⇒ y + z = 0 ⇒ gen{(1,0,0), (0,1,−1)}.',
+  'Los dos vectores de E₂ ya son ortogonales: (1,0,0)·(0,1,−1) = 0. No hace falta Gram-Schmidt. Comprobalo siempre antes de ortogonalizar.',
+  'Q = [(1,0,0), (0,1,−1)/√2, (0,1,1)/√2] y D = diag(2, 2, 4).']}
+);
+/* ---- CONSTA ---- */
+EX.push(
+{k:'C1',fam:'CONSTA',lvl:2,tag:'Hallar A desde dos autovectores',same:'Salió en 2025-06.',
+ q:`A ∈ ℝ²ˣ² tiene a v₁ = (1,3) como autovector de autovalor 20 y a v₂ = (−3,1) como autovector de autovalor −10.<br>a) Hallá A.<br>b) Dá los autoespacios y las multiplicidades algebraica y geométrica de cada autovalor.<br>c) ¿A es diagonalizable?`,
+ hints:['v₁ y v₂ forman una base de ℝ²: A queda determinada. Usá A = P·D·P⁻¹.'],
+ steps:['v₁ y v₂ son LI (det {{m:1,-3;3,1}} = 10 ≠ 0), forman una base de ℝ²: A queda determinada.',
+  'P = {{m:1,-3;3,1}}, D = {{m:20,0;0,-10}} y P⁻¹ = (1/10)·{{m:1,3;-3,1}}.',
+  'P·D = {{m:20,30;60,-10}}. Entonces A = P·D·P⁻¹ = (1/10)·{{m:-70,90;90,170}} = {{m:-7,9;9,17}}.',
+  'Control: A·(1,3) = (−7 + 27, 9 + 51) = (20, 60) = 20·(1,3) ✓.',
+  'Autovalores 20 y −10, los dos simples: E₂₀ = gen{(1,3)} y E₋₁₀ = gen{(−3,1)}, con MA = MG = 1 en los dos.',
+  'Dos autovalores distintos ⇒ A es diagonalizable. (Además A es simétrica y v₁·v₂ = −3 + 3 = 0.)']},
+{k:'C2',fam:'CONSTA',lvl:2,tag:'Hallar una simétrica desde sus autoespacios',same:'Salió en 2025-12.',
+ q:`Hallá una matriz simétrica B ∈ ℝ³ˣ³ con autovalor λ₁ = 1 cuyo autoespacio es gen{(1,0,−1)} y autovalor λ₂ = 0 cuyo autoespacio es {(x,y,z) : x − z = 0}.`,
+ hints:['Los autoespacios deben ser ortogonales entre sí para que exista una simétrica. Comprobalo.','B = Q·D·Qᵗ con Q de columnas ortonormales.'],
+ steps:['S(0) = {x = z} = gen{(0,1,0), (1,0,1)}. Es perpendicular a (1,0,−1): (1,0,−1)·(0,1,0) = 0 y (1,0,−1)·(1,0,1) = 0 ✓. Compatible con una simétrica.',
+  'Base ortonormal: q₁ = (1,0,−1)/√2, q₂ = (0,1,0), q₃ = (1,0,1)/√2. D = diag(1, 0, 0).',
+  'B = Q·D·Qᵗ = 1·q₁q₁ᵗ = (1/2)·{{m:1,0,-1;0,0,0;-1,0,1}}.',
+  'B = {{m:1/2,0,-1/2;0,0,0;-1/2,0,1/2}}. Control: B·(1,0,−1) = (1,0,−1) ✓ y B·(1,0,1) = (0,0,0) ✓.']},
+{k:'C3',fam:'CONSTA',lvl:2,tag:'Autoespacio faltante de una simétrica',same:'Salió en 2026-03.',
+ q:`B ∈ ℝ³ˣ³ es simétrica con autovalores 1, −1 y 2. Se sabe que S(1) = gen{(0,0,1)} y S(−1) = gen{(1/√2, 1/√2, 0)}. Hallá una base de S(2).`,
+ hints:['En una simétrica, los autoespacios de autovalores distintos son ortogonales.'],
+ steps:['S(2) ⊥ S(1) y S(2) ⊥ S(−1).',
+  '(x,y,z)·(0,0,1) = 0 ⇒ z = 0. (x,y,z)·(1,1,0) = 0 ⇒ x + y = 0.',
+  'S(2) = gen{(1,−1,0)}. Como los tres autovalores son simples, dim S(2) = 1: esa es toda la solución.']},
+{k:'C4',fam:'CONSTA',lvl:3,tag:'Hallar A 3×3 desde tres autovectores (variante)',same:'Variante: la armé yo con el mismo método.',
+ q:`Hallá A ∈ ℝ³ˣ³ con autovectores v₁ = (1,0,0) (λ = 1), v₂ = (1,1,0) (λ = 2) y v₃ = (1,1,1) (λ = 3).`,
+ hints:['A = P·D·P⁻¹ con P de columnas v₁, v₂, v₃ y D = diag(1, 2, 3).'],
+ steps:['P = {{m:1,1,1;0,1,1;0,0,1}}, D = diag(1, 2, 3). Autovalores distintos ⇒ v₁, v₂, v₃ son LI.',
+  'P⁻¹ = {{m:1,-1,0;0,1,-1;0,0,1}}.',
+  'P·D = {{m:1,2,3;0,2,3;0,0,3}} y A = (P·D)·P⁻¹ = {{m:1,1,1;0,2,1;0,0,3}}.',
+  'Control: A·(1,1,1) = (3,3,3) = 3·(1,1,1) ✓.']}
+);
+/* ---- DEM ---- */
+EX.push(
+{k:'M1',fam:'DEM',lvl:1,tag:'Demostrar: semejantes tienen los mismos autovalores',same:'Salió en 2026-08, 2026-04, 2025-02 y 2024-08.',
+ q:`Sean A, B ∈ Mₙ dos matrices semejantes. Demostrá que A y B tienen los mismos autovalores.`,
+ hints:['Semejantes: B = P⁻¹AP con P inversible. Comparalos polinomios característicos.','Escribí λI como P⁻¹(λI)P.'],
+ steps:['Hipótesis: existe P inversible con B = P⁻¹AP. Vamos a ver que |B − λI| = |A − λI| para todo λ.',
+  'λI = P⁻¹(λI)P (el escalar λ sale de P⁻¹…P). Entonces B − λI = P⁻¹AP − P⁻¹(λI)P = P⁻¹(A − λI)P.',
+  'Determinante del producto: |B − λI| = |P⁻¹|·|A − λI|·|P|.',
+  '|P⁻¹|·|P| = |P⁻¹P| = |I| = 1. Entonces |B − λI| = |A − λI|.',
+  'A y B tienen el mismo polinomio característico y los autovalores son sus raíces. ∎']},
+{k:'M2',fam:'DEM',lvl:1,tag:'Demostrar: semejantes tienen el mismo determinante',same:'Salió en 2026-02 y 2025-04.',
+ q:`Sean A, B ∈ Mₙ semejantes. Demostrá que |A| = |B|.`,
+ hints:['B = P⁻¹AP. Aplicá determinante a los dos lados.'],
+ steps:['Hipótesis: B = P⁻¹AP con P inversible.',
+  '|B| = |P⁻¹|·|A|·|P|.',
+  'Los determinantes son números, conmutan: |B| = |A|·|P⁻¹|·|P| = |A|·|I| = |A|. ∎']},
+{k:'M3',fam:'DEM',lvl:1,tag:'Demostrar: λ autovalor ⇔ |A − λI| = 0',same:'Salió en 2025-12 y 2024-11.',
+ q:`Demostrá que λ es autovalor de A ∈ Mₙ si y solo si |A − λI| = 0.`,
+ hints:['Escribí la definición de autovalor y pasá todo al mismo lado. Si usás ⇔ en cada paso, probás las dos implicaciones a la vez.'],
+ steps:['Definición: λ es autovalor de A ⇔ existe x ≠ 0 con Ax = λx.',
+  'Ax = λx ⇔ Ax − λx = 0 ⇔ (A − λI)x = 0.',
+  'Entonces λ es autovalor ⇔ el sistema homogéneo (A − λI)x = 0 tiene alguna solución x ≠ 0.',
+  'Un sistema cuadrado homogéneo tiene solución no trivial ⇔ su matriz no es inversible ⇔ su determinante es 0.',
+  'Luego λ es autovalor ⇔ |A − λI| = 0. ∎']},
+{k:'M4',fam:'DEM',lvl:1,tag:'Demostrar: el determinante de una ortogonal es ±1',same:'Salió en 2026-05, 2025-03 y 2024-09.',
+ q:`Sea Q ∈ Mₙ una matriz ortogonal (QᵗQ = I). Demostrá que |Q| = 1 o |Q| = −1.`,
+ hints:['Aplicá determinante a QᵗQ = I.'],
+ steps:['Hipótesis: QᵗQ = I.',
+  '|QᵗQ| = |I| = 1, y |QᵗQ| = |Qᵗ|·|Q|.',
+  '|Qᵗ| = |Q| (el determinante no cambia al transponer). Entonces |Q|² = 1.',
+  '|Q| = 1 o |Q| = −1. ∎ Ejemplos: I tiene |I| = 1 y la reflexión {{m:1,0;0,-1}} tiene determinante −1.']},
+{k:'M5',fam:'DEM',lvl:1,tag:'Demostrar: E_λ es un subespacio',same:'Salió en 2025-08.',
+ q:`Sea λ un autovalor de A ∈ Mₙ. Demostrá que E_λ = {x ∈ ℝⁿ : Ax = λx} es un subespacio de ℝⁿ.`,
+ hints:['Tres condiciones: el 0, la suma y el producto por escalares.'],
+ steps:['El 0 está: A·0 = 0 = λ·0.',
+  'Suma: si x, y ∈ E_λ, A(x + y) = Ax + Ay = λx + λy = λ(x + y). Entonces x + y ∈ E_λ.',
+  'Escalares: si x ∈ E_λ y c ∈ ℝ, A(cx) = c·Ax = c·λx = λ(cx). Entonces cx ∈ E_λ. ∎ (E_λ incluye al 0 aunque el 0 no cuente como autovector.)']},
+{k:'M6',fam:'DEM',lvl:2,tag:'A y Aᵗ: autovalores y autovectores',same:'Salió en 2025-06.',
+ q:`Demostrá que A y Aᵗ tienen los mismos autovalores. ¿Tienen también los mismos autovectores? Justificá.`,
+ hints:['Comparalos polinomios característicos usando (λI)ᵗ = λI.','Para los autovectores, probá con un contraejemplo 2×2 triangular.'],
+ steps:['|Aᵗ − λI| = |(A − λI)ᵗ| porque (λI)ᵗ = λI.',
+  'El determinante no cambia al transponer: |(A − λI)ᵗ| = |A − λI|. Mismo polinomio característico ⇒ mismos autovalores.',
+  'Los autovectores en general NO coinciden. Contraejemplo: A = {{m:1,1;0,2}}. Para λ = 1: A − I = {{m:0,1;0,1}} ⇒ y = 0 ⇒ (1,0). Para Aᵗ = {{m:1,0;1,2}}: Aᵗ − I = {{m:0,0;1,1}} ⇒ x + y = 0 ⇒ (1,−1).',
+  '(1,0) es autovector de A con λ = 1, pero Aᵗ·(1,0) = (1,1) no es múltiplo de (1,0). No coinciden.']},
+{k:'M7',fam:'DEM',lvl:2,tag:'Determinante de PᵗAP con P ortogonal',same:'Salió en 2026-06 (inciso a) y 2026-04 (inciso b).',
+ q:`Sea P una matriz ortogonal 2×2.<br>a) Si A = {{m:4,-1;1,3}}, calculá det((PᵗAP)⁻¹).<br>b) Si A = {{m:2,0;0,3}}, calculá det(PᵗAP).`,
+ hints:['P ortogonal: Pᵗ = P⁻¹. Entonces PᵗAP = P⁻¹AP es semejante a A.'],
+ steps:['P ortogonal ⇒ Pᵗ = P⁻¹, así que PᵗAP = P⁻¹AP es semejante a A y tiene su mismo determinante.',
+  '(a) |A| = 12 + 1 = 13. Entonces |PᵗAP| = 13 y |(PᵗAP)⁻¹| = 1/13.',
+  '(b) |A| = 6, así que |PᵗAP| = 6.',
+  'Otra forma, sin hablar de semejanza: |Pᵗ|·|A|·|P| = |P|²·|A| = |A|, porque |P| = ±1.']},
+{k:'M8',fam:'DEM',lvl:2,tag:'Autovalores de PᵗAP con P ortogonal',same:'Salió en 2026-02.',
+ q:`Sea A = {{m:1,2;12,-1}} y P una matriz ortogonal 2×2. ¿Cuáles son los autovalores de B = PᵗAP?`,
+ hints:['No necesitás P: usá que B es semejante a A.'],
+ steps:['P ortogonal ⇒ Pᵗ = P⁻¹ ⇒ B = P⁻¹AP es semejante a A: mismos autovalores.',
+  'Autovalores de A: traza 0 y det −1 − 24 = −25 ⇒ p(λ) = λ² − 25 ⇒ λ = 5 y λ = −5.',
+  'Los autovalores de B son 5 y −5.']},
+{k:'M9',fam:'DEM',lvl:2,tag:'B = P⁻¹AP: autovalores y autovectores',same:'Salió en 2025-11.',
+ q:`Sea A = {{m:0,1;2,1}} y B = P⁻¹AP con P inversible cualquiera.<br>a) Hallá los autovalores de B.<br>b) ¿B tiene los mismos autovectores que A?`,
+ hints:['(a) B es semejante a A. (b) Si v es autovector de A, ¿qué vector es autovector de B?'],
+ steps:['(a) B es semejante a A: mismos autovalores. Traza 1 y det −2 ⇒ λ² − λ − 2 = (λ − 2)(λ + 1). Autovalores 2 y −1.',
+  '(b) En general no. Si Av = λv, entonces B(P⁻¹v) = P⁻¹AP·P⁻¹v = P⁻¹Av = λ·P⁻¹v: el autovector de B es P⁻¹v, que cambia.',
+  'Ejemplo: P = {{m:0,1;1,0}} da B = {{m:1,2;1,0}}. Para λ = 2: en A, A − 2I = {{m:-2,1;2,-1}} ⇒ (1,2). En B, B − 2I = {{m:-1,2;1,-2}} ⇒ (2,1). Distintos.']},
+{k:'M10',fam:'DEM',lvl:3,tag:'Demostrar: en una simétrica, autovectores de distinto λ son ortogonales',same:'No salió textual; es la base de la diagonalización ortogonal (2025-03, 2026-03).',
+ q:`Sea A simétrica. Demostrá que si v₁ y v₂ son autovectores de autovalores distintos λ₁ ≠ λ₂, entonces v₁ ⊥ v₂.`,
+ hints:['Calculá (Av₁)·v₂ de dos maneras distintas. Usá que x·(My) = (Mᵗx)·y.'],
+ steps:['Por un lado, Av₁ = λ₁v₁, entonces (Av₁)·v₂ = λ₁(v₁·v₂).',
+  'Por otro lado, con A simétrica: (Av₁)·v₂ = v₁·(Aᵗv₂) = v₁·(Av₂) = v₁·(λ₂v₂) = λ₂(v₁·v₂).',
+  'Igualando: λ₁(v₁·v₂) = λ₂(v₁·v₂), o sea (λ₁ − λ₂)(v₁·v₂) = 0.',
+  'Como λ₁ ≠ λ₂, queda v₁·v₂ = 0. ∎']}
+);
+/* ---- VFA ---- */
+EX.push(
+{k:'V1',fam:'VFA',lvl:1,tag:'V o F: A inversible ⇒ 0 es autovalor',same:'Salió en 2026-07.',
+ q:`Verdadero o falso (justificá): si A ∈ Mₙ es inversible, entonces λ = 0 es autovalor de A.`,
+ hints:['λ = 0 es autovalor ⇔ |A − 0·I| = 0.'],
+ steps:['Falso.',
+  'λ = 0 es autovalor ⇔ |A − 0·I| = |A| = 0 ⇔ A no es inversible.',
+  'Si A es inversible, |A| ≠ 0, y entonces 0 NO es autovalor. Contraejemplo: A = I, cuyo único autovalor es 1.']},
+{k:'V2',fam:'VFA',lvl:1,tag:'V o F: semejantes ⇒ mismos autovectores',same:'Salió en 2026-06.',
+ q:`Verdadero o falso (justificá): si A y B son semejantes, entonces tienen los mismos autovectores.`,
+ hints:['Los autovalores sí se conservan. ¿Y los autovectores? Buscá un contraejemplo 2×2.'],
+ steps:['Falso. Lo que se conserva son los autovalores, no los autovectores.',
+  'Contraejemplo: A = diag(1, 2), P = {{m:1,1;0,1}} y B = P⁻¹AP = {{m:1,-1;0,2}}.',
+  'e₂ = (0,1) es autovector de A (A·e₂ = 2·e₂), pero B·e₂ = (−1, 2) no es múltiplo de e₂. Los autovectores de B son P⁻¹v: (1,0) y (1,−1).']},
+{k:'V3',fam:'VFA',lvl:1,tag:'V o F: λ autovalor ⇒ (A − λI)X = 0 solo tiene la solución trivial',same:'Salió en 2026-05.',
+ q:`Verdadero o falso (justificá): si λ es autovalor de A, entonces el sistema (A − λI)X = 0 admite únicamente la solución trivial.`,
+ hints:['Recordá la definición: el autovector tiene que ser distinto de 0.'],
+ steps:['Falso.',
+  'λ es autovalor ⇔ existe X ≠ 0 con (A − λI)X = 0. O sea, el sistema tiene soluciones NO triviales.',
+  'Ejemplo: A = I y λ = 1. A − I = 0, y todo X es solución.']},
+{k:'V4',fam:'VFA',lvl:2,tag:'V o F: semejante a una triangular ⇒ determinante',same:'Salió en 2025-02.',
+ q:`Verdadero o falso (justificá): si A es semejante a B = {{m:-3,2,4;0,5,4;0,0,1}}, entonces |A| = −15.`,
+ hints:['B es triangular. ¿Cuánto vale su determinante? ¿Qué relación hay con |A|?'],
+ steps:['Verdadero.',
+  'B es triangular superior: |B| = (−3)·5·1 = −15.',
+  'Matrices semejantes tienen el mismo determinante (|P⁻¹AP| = |A|). Entonces |A| = |B| = −15.']},
+{k:'V5',fam:'VFA',lvl:2,tag:'V o F: ¿alcanza con los autoespacios dados?',same:'Salió en 2024-08.',
+ q:`Verdadero o falso (justificá): el polinomio característico de A ∈ M₃ es p(λ) = (λ + 3)²(λ − 1), y los autoespacios asociados son S = {(x,y,z) : x − 2z = 0, y = 0} (para λ = −3) y T = gen{(2,0,−1)} (para λ = 1). Entonces A es diagonalizable.`,
+ hints:['Para ser diagonalizable, MG = MA en cada autovalor. ¿Cuánto vale dim S?','S está definido por dos ecuaciones en ℝ³.'],
+ steps:['Falso.',
+  'λ = −3 es raíz doble: MA(−3) = 2. Su autoespacio S = {x − 2z = 0, y = 0} tiene dos ecuaciones independientes en ℝ³: dim S = 1 (S = gen{(2,0,1)}, una recta, no un plano).',
+  'MG(−3) = 1 < 2 = MA(−3) ⇒ A NO es diagonalizable. (El autovalor simple λ = 1 está bien: MG = MA = 1.)']},
+{k:'V6',fam:'VFA',lvl:1,tag:'V o F: diagonalizable ⇒ inversible (variante)',same:'Variante: la armé yo con el mismo método.',
+ q:`Verdadero o falso (justificá): si A es diagonalizable, entonces A es inversible.`,
+ hints:['Diagonalizable habla de las multiplicidades; inversible habla de si 0 es autovalor.'],
+ steps:['Falso.',
+  'Contraejemplo: A = diag(0, 1) ya es diagonal (por lo tanto diagonalizable), pero |A| = 0: no es inversible.',
+  'Diagonalizable e inversible son propiedades independientes: la primera depende de MG = MA; la segunda, de que 0 no sea autovalor.']},
+{k:'V7',fam:'VFA',lvl:1,tag:'V o F: tres autovalores distintos ⇒ diagonalizable (variante)',same:'Variante: la armé yo con el mismo método.',
+ q:`Verdadero o falso (justificá): si A ∈ M₃ tiene tres autovalores distintos, entonces A es diagonalizable.`,
+ hints:['Autovectores de autovalores distintos son LI.'],
+ steps:['Verdadero.',
+  'Autovectores correspondientes a autovalores distintos son linealmente independientes.',
+  'Tres autovectores LI en ℝ³ forman una base de autovectores: A es diagonalizable.']},
+{k:'V8',fam:'VFA',lvl:2,tag:'V o F: simétrica y diagonalizable (variante)',same:'Variante: la armé yo con el mismo método.',
+ q:`Verdadero o falso (justificá):<br>a) Toda matriz simétrica real es diagonalizable.<br>b) Toda matriz diagonalizable es simétrica.`,
+ hints:['(a) Teorema espectral. (b) Buscá un contraejemplo 2×2 triangular con autovalores distintos.'],
+ steps:['(a) Verdadero. Una simétrica real tiene todos sus autovalores reales y una base ortonormal de autovectores (diagonalización ortogonal).',
+  '(b) Falso. A = {{m:1,1;0,2}} tiene autovalores distintos 1 y 2, así que es diagonalizable, pero A ≠ Aᵗ.']}
+);
+
+/* ===== Apartados por tipo de ejercicio ===== */
+EX.forEach((e,i)=>{e.id=i;});
+const FAM={
+ PARAM:{name:'¿Diagonalizable? con parámetro',n:9,finals:'2026-07, 2026-05, 2025-12, 2025-07, 2025-05, 2025-04, 2025-03, 2024-11, 2024-09',
+  lead:'Es el ejercicio más largo de la unidad y el que más se repite: una matriz con k, α o a y b, y la pregunta es para qué valores es (o no es) diagonalizable. Tiene un método fijo que siempre funciona.',
+  variants:['Una matriz 3×3 casi triangular con un parámetro: «¿para qué k es diagonalizable?» (2025-05, 2025-03, 2025-04).','Dos parámetros a y b: hay que separar casos según b (2024-09, 2025-07).','Valores de k concretos: «¿es diagonalizable para k = 0? ¿y para k = 1?» (2026-07).','Una matriz fija que hay que mostrar que NO lo es (2025-12).','Sin la matriz: solo datos sobre su núcleo y sus autovalores (2025-09).'],
+  recipe:['Hallá los autovalores en función del parámetro. Casi siempre la matriz tiene una fila o columna con ceros: desarrollá por ahí.','Si los tres autovalores son distintos, es diagonalizable. Anotá para qué valores del parámetro se repiten: son los únicos casos a revisar.','En cada valor crítico, calculá el rango de A − λI para el λ repetido y obtené MG = n − rango.','Compará MG con MA. Si MG < MA, NO es diagonalizable.','Escribí la respuesta final como lista: «no es diagonalizable para …, es diagonalizable para todo lo demás».'],
+  traps:['Concluir que «autovalor repetido = no diagonalizable». No es cierto: hay que mirar el rango (ejercicio PM6 y la variante PM8).','Revisar solo el valor crítico más fácil y olvidarse del otro (con k ∈ {2, 4}, probá los dos).','Con dos parámetros, olvidar que a veces b no importa y a veces sí.','Equivocarse al calcular el rango por no ver que dos filas son proporcionales.']},
+ DIAG:{name:'Hallar autovalores y diagonalizar',n:8,finals:'2026-08, 2026-06, 2026-03, 2025-11, 2025-09, 2025-08, 2025-06, 2024-08',
+  lead:'Te dan una matriz y piden autovalores, autovectores y las matrices P y D. Es puro cálculo: si lo ordenás, son puntos seguros.',
+  variants:['Matriz 2×2 con dos autovalores distintos (2026-08, 2026-06).','Matriz 3×3 con tres autovalores distintos (2025-11, 2026-03).','Matriz 3×3 con un autovalor doble que igual diagonaliza (2025-09).','Un autoespacio y su complemento ortogonal (2024-08).'],
+  recipe:['Calculá la traza y el determinante: sirven para chequear los autovalores.','Resolvé p(λ) = 0. En 3×3, buscá raíces enteras chicas o desarrollá por una fila con ceros.','Para cada λ resolvé (A − λI)x = 0 y escribí una base del autoespacio.','Armá P con los autovectores como columnas y D con los autovalores en el mismo orden.','Controlá: A·v = λ·v para cada autovector.'],
+  traps:['Poner los autovalores de D en distinto orden que los autovectores de P.','Escribir P⁻¹·D·P en lugar de P·D·P⁻¹.','Dejar un autovector sin controlar y propagar un error de cuenta a todo.','Olvidar que el 0 es autovalor cuando det A = 0.']},
+ DEM:{name:'Demostraciones y propiedades',n:15,finals:'2026-08, 2026-06, 2026-05, 2026-04, 2026-02, 2025-12, 2025-11, 2025-08, 2025-06, 2025-04, 2025-03, 2025-02, 2024-11, 2024-09, 2024-08',
+  lead:'Son pocas demostraciones distintas y se repiten: aprendete el esqueleto de cada una. Salió una en 15 de los 21 finales, así que son puntos regalados si las escribís con cuidado.',
+  variants:['Semejantes ⇒ mismos autovalores (2026-08, 2026-04, 2025-02, 2024-08).','Semejantes ⇒ mismo determinante (2026-02, 2025-04).','λ autovalor ⇔ |A − λI| = 0 (2025-12, 2024-11).','Determinante de una ortogonal es ±1 (2026-05, 2025-03, 2024-09).','E_λ es subespacio (2025-08).','A y Aᵗ tienen los mismos autovalores (2025-06).','Cuentas con PᵗAP, P ortogonal: determinante o autovalores (2026-06, 2026-04, 2026-02, 2025-11).'],
+  recipe:['Escribí la hipótesis y la tesis con símbolos antes de empezar.','Casi todas las demostraciones de esta unidad usan: |XY| = |X||Y|, |Xᵗ| = |X|, |P⁻¹| = 1/|P| y B = P⁻¹AP.','Justificá cada igualdad con la propiedad que usás.','Terminá con la conclusión explícita (la tesis).'],
+  traps:['Escribir «se ve que» sin justificar.','Probar solo una implicación en un «si y solo si» (usá ⇔ en cada paso o hacé las dos).','Afirmar que los autovectores se conservan por semejanza: se conservan los autovalores, no los autovectores.','Olvidar que |I| = 1 en el paso final.']},
+ PAR:{name:'Hallar parámetros desde un autovector',n:6,finals:'2026-05, 2025-08, 2025-07, 2025-02, 2024-11, 2024-09',
+  lead:'Te dan uno o más autovectores (o el tipo de autovalores) y tenés que despejar parámetros de la matriz. Después suelen pedir diagonalizar.',
+  variants:['Un autovector dado: hallar k (2025-08, 2026-05).','Un autovector con autovalor dado y tres incógnitas a, b, c (2025-02).','Tres autovectores dados: hallar r, s, t y los autovalores (2024-09).','Condición sobre los autovalores («exactamente dos distintos, uno es 5») (2024-11).'],
+  recipe:['Planteá A·v = λ·v con las incógnitas y igualá componente a componente.','Empezá por las filas que tengan menos incógnitas: te dan λ directamente.','Con los parámetros hallados, escribí la matriz completa y pasá a lo de siempre: autovalores, MG, MA.','Controlá multiplicando A·v al final.'],
+  traps:['Olvidar que el autovalor también es incógnita si no te lo dan.','Despejar un parámetro y no verificarlo en las demás filas.','No aprovechar el dato para el resto del ejercicio (después de hallar k, la matriz ya es numérica).']},
+ DOR:{name:'Diagonalización ortogonal',n:5,finals:'2026-09, 2026-04, 2026-02, 2025-03, 2025-02',
+  lead:'La matriz es simétrica y piden Q ortogonal y D con QᵗAQ = D. Es igual que diagonalizar, con dos pasos más: ortogonalizar (solo si hay autovalor doble) y normalizar.',
+  variants:['2×2 simétrica con autovalores distintos: solo normalizar (2026-04, 2026-02).','3×3 con un autovalor doble: Gram-Schmidt en el autoespacio de dimensión 2 (2026-09).','«¿Existe una base de autovectores? ¿Puede ser ortogonal?» y hallar P (2025-02, 2025-03).'],
+  recipe:['Verificá que A = Aᵗ.','Hallá autovalores y autoespacios como siempre.','Si hay un autovalor doble, ortogonalizá los vectores de ese autoespacio con Gram-Schmidt (si ya son ortogonales, no hace falta).','Normalizá todos los vectores: dividí por la norma. Eso arma Q.','D = diag(autovalores) en el mismo orden. Control: QᵗQ = I.'],
+  traps:['Olvidar normalizar: sin normalizar Q no es ortogonal.','Aplicar Gram-Schmidt entre autovectores de autovalores distintos (no hace falta: ya son ortogonales).','Ortogonalizar mal el autoespacio doble: el segundo vector tiene que quedar dentro del mismo autoespacio.']},
+ CONSTA:{name:'Construir A desde autovectores',n:4,finals:'2026-03, 2025-12, 2025-07, 2025-06',
+  lead:'Te dan autovectores y autovalores (o autoespacios) y piden la matriz. Es lo inverso de diagonalizar: A = P·D·P⁻¹.',
+  variants:['Dos autovectores con sus autovalores en ℝ²: hallar A (2025-06).','Simétrica 3×3 con autoespacios dados: hallar B (2025-12).','Simétrica con dos autoespacios dados: hallar el tercero por ortogonalidad (2026-03).','A = P·D·P⁻¹ con autoespacios que dependen de un parámetro (2025-07, ver el apartado de TL).'],
+  recipe:['Armá P con los autovectores y D con los autovalores en el mismo orden.','Calculá P⁻¹ (o Qᵗ si las columnas son ortonormales).','A = P·D·P⁻¹. Controlá multiplicando A por un autovector.','Si A es simétrica, los autoespacios de autovalores distintos son perpendiculares: te permite hallar uno que falta.'],
+  traps:['Escribir P⁻¹·D·P en lugar de P·D·P⁻¹.','Mezclar el orden de D y de las columnas de P.','Con una simétrica, usar vectores sin normalizar al calcular Qᵗ en lugar de P⁻¹.']},
+ VFA:{name:'Verdadero o falso',n:6,finals:'2026-07, 2026-06, 2026-05, 2025-09, 2025-02, 2024-08',
+  lead:'Afirmaciones cortas sobre autovalores y diagonalización. Contestar sin justificar vale cero: hacé siempre un contraejemplo o una cuenta corta.',
+  variants:['«A inversible ⇒ 0 es autovalor» (F) (2026-07).','«Semejantes ⇒ mismos autovectores» (F) (2026-06).','«λ autovalor ⇒ solo solución trivial» (F) (2026-05).','«Semejante a una triangular ⇒ determinante» (V) (2025-02).','Diagonalizable con autoespacios dados (2024-08, 2025-09).'],
+  recipe:['Releé la afirmación con cuidado: casi siempre hay una palabra que la rompe (inversible, mismos autovectores, solo trivial).','Si sospechás que es falsa, buscá un contraejemplo 2×2 (diagonal o triangular).','Si es verdadera, justificá con una definición o con una propiedad que ya conocés.'],
+  traps:['Contestar sin justificar.','Confundir «0 es autovalor» (A no inversible) con «A inversible».','Confundir diagonalizable con inversible.','Contar mal la dimensión de un autoespacio dado por ecuaciones: n − (cantidad de ecuaciones independientes).']}
+};
+const TIERS=[
+ {name:'Sí o sí',note:'Salieron en 8 o más finales cada uno. Son los que hay que tener firmes.',fams:['PARAM','DIAG','DEM']},
+ {name:'Importante',note:'Salen en 4 a 6 de 21 finales. Hacelos después de los de arriba.',fams:['PAR','DOR','CONSTA','VFA']}
+];
+const FAMORDER=TIERS.reduce((a,t)=>a.concat(t.fams),[]);
+const MUSTK=new Set(['D1','D3','D4','PM1','PM2','PM4','PM5','R1','R4','O1','O3','C1','M1','M2','M3','M4','V1','V2']);
+const IMPK=new Set(['D2','D5','D6','PM3','PM6','PM7','PM9','R2','R3','R5','O2','O4','C2','C3','M5','M6','M7','M8','M9','V3','V4','V5']);
+EX.forEach(e=>{e.pri=MUSTK.has(e.k)?'must':(IMPK.has(e.k)?'imp':'extra');});
+const PRIRANK={must:0,imp:1,extra:2};
+FAMORDER.forEach(f=>{FAM[f].ex=EX.filter(e=>e.fam===f).sort((a,b)=>PRIRANK[a.pri]-PRIRANK[b.pri]||a.lvl-b.lvl||a.id-b.id).map(e=>e.id);});
+const PRILAB={must:'Sí o sí',imp:'Importante',extra:'Si sobra tiempo'};
+
+const KEY='aga-aut-progress';
+let prog={};
+try{prog=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){prog={};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(prog));}catch(e){}}
+let famCur=FAMORDER[0],filter='must';
+const curBy={},nhBy={},nsBy={};
+FAMORDER.forEach(f=>{curBy[f]=FAM[f].ex[0];nhBy[f]=0;nsBy[f]=0;});
+const tabsEl=$('#tabs'),panel=$('#panel');
+function passes(i){return filter==='all'||(filter==='redo'?(prog[i]==='fail'||prog[i]==='hard'):(filter==='must'?EX[i].pri==='must':EX[i].pri!=='extra'));}
+function visible(){return FAM[famCur].ex.filter(passes);}
+function famDone(f){return FAM[f].ex.filter(i=>passes(i)&&(prog[i]==='ok'||prog[i]==='hard')).length;}
+function famTot(f){return FAM[f].ex.filter(passes).length;}
+function renderTabs(){
+  tabsEl.innerHTML='';
+  TIERS.forEach(t=>{
+    const g=document.createElement('div');g.className='tier';
+    g.innerHTML='<div class="tier-h"><b>'+t.name+'</b><span>'+t.note+'</span></div>';
+    const row=document.createElement('div');row.className='tabrow';
+    t.fams.forEach(f=>{
+      const b=document.createElement('button');b.type='button';b.className=f===famCur?'sel':'';
+      b.innerHTML=FAM[f].name+'<small>'+famDone(f)+'/'+famTot(f)+'</small>';
+      b.onclick=()=>{famCur=f;renderAll();};
+      row.appendChild(b);
+    });
+    g.appendChild(row);tabsEl.appendChild(g);
+  });
+  const done=Object.values(prog).filter(v=>v==='ok'||v==='hard').length,redo=Object.values(prog).filter(v=>v==='fail'||v==='hard').length;
+  $('#prog').textContent='Hechos '+done+' de '+EX.length+' · para repetir: '+redo;
+  const nm=EX.filter(e=>e.pri==='must'),ni=EX.filter(e=>e.pri==='imp');
+  const dm=nm.filter(e=>prog[e.id]==='ok'||prog[e.id]==='hard').length;
+  $('#plan').innerHTML='<h4>Plan según el tiempo que tengas</h4><ol><li><b>Sí o sí: '+nm.length+' ejercicios</b> (hechos '+dm+'). Unas '+Math.round(nm.length/3)+' horas contando ~20 minutos cada uno, es una estimación mía. Con esto cubrís lo que más salió.</li><li><b>Importantes: '+ni.length+' ejercicios.</b> Variantes que salieron en menos finales. Hacelos cuando tengas firmes los de arriba.</li><li>El resto ('+(EX.length-nm.length-ni.length)+') son calentamiento o repetición de variantes: solo si algo no te sale.</li></ol>';
+}
+function ul(a,tag){return '<'+tag+'>'+a.map(x=>'<li>'+x+'</li>').join('')+'</'+tag+'>';}
+function renderPanel(){
+  const F=FAM[famCur];
+  panel.innerHTML='<h3 class="famh">'+F.name+'</h3>'+
+   '<p class="famline"><b>Salió en '+F.n+' de 21 finales</b> · '+F.finals+'</p><p>'+F.lead+'</p>'+
+   '<details class="fd" open><summary>Variantes que pueden pedirte</summary>'+ul(F.variants,'ul')+'</details>'+
+   '<details class="fd"><summary>Receta paso a paso</summary>'+ul(F.recipe,'ol')+'</details>'+
+   '<details class="fd"><summary>Trampas frecuentes</summary>'+ul(F.traps,'ul')+'</details>'+
+   '<h4 class="famex">Ejercicios de este apartado</h4><div class="chips" id="chips"></div><div class="ex" id="exbox"></div>';
+  const v=visible();
+  if(!v.length){
+    $('#chips').innerHTML='';
+    $('#exbox').innerHTML='<p>En este apartado no hay ejercicios con el filtro actual ('+({must:'solo «Sí o sí»',imp:'«Sí o sí» + importantes',redo:'para repetir',all:'todos'}[filter])+').</p>'+(filter==='must'?'<div class="btns"><button class="b pri" type="button" id="showimp">Mostrar los importantes</button></div>':'');
+    const si=$('#showimp');if(si)si.onclick=()=>{filter='imp';$('#flt').value='imp';renderAll();};
+    return;
+  }
+  if(!v.includes(curBy[famCur])){curBy[famCur]=v[0];nhBy[famCur]=0;nsBy[famCur]=0;}
+  renderChips();renderEx();
+}
+function renderChips(){
+  const chips=$('#chips');chips.innerHTML='';
+  const all=FAM[famCur].ex;
+  visible().forEach(i=>{
+    const b=document.createElement('button');b.type='button';
+    b.className=(i===curBy[famCur]?'sel ':'')+(prog[i]||'');
+    b.innerHTML=(all.indexOf(i)+1)+'<small>'+(EX[i].pri==='must'?'★':(EX[i].pri==='imp'?'●':''))+'</small>';
+    b.setAttribute('aria-label','Ejercicio '+(all.indexOf(i)+1));
+    b.onclick=()=>{curBy[famCur]=i;nhBy[famCur]=0;nsBy[famCur]=0;renderEx();renderChips();};
+    chips.appendChild(b);
+  });
+}
+function fmtQ(q){
+  return q.split('<br>').map(p=>{
+    const m=p.match(/^\s*([a-h])\)\s*([\s\S]*)$/);
+    return m?'<div class="part"><span class="pl">'+m[1]+')</span><div>'+mk(m[2])+'</div></div>':'<p class="intro">'+mk(p)+'</p>';
+  }).join('');
+}
+function renderEx(){
+  const f=famCur,cur=curBy[f],nh=nhBy[f],ns=nsBy[f],e=EX[cur],exbox=$('#exbox'),all=FAM[f].ex,pos=all.indexOf(cur);
+  let h='<div class="ex-meta"><span class="lvl">Ejercicio '+(pos+1)+' de '+all.length+'</span><span class="pri '+e.pri+'">'+PRILAB[e.pri]+'</span></div>';
+  h+='<h4 class="extitle">'+e.tag+'</h4>';
+  if(e.same) h+='<p class="same">'+e.same+'</p>';
+  h+='<div class="stmt">'+fmtQ(e.q)+'</div>';
+  for(let i=0;i<nh;i++) h+='<div class="reveal hint"><span class="num">?</span><div class="body"><span class="lab">Pista '+(i+1)+'</span>'+mk(e.hints[i])+'</div></div>';
+  for(let i=0;i<ns;i++) h+='<div class="reveal step'+(i===e.steps.length-1?' final':'')+'"><span class="num">'+(i+1)+'</span><div class="body"><span class="lab">Paso '+(i+1)+' de '+e.steps.length+'</span>'+mk(e.steps[i])+'</div></div>';
+  h+='<div class="btns">';
+  if(nh<e.hints.length) h+='<button class="b" type="button" id="bh">'+(nh?'Otra pista':'Pedir una pista')+'</button>';
+  if(ns<e.steps.length) h+='<button class="b pri" type="button" id="bs">'+(ns?'Siguiente paso':'Ver el paso a paso')+'</button>';
+  h+='</div>';
+  if(ns===0) h+='<p class="steps-note">Intentalo en papel primero. Los pasos aparecen de a uno para que puedas comparar con lo tuyo.</p>';
+  h+='<div class="mark"><span class="prog" style="align-self:center">¿Cómo te fue?</span><button class="b" type="button" data-m="ok">Me salió solo</button><button class="b" type="button" data-m="hard">Me salió con ayuda</button><button class="b" type="button" data-m="fail">No me salió</button>'+
+     '<span style="flex:1"></span>'+(pos>0?'<button class="b" type="button" id="bp">← Anterior</button>':'')+(pos<all.length-1?'<button class="b" type="button" id="bn">Siguiente →</button>':'')+'</div>';
+  exbox.innerHTML=h;
+  const bh=$('#bh'),bs=$('#bs');
+  if(bh) bh.onclick=()=>{nhBy[f]++;renderEx();};
+  if(bs) bs.onclick=()=>{nsBy[f]++;renderEx();};
+  const go=d=>{const v=visible(),k=v.indexOf(curBy[f]);const t=v[k+d];if(t!==undefined){curBy[f]=t;nhBy[f]=0;nsBy[f]=0;renderEx();renderChips();}};
+  exbox.querySelectorAll('[data-m]').forEach(b=>{
+    if(prog[cur]===b.dataset.m)b.classList.add('on');
+    b.onclick=()=>{prog[cur]=b.dataset.m;save();renderTabs();renderChips();const v=visible(),k=v.indexOf(cur);if(k>=0&&k<v.length-1){curBy[f]=v[k+1];nhBy[f]=0;nsBy[f]=0;}renderEx();renderChips();};
+  });
+  const bp=$('#bp'),bn=$('#bn');
+  if(bp) bp.onclick=()=>go(-1);
+  if(bn) bn.onclick=()=>go(1);
+}
+function renderAll(){renderTabs();renderPanel();}
+$('#flt').addEventListener('change',e=>{filter=e.target.value;const v=visible();renderAll();});
+renderAll();
+(function(){
+  const root=document.documentElement,b=$('#themeBtn');
+  const eff=()=>root.getAttribute('data-theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  try{const s=localStorage.getItem('aga-aut-theme');if(s)root.setAttribute('data-theme',s);}catch(e){}
+  const label=()=>{b.textContent=eff()==='dark'?'Tema claro':'Tema oscuro';};
+  b.onclick=()=>{const n=eff()==='dark'?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('aga-aut-theme',n);}catch(e){}label();};
+  label();
+})();
+})();
+</script>
+</body>
+</html>
