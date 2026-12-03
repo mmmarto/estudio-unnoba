@@ -80,6 +80,23 @@ details summary{cursor:pointer;color:var(--pen);font-weight:500}
 li.check{list-style:none;margin-left:-1.3em}
 li.check input{margin-right:8px;accent-color:var(--pen)}
 footer{max-width:760px;margin-top:60px;padding-top:16px;border-top:1px solid var(--rule);font-family:var(--sans);font-size:14px;color:var(--muted)}
+
+/* legibilidad: texto en sans, más aire, LaTeX en línea del mismo tamaño que el texto */
+body{font-family:var(--sans);font-size:17px;line-height:1.8}
+.sec{max-width:720px}
+p{margin:0 0 20px}
+ul,ol{margin:0 0 24px} li{margin:0 0 14px;padding-left:4px}
+.katex{font-size:1.06em}
+.math{margin:18px 0 24px;padding:16px 18px;font-size:17px}
+.math .katex{font-size:1.15em}
+.sec h3{margin:44px 0 14px}
+.box{margin:40px 0}
+.box p{margin-bottom:16px}
+.formula-list{list-style:none;padding:0}
+.formula-list li{margin:0 0 22px}
+.formula-list .math{margin:8px 0 6px}
+.formula-list .why{color:var(--muted);font-size:15.5px}
+td,th{padding:12px 14px} td .katex{font-size:1em}
 @media print{body{background:#fff;font-size:12pt} nav.toc{display:none} .layout{display:block} main{border:0;padding:0}}
 </style>
 </head>
@@ -169,14 +186,23 @@ footer{max-width:760px;margin-top:60px;padding-top:16px;border-top:1px solid var
 <div class="math">\[T(\alpha u + \beta v) = \alpha\, T(u) + \beta\, T(v) \quad \forall\, u, v \in V,\ \forall\, \alpha, \beta \in \mathbb{R}\]</div>
 <p>Ojo con los ceros: en (1) la suma de la izquierda es la de \(V\) y la de la derecha es la de \(W\). Si \(V = P_2\) y \(W = M_2\), a la izquierda sumás polinomios y a la derecha matrices.</p>
 <h3>Propiedades que salen de la definición</h3>
-<ul>
-<li><strong>\(T(0_V) = 0_W\).</strong> Prueba: \(T(0_V) = T(0 \cdot 0_V) = 0 \cdot T(0_V) = 0_W\). Se usa en casi todas las demostraciones.</li>
-<li><strong>\(T(-v) = -T(v)\)</strong> y <strong>\(T(u - v) = T(u) - T(v)\).</strong> Sale de (2) con \(\alpha = -1\) y luego (1).</li>
-<li><strong>\(T\) respeta combinaciones lineales:</strong> \(T(\alpha_1 v_1 + \dots + \alpha_n v_n) = \alpha_1 T(v_1) + \dots + \alpha_n T(v_n)\).</li>
+<ul class="formula-list">
+<li><strong>El cero va al cero.</strong>
+<div class="math">\[T(0_V) = 0_W\]</div>
+<span class="why">Prueba: \(T(0_V) = T(0 \cdot 0_V) = 0 \cdot T(0_V) = 0_W\). Se usa en casi todas las demostraciones.</span></li>
+<li><strong>Respeta el opuesto y la resta.</strong>
+<div class="math">\[T(-v) = -T(v) \qquad T(u - v) = T(u) - T(v)\]</div>
+<span class="why">Sale de (2) con \(\alpha = -1\) y después (1).</span></li>
+<li><strong>Respeta combinaciones lineales.</strong>
+<div class="math">\[T(\alpha_1 v_1 + \dots + \alpha_n v_n) = \alpha_1 T(v_1) + \dots + \alpha_n T(v_n)\]</div></li>
 </ul>
 <h3>Teorema fundamental de las TL</h3>
-<p>Si \(\{v_1, \dots, v_n\}\) es base de \(V\) y \(w_1, \dots, w_n\) son vectores cualesquiera de \(W\), existe <strong>una única</strong> TL con \(T(v_i) = w_i\). En criollo: una TL queda totalmente determinada por lo que le hace a una base.</p>
-<p>Ejemplo (cátedra): \(T(1, 0) = (5, 2)\) y \(T(0, 1) = (-1, 4)\). Como \((2, 3) = 2(1, 0) + 3(0, 1)\), resulta \(T(2, 3) = 2(5, 2) + 3(-1, 4) = (7, 16)\).</p>
+<p>Si \(\{v_1, \dots, v_n\}\) es base de \(V\) y \(w_1, \dots, w_n\) son vectores cualesquiera de \(W\), existe <strong>una única</strong> TL con \(T(v_i) = w_i\).</p>
+<p>En criollo: <strong>una TL queda totalmente determinada por lo que le hace a una base.</strong></p>
+<p><strong>Ejemplo (cátedra).</strong> Sabemos que</p>
+<div class="math">\[T(1, 0) = (5, 2) \qquad T(0, 1) = (-1, 4)\]</div>
+<p>Como \((2, 3) = 2(1, 0) + 3(0, 1)\), por linealidad:</p>
+<div class="math">\[T(2, 3) = 2\,(5, 2) + 3\,(-1, 4) = (7, 16)\]</div>
 <p>Este teorema es la base de la sección 5 (construir TL) y de la matriz asociada (sección 4).</p>
 <h3>Método 1: probar que T es lineal</h3>
 <p>Plantilla que tenés que escribir tal cual en el examen:</p>
