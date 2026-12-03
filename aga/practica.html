@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Práctica para el final · AGA (UNNOBA)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#000;--surface:#0E1014;--surface2:#151922;--ink:#E9ECF2;--muted:#9BA3B4;--line:#262B36;
+  --accent:#8FA3FF;--accent-soft:#151B33;--hot:#FF9466;--hot-soft:#2A1710;--ok:#5CD398;--ok-soft:#10261B;--warn:#EDBE58;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--display:Archivo,"Helvetica Neue",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 var(--sans)}
+a{color:var(--accent)}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px 100px}
+nav.top{position:sticky;top:0;z-index:10;background:rgba(0,0,0,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.top .in{max-width:860px;margin:0 auto;padding:8px 18px;display:flex;gap:6px;overflow-x:auto;white-space:nowrap;align-items:center}
+nav.top a{font:500 13px var(--sans);color:var(--muted);text-decoration:none;padding:5px 10px;border-radius:999px;border:1px solid transparent}
+nav.top a:hover{color:var(--ink);border-color:var(--line)}
+nav.top a.home{color:var(--accent)}
+header.cover{padding:48px 0 12px}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(2rem,5vw,3rem)/1.1 var(--display);margin:8px 0 14px}
+h2{font:800 1.7rem/1.2 var(--display);margin:64px 0 8px;padding-top:8px}
+h3{font:600 1.15rem/1.35 var(--sans);margin:0}
+h4{font:600 .8rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:28px 0 10px}
+p{margin:0 0 18px}
+.lead{color:var(--muted);max-width:66ch}
+.progress{margin:22px 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.progress .bar{height:8px;background:var(--surface2);border-radius:999px;overflow:hidden;margin-top:8px}
+.progress .fill{height:100%;background:var(--ok);width:0;transition:width .3s}
+.progress span{font-size:.95rem;color:var(--muted)}
+.howto{display:grid;gap:10px;margin:18px 0;padding:0;list-style:none;counter-reset:s}
+.howto li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px 12px 52px;position:relative;margin:0}
+.howto li::before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#0b1220;font:600 13px/24px var(--mono);text-align:center}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:14px 0 22px}
+table{border-collapse:collapse;width:100%;font-size:.95rem;line-height:1.5}
+th,td{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line)}
+th{background:var(--surface2);font-weight:600} tr:last-child td{border-bottom:0}
+td.n{font:600 1.1rem var(--display);color:var(--accent);width:2.5em}
+.unit-intro{color:var(--muted);margin-bottom:22px}
+.tipo{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:22px 0 28px}
+.tipo.done{border-color:var(--ok)}
+.tipo-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.tag{font:500 12px var(--mono);padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.tag.si{color:var(--hot);border-color:var(--hot)}
+.tag.imp{color:var(--warn);border-color:var(--warn)}
+label.domino{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--muted);cursor:pointer;white-space:nowrap;padding:4px 10px;border:1px solid var(--line);border-radius:999px}
+label.domino input{accent-color:var(--ok);width:16px;height:16px}
+.tipo.done label.domino{color:var(--ok);border-color:var(--ok)}
+ol.receta{margin:0;padding-left:1.4em}
+ol.receta li{margin:0 0 10px;padding-left:4px}
+.ex{background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:18px 20px;margin:12px 0}
+.ex .src{font:500 12px var(--mono);color:var(--muted);margin-bottom:6px}
+.ex .enun{margin:0 0 14px}
+.step{display:none;border-top:1px dashed var(--line);padding:14px 0 4px}
+.step.show{display:block}
+.step b.stt{display:block;font:600 .95rem var(--sans);color:var(--accent);margin-bottom:6px}
+.step .katex-display{margin:.6em 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{font:500 14px var(--sans);padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.pri{background:var(--accent);border-color:var(--accent);color:#0b1220}
+button:disabled{opacity:.4;cursor:default}
+.resfinal{display:none;margin-top:12px;background:var(--ok-soft);border:1px solid var(--ok);border-radius:8px;padding:12px 14px}
+.resfinal.show{display:block}
+.resfinal::before{content:"Resultado";display:block;font:600 12px var(--mono);color:var(--ok);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+ul.prac{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+ul.prac li{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0}
+ul.prac .src{font:500 12px var(--mono);color:var(--muted)}
+details{margin-top:8px}
+details summary{cursor:pointer;color:var(--accent);font-weight:500;font-size:.95rem}
+details[open] summary{margin-bottom:8px}
+details .ans{background:var(--ok-soft);border-left:3px solid var(--ok);padding:10px 14px;border-radius:0 8px 8px 0}
+.errores{background:var(--hot-soft);border-left:3px solid var(--hot);border-radius:0 10px 10px 0;padding:12px 18px;margin-top:20px}
+.errores b{color:var(--hot);font-size:.9rem}
+.errores ul{margin:6px 0 0;padding-left:1.2em} .errores li{margin:0 0 6px}
+.demo{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:12px 0}
+.demo .meta{font:500 12px var(--mono);color:var(--muted)}
+.demo .ht{margin:8px 0 0;font-size:.95rem;color:var(--muted)}
+.demo ol{margin:0;padding-left:1.3em} .demo li{margin:0 0 8px}
+.vf{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:10px 0}
+.sim{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:22px 0}
+.timer{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 18px}
+.timer .t{font:500 1.6rem var(--mono);min-width:6.5ch}
+ol.simlist{padding-left:1.3em;margin:0} ol.simlist>li{margin:0 0 18px;padding-left:4px}
+.note{border-left:3px solid var(--accent);padding:4px 0 4px 16px;color:var(--muted)}
+.katex{font-size:1.05em}
+footer{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+@media (max-width:600px){.tipo{padding:18px 16px}.ex{padding:14px}}
+</style>
+</head>
+<body>
+
+<nav class="top"><div class="in"><a class="home" href="./">← AGA</a><a href="#como">Cómo usar</a><a href="#mapa">El final tipo</a>
+<a href="#conicas">Cónicas</a>
+<a href="#ev">Espacios vectoriales</a>
+<a href="#pi">Producto interior</a>
+<a href="#tl">Transformaciones lineales</a>
+<a href="#av">Autovalores y diagonalización</a>
+<a href="#demos">Demostraciones</a><a href="#vf">V/F</a><a href="#simulacros">Simulacros</a></div></nav>
+<div class="wrap">
+<header class="cover"><div class="eyebrow">Álgebra y Geometría Analítica · UNNOBA · Final</div>
+<h1>Práctica para el final</h1>
+<p class="lead">Todos los tipos de ejercicio que tomaron, con la receta para resolverlos, un ejercicio de final resuelto paso a paso y otros para hacer solo. Al final, las demostraciones, los verdadero o falso y dos simulacros completos. Los ejercicios marcados «Variante» son nuevos, armados con la misma forma; todas las cuentas están verificadas.</p></header>
+<div class="progress"><span id="progtxt">0 de 16 tipos marcados como «Lo domino»</span><div class="bar"><div class="fill" id="progfill"></div></div></div>
+<h2 id="como">Cómo usar esta página</h2>
+<ol class="howto">
+<li><strong>Leé la receta</strong> del tipo de ejercicio. Son los pasos que tenés que hacer siempre, en ese orden.</li>
+<li><strong>Hacé el ejercicio resuelto en papel antes de mirar.</strong> Si te trabás, tocá «Siguiente paso» y destapá un solo paso. Seguí solo.</li>
+<li><strong>Hacé los de práctica</strong> sin mirar y recién después comparás con «Ver resultado».</li>
+<li><strong>Marcá «Lo domino»</strong> cuando te salgan dos seguidos bien y sin mirar. Queda guardado en este navegador.</li>
+<li><strong>Una demostración por día</strong>, escrita de memoria. Hacen falta al menos 2 teóricos bien para aprobar.</li>
+<li><strong>Cuando tengas todo marcado</strong>, hacé un simulacro con el cronómetro y corregilo con los resultados.</li>
+</ol>
+<h2 id="mapa">El final tipo</h2><p class="lead">Los 8 finales de 2026 repiten casi la misma estructura: 8 problemas de 10 puntos, se aprueba con 50 y al menos 2 teóricos y 2 prácticos bien. Esto es lo que cayó en cada lugar.</p>
+<div class="tablewrap"><table><thead><tr><th>#</th><th>Tema</th><th>Lo que tomaron</th></tr></thead><tbody>
+<tr><td class="n">1</td><td><a href="#conicas-canonica">Cónicas</a></td><td>General → canónica + gráfico (7 de 8). Una vez: circunferencia por 3 puntos.</td></tr>
+<tr><td class="n">2</td><td><a href="#demos">Demostración / espacios vectoriales</a></td><td>Nu o Im subespacio, intersección de subespacios, ¿es subespacio?</td></tr>
+<tr><td class="n">3</td><td><a href="#pi-proyeccion">Producto interior</a></td><td>Proyección sobre Nu o Im de una TL; complemento ortogonal.</td></tr>
+<tr><td class="n">4</td><td><a href="#tl-lineal">Transformaciones lineales</a></td><td>Probar que es lineal + ¿iso?; bases de Nu e Im; construir una TL.</td></tr>
+<tr><td class="n">5</td><td><a href="#ev-abstracta">Varía</a></td><td>Base abstracta {u, v, w}; semejantes (demo); matriz asociada con Nu; construir TL.</td></tr>
+<tr><td class="n">6</td><td><a href="#av-semejanza">Autovalores / TL</a></td><td>det o autovalores de \(P^TAP\); clasificación con parámetro; matriz \(A_{BB\prime}\).</td></tr>
+<tr><td class="n">7</td><td><a href="#av-diag">Diagonalización</a></td><td>Diagonalizar 2×2 (común u ortogonal) o ¿diagonalizable? 3×3.</td></tr>
+<tr><td class="n">8</td><td><a href="#tl-matriz">Matriz asociada / V-F</a></td><td>De \(A_{EB}\) a \(A_{EE}\); matriz con autovectores; verdadero o falso.</td></tr>
+</tbody></table></div>
+<h2 id="conicas">Cónicas</h2><p class="unit-intro">Sale en 20 de los 21 finales, casi siempre como ejercicio 1. Es el ejercicio más mecánico del examen: si lo practicás, son 10 puntos seguros.</p>
+<section class="tipo" id="conicas-canonica" data-tipo="conicas-canonica"><div class="tipo-head"><div><h3>De la ecuación general a la canónica + gráfico</h3><div class="tags"><span class="tag si">Sí o sí</span><span class="tag">12 de 21 finales · 7 de 8 en 2026</span></div></div><label class="domino"><input type="checkbox" data-k="conicas-canonica"> Lo domino</label></div>
+<h4>Receta</h4><ol class="receta"><li>Agrupá los términos en \(x\) y en \(y\), y pasá la constante al otro lado.</li><li>Sacá factor común el coeficiente de \(x^2\) y el de \(y^2\).</li><li>Completá cuadrados: \(x^2 + bx = (x + \tfrac{b}{2})^2 - (\tfrac{b}{2})^2\). Lo que agregás adentro, multiplicado por el factor común, lo sumás del otro lado.</li><li>Dividí por el número de la derecha para que quede \(= 1\).</li><li>Leé el tipo: dos signos \(+\) es elipse (o circunferencia si los denominadores son iguales); un \(+\) y un \(-\) es hipérbola, y abre hacia la variable que tiene el \(+\).</li><li>Elipse: \(a\) es la raíz del denominador mayor, \(c^2 = a^2 - b^2\). Hipérbola: \(a\) es la raíz del denominador positivo, \(c^2 = a^2 + b^2\).</li><li>Escribí centro, vértices, focos (y asíntotas si es hipérbola) y graficá marcándolos.</li></ol>
+<h4>Resuelto paso a paso</h4><div class="ex" data-ex="1"><div class="src">Final agosto 2026, ej. 1</div><p class="enun">Dada la cónica \(4x^2 - 9y^2 - 8x - 36y - 68 = 0\), escribir su forma canónica y graficar señalando los puntos y rectas notables.</p>
+<div class="step"><b class="stt">Paso 1. Agrupar y sacar factor común</b>\[4(x^2 - 2x) - 9(y^2 + 4y) = 68\]</div>
+<div class="step"><b class="stt">Paso 2. Completar cuadrados</b>\(x^2 - 2x = (x-1)^2 - 1\) y \(y^2 + 4y = (y+2)^2 - 4\). Entonces \[4(x-1)^2 - 4 - 9(y+2)^2 + 36 = 68 \;\Rightarrow\; 4(x-1)^2 - 9(y+2)^2 = 36\] Ojo: el \(-4\) sale de \(4\cdot(-1)\) y el \(+36\) de \(-9\cdot(-4)\).</div>
+<div class="step"><b class="stt">Paso 3. Dividir por 36</b>\[\frac{(x-1)^2}{9} - \frac{(y+2)^2}{4} = 1\]</div>
+<div class="step"><b class="stt">Paso 4. Tipo y parámetros</b>Un \(+\) y un \(-\): <strong>hipérbola</strong>. El \(+\) está en \(x\): abre a izquierda y derecha. \(a = 3\), \(b = 2\), \(c = \sqrt{a^2 + b^2} = \sqrt{13}\).</div>
+<div class="step"><b class="stt">Paso 5. Puntos y rectas notables</b>Centro \((1, -2)\). Vértices \((1 \pm 3, -2)\): \((-2, -2)\) y \((4, -2)\). Focos \((1 \pm \sqrt{13}, -2)\). Asíntotas \(y + 2 = \pm \tfrac{2}{3}(x - 1)\).</div>
+<div class="step"><b class="stt">Paso 6. Gráfico</b>Marcá el centro, dibujá el rectángulo de lados \(2a = 6\) (horizontal) y \(2b = 4\) (vertical), trazá sus diagonales (son las asíntotas) y dibujá las ramas desde los vértices acercándose a las asíntotas.</div>
+<div class="resfinal">\(\dfrac{(x-1)^2}{9} - \dfrac{(y+2)^2}{4} = 1\). Hipérbola horizontal, centro \((1,-2)\), vértices \((-2,-2)\) y \((4,-2)\), focos \((1\pm\sqrt{13},-2)\), asíntotas \(y+2=\pm\frac23(x-1)\).</div><div class="btns"><button class="pri next">Siguiente paso (1 de 6)</button><button class="all">Mostrar todo</button><button class="reset">Tapar</button></div></div>
+<h4>Para practicar solo</h4><ul class="prac">
+<li><div class="src">Final junio 2026, ej. 1</div><div>\(25x^2 + 9y^2 - 100x + 36y - 89 = 0\)</div><details><summary>Ver resultado</summary><div class="ans">\(\dfrac{(x-2)^2}{9} + \dfrac{(y+2)^2}{25} = 1\). Elipse vertical, centro \((2,-2)\), \(a=5\), \(b=3\), \(c=4\). Vértices \((2,3)\) y \((2,-7)\); covértices \((-1,-2)\) y \((5,-2)\); focos \((2,2)\) y \((2,-6)\).</div></details></li>
+<li><div class="src">Final abril 2026, ej. 1</div><div>\(x^2 - 9y^2 - 2x + 36y - 44 = 0\)</div><details><summary>Ver resultado</summary><div class="ans">\(\dfrac{(x-1)^2}{9} - \dfrac{(y-2)^2}{1} = 1\). Hipérbola horizontal, centro \((1,2)\), \(a=3\), \(b=1\), \(c=\sqrt{10}\). Vértices \((-2,2)\) y \((4,2)\); focos \((1\pm\sqrt{10},2)\); asíntotas \(y-2=\pm\frac13(x-1)\).</div></details></li>
+<li><div class="src">Final julio 2026, ej. 1</div><div>\(9x^2 - 18x - 16y^2 - 128y - 103 = 0\)</div><details><summary>Ver resultado</summary><div class="ans">Queda \(9(x-1)^2 - 16(y+4)^2 = -144\). Dividiendo por \(-144\): \(\dfrac{(y+4)^2}{9} - \dfrac{(x-1)^2}{16} = 1\). Hipérbola <strong>vertical</strong> (el número de la derecha era negativo: cambian los signos). Centro \((1,-4)\), \(a=3\), \(b=4\), \(c=5\). Vértices \((1,-1)\) y \((1,-7)\); focos \((1,1)\) y \((1,-9)\); asíntotas \(y+4=\pm\frac34(x-1)\).</div></details></li>
+<li><div class="src">Final febrero 2026, ej. 1</div><div>\(16x^2 + 9y^2 - 64x + 54y + 1 = 0\)</div><details><summary>Ver resultado</summary><div class="ans">\(\dfrac{(x-2)^2}{9} + \dfrac{(y+3)^2}{16} = 1\). Elipse vertical, centro \((2,-3)\), \(a=4\), \(b=3\), \(c=\sqrt7\). Vértices \((2,1)\) y \((2,-7)\); covértices \((-1,-3)\) y \((5,-3)\); focos \((2,-3\pm\sqrt7)\).</div></details></li>
+<li><div class="src">Final septiembre 2026, ej. 1</div><div>\(5x^2 + 3y^2 + 30x - 6y - 27 = 0\). Además, dar un punto de la cónica.</div><details><summary>Ver resultado</summary><div class="ans">\(\dfrac{(x+3)^2}{15} + \dfrac{(y-1)^2}{25} = 1\). Elipse vertical, centro \((-3,1)\), \(a=5\), \(b=\sqrt{15}\), \(c=\sqrt{10}\). Focos \((-3, 1\pm\sqrt{10})\). Un punto: el vértice \((-3, 6)\).</div></details></li>
+<li><div class="src">Variante</div><div>\(x^2 - 4y^2 + 6x + 8y - 11 = 0\)</div><details><summary>Ver resultado</summary><div class="ans">\(\dfrac{(x+3)^2}{16} - \dfrac{(y-1)^2}{4} = 1\). Hipérbola horizontal, centro \((-3,1)\), \(a=4\), \(b=2\), \(c=2\sqrt5\). Vértices \((-7,1)\) y \((1,1)\); focos \((-3\pm2\sqrt5, 1)\); asíntotas \(y-1=\pm\frac12(x+3)\).</div></details></li>
+</ul>
+<div class="errores"><b>Dónde se pierden puntos</b><ul><li>Olvidarse de multiplicar por el factor común lo que se agrega al completar cuadrados.</li><li>Si a la derecha queda un número negativo, no es un error: dividís y la hipérbola es vertical.</li><li>En la elipse \(c^2 = a^2 - b^2\); en la hipérbola \(c^2 = a^2 + b^2\). Mezclarlas es el error más común.</li><li>Graficar sin marcar centro, vértices, focos y asíntotas: el enunciado pide «puntos y rectas notables».</li></ul></div>
+</section>
+<section class="tipo" id="conicas-circunferencia" data-tipo="conicas-circunferencia"><div class="tipo-head"><div><h3>Circunferencia por 3 puntos e intersecciones</h3><div class="tags"><span class="tag imp">Importante</span><span class="tag">5 de 21 finales</span></div></div><label class="domino"><input type="checkbox" data-k="conicas-circunferencia"> Lo domino</label></div>
+<h4>Receta</h4><ol class="receta"><li>Planteá \((x-h)^2 + (y-k)^2 = r^2\) y reemplazá los tres puntos: tres ecuaciones.</li><li>Igualá la 1 con la 2 y la 2 con la 3: los \(h^2\), \(k^2\) y \(r^2\) se cancelan y quedan dos ecuaciones lineales en \(h, k\).</li><li>Resolvé el sistema 2×2: es el centro. Reemplazá en una ecuación para sacar \(r^2\).</li><li>Para intersecar dos curvas: resolvé el sistema (despejá o restá ecuaciones). Si las dos están centradas en el mismo punto, pasá la otra a canónica y se ve enseguida.</li></ol>
+<h4>Resuelto paso a paso</h4><div class="ex" data-ex="2"><div class="src">Final mayo 2026, ej. 1</div><p class="enun">Determinar la ecuación de la circunferencia que pasa por \((2, 5)\), \((3, -2)\) y \((-4, -3)\) y representarla gráficamente.</p>
+<div class="step"><b class="stt">Paso 1. Plantear</b>\[(2-h)^2 + (5-k)^2 = r^2 \quad (1)\] \[(3-h)^2 + (-2-k)^2 = r^2 \quad (2)\] \[(-4-h)^2 + (-3-k)^2 = r^2 \quad (3)\]</div>
+<div class="step"><b class="stt">Paso 2. Igualar (1) y (2)</b>Desarrollando y cancelando \(h^2, k^2\): \(29 - 4h - 10k = 13 - 6h + 4k\), o sea \(h - 7k = -8\).</div>
+<div class="step"><b class="stt">Paso 3. Igualar (2) y (3)</b>\(13 - 6h + 4k = 25 + 8h + 6k\), o sea \(7h + k = -6\).</div>
+<div class="step"><b class="stt">Paso 4. Resolver el sistema</b>De la segunda, \(k = -6 - 7h\). Reemplazando: \(h + 42 + 49h = -8\), \(h = -1\), \(k = 1\). Centro \((-1, 1)\).</div>
+<div class="step"><b class="stt">Paso 5. Radio</b>\(r^2 = (2+1)^2 + (5-1)^2 = 25\), \(r = 5\).</div>
+<div class="resfinal">\((x+1)^2 + (y-1)^2 = 25\): centro \((-1,1)\), radio 5.</div><div class="btns"><button class="pri next">Siguiente paso (1 de 5)</button><button class="all">Mostrar todo</button><button class="reset">Tapar</button></div></div>
+<h4>Para practicar solo</h4><ul class="prac">
+<li><div class="src">Variante</div><div>Circunferencia que pasa por \((0,0)\), \((6,0)\) y \((0,8)\).</div><details><summary>Ver resultado</summary><div class="ans">\((x-3)^2 + (y-4)^2 = 25\).</div></details></li>
+<li><div class="src">Final marzo 2026, ej. 1</div><div>Intersección entre \((x+1)^2 + (y-3)^2 = 4\) y la elipse \(x^2 + 4y^2 + 2x - 24y + 21 = 0\).</div><details><summary>Ver resultado</summary><div class="ans">La elipse es \(\dfrac{(x+1)^2}{16} + \dfrac{(y-3)^2}{4} = 1\): mismo centro \((-1,3)\) que la circunferencia, con semieje vertical 2 = radio. Se cortan en \((-1, 1)\) y \((-1, 5)\).</div></details></li>
+</ul>
+<div class="errores"><b>Dónde se pierden puntos</b><ul><li>Al igualar ecuaciones, desarrollá los cuadrados con cuidado: los signos de \(-2hx\) son los que más se equivocan.</li></ul></div>
+</section>
+<h2 id="ev">Espacios vectoriales</h2><p class="unit-intro">Sale en 16 de 21 finales. En 2026 aparece como teórico (¿es subespacio?, demostrar con una base abstracta) o como verdadero/falso.</p>
+<section class="tipo" id="ev-subespacio" data-tipo="ev-subespacio"><div class="tipo-head"><div><h3>¿Es subespacio?</h3><div class="tags"><span class="tag si">Sí o sí</span><span class="tag">10 de 21 finales</span></div></div><label class="domino"><input type="checkbox" data-k="ev-subespacio"> Lo domino</label></div>
+<h4>Receta</h4><ol class="receta"><li>Primero mirá si el nulo está. Si no está, ya terminaste: <strong>no es subespacio</strong>.</li><li>Si el nulo está y sospechás que no es subespacio (hay «o», productos, constantes, «triangular», «det = 0»), buscá un contraejemplo concreto con números para la suma o el escalar.</li><li>Si sospechás que sí: verificá las tres condiciones con elementos genéricos: (i) \(0 \in S\); (ii) \(u, v \in S \Rightarrow u + v \in S\); (iii) \(v \in S,\ \alpha \in \mathbb{R} \Rightarrow \alpha v \in S\).</li><li>Cerrá con una frase: «Por (i), (ii) y (iii), \(S\) es subespacio» o «Como \(A + B \notin S\), \(S\) no es subespacio».</li></ol>
+<h4>Resuelto paso a paso</h4><div class="ex" data-ex="3"><div class="src">Final septiembre 2026, ej. 2</div><p class="enun">Sea \(V = M_{3\times3}\). Analizar si son subespacios: (a) \(H = \{A : A \text{ es triangular}\}\); (b) \(H = \{A : A \text{ es simétrica}\}\).</p>
+<div class="step"><b class="stt">Paso 1. (a) Sospecha</b>«Triangular» significa superior <strong>o</strong> inferior: es una unión. Las uniones suelen fallar con la suma.</div>
+<div class="step"><b class="stt">Paso 2. (a) Contraejemplo</b>\[A = \begin{pmatrix}1&1&0\\0&1&0\\0&0&1\end{pmatrix} \text{ (sup.)},\quad B = \begin{pmatrix}1&0&0\\1&1&0\\0&0&1\end{pmatrix} \text{ (inf.)},\quad A + B = \begin{pmatrix}2&1&0\\1&2&0\\0&0&2\end{pmatrix}\] \(A + B\) no es triangular: <strong>no es subespacio</strong>.</div>
+<div class="step"><b class="stt">Paso 3. (b) Nulo</b>\(0^T = 0\), entonces \(0 \in H\).</div>
+<div class="step"><b class="stt">Paso 4. (b) Suma</b>Si \(A^T = A\) y \(B^T = B\): \((A + B)^T = A^T + B^T = A + B\). Entonces \(A + B \in H\).</div>
+<div class="step"><b class="stt">Paso 5. (b) Escalar</b>Si \(A^T = A\): \((\alpha A)^T = \alpha A^T = \alpha A\). Entonces \(\alpha A \in H\). <strong>Es subespacio.</strong></div>
+<div class="resfinal">(a) No (contraejemplo con una superior y una inferior). (b) Sí (cumple las tres condiciones).</div><div class="btns"><button class="pri next">Siguiente paso (1 de 5)</button><button class="all">Mostrar todo</button><button class="reset">Tapar</button></div></div>
+<h4>Para practicar solo</h4><ul class="prac">
+<li><div class="src">Final agosto 2026, ej. 2</div><div>\(T : \mathbb{R}^n \to \mathbb{R}\) lineal. ¿Es \(S = \{v : T(v) = 1\}\) subespacio?</div><details><summary>Ver resultado</summary><div class="ans">No: \(T(0) = 0 \neq 1\), así que \(0 \notin S\).</div></details></li>
+<li><div class="src">Variante</div><div>\(S = \{A \in M_2 : \det A = 0\}\)</div><details><summary>Ver resultado</summary><div class="ans">No: \(\begin{pmatrix}1&0\\0&0\end{pmatrix}\) y \(\begin{pmatrix}0&0\\0&1\end{pmatrix}\) tienen det 0, pero su suma es \(I\), con det 1.</div></details></li>
+<li><div class="src">Variante</div><div>\(S = \{p \in P_2 : p(1) = 0\}\)</div><details><summary>Ver resultado</summary><div class="ans">Sí: el polinomio nulo vale 0 en 1; \((p+q)(1) = 0 + 0\); \((\alpha p)(1) = \alpha \cdot 0 = 0\).</div></details></li>
+<li><div class="src">Variante</div><div>\(S = \{(x, y, z) \in \mathbb{R}^3 : x + y = 1\}\)</div><details><summary>Ver resultado</summary><div class="ans">No: \((0,0,0)\) no cumple \(0 + 0 = 1\).</div></details></li>
+</ul>
+<div class="errores"><b>Dónde se pierden puntos</b><ul><li>Mostrar que el nulo está y concluir que es subespacio: hacen falta las tres condiciones.</li><li>Probar que sí es subespacio con un ejemplo numérico: tiene que ser con elementos genéricos.</li></ul></div>
+</section>
+<section class="tipo" id="ev-gen" data-tipo="ev-gen"><div class="tipo-head"><div><h3>¿Un vector está en gen{…}? · dimensión y base de un generado</h3><div class="tags"><span class="tag si">Sí o sí</span><span class="tag">11 de 21 finales (LI / generadores / base)</span></div></div><label class="domino"><input type="checkbox" data-k="ev-gen"> Lo domino</label></div>
+<h4>Receta</h4><ol class="receta"><li>Pasá todo a coordenadas (con polinomios o matrices, en la base canónica).</li><li>Armá la matriz con los generadores como columnas y el vector \(w\) como columna ampliada.</li><li>Escalonás. Si queda una fila \(0 = (\text{algo})\), \(w\) está en el generado solo cuando ese algo vale 0. Si los generadores son base del espacio entero (det ≠ 0), cualquier \(w\) está.</li><li>Para dimensión y base del generado: el rango es la dimensión; las columnas con pivote (los vectores originales) son base.</li><li>La «expresión analítica» del subespacio sale de las filas nulas del escalonado con un vector genérico.</li></ol>
+<h4>Resuelto paso a paso</h4><div class="ex" data-ex="4"><div class="src">Final mayo 2026, ej. 4</div><p class="enun">\(S = \operatorname{gen}\{1 + x^2,\ 1 - x + x^2,\ 1 + x + x^2\} \subset P_2\). (a) Expresión analítica. (b) Dimensión y base. (c) Un vector de \(S\).</p>
+<div class="step"><b class="stt">Paso 1. Coordenadas en \(\{1, x, x^2\}\)</b>\((1, 0, 1)\), \((1, -1, 1)\), \((1, 1, 1)\). Todos tienen la primera y la tercera coordenada iguales.</div>
+<div class="step"><b class="stt">Paso 2. Dependencia</b>\((1,1,1) = 2(1,0,1) - (1,-1,1)\): el tercero es combinación de los otros dos. Los dos primeros no son proporcionales.</div>
+<div class="step"><b class="stt">Paso 3. Base y dimensión</b>Base \(\{1 + x^2,\ 1 - x + x^2\}\), \(\dim S = 2\).</div>
+<div class="step"><b class="stt">Paso 4. Expresión analítica</b>\(a(1 + x^2) + b(1 - x + x^2) = (a+b) - bx + (a+b)x^2\). Los polinomios de \(S\) son los que tienen <strong>el término independiente igual al coeficiente de \(x^2\)</strong>: \[S = \{\alpha + \beta x + \alpha x^2 : \alpha, \beta \in \mathbb{R}\}\]</div>
+<div class="step"><b class="stt">Paso 5. Un vector</b>Por ejemplo \(2 + 5x + 2x^2\).</div>
+<div class="resfinal">\(\dim S = 2\), base \(\{1+x^2,\ 1-x+x^2\}\), \(S = \{p = c + bx + ax^2 : a = c\}\).</div><div class="btns"><button class="pri next">Siguiente paso (1 de 5)</button><button class="all">Mostrar todo</button><button class="reset">Tapar</button></div></div>
+<h4>Para practicar solo</h4><ul class="prac">
+<li><div class="src">Final septiembre 2026, ej. 3</div><div>¿Para qué \(k\) está \(w = (-4, 3, k)\) en \(\operatorname{gen}\{(1,-1,2), (5,-4,-7), (-3,1,0)\}\)?</div><details><summary>Ver resultado</summary><div class="ans">Para todo \(k\): el determinante de los tres generadores es \(-28 \neq 0\), así que generan \(\mathbb{R}^3\).</div></details></li>
+<li><div class="src">Variante</div><div>¿Para qué \(k\) está \(w = (1, k, 2)\) en \(\operatorname{gen}\{(1,2,1), (2,-1,3), (3,1,4)\}\)?</div><details><summary>Ver resultado</summary><div class="ans">Solo para \(k = -3\). El tercero es suma de los otros dos (det = 0); escalonando la ampliada queda la fila \(0 = -k - 3\).</div></details></li>
+<li><div class="src">Final septiembre 2026, ej. 8a (V/F)</div><div>¿\(p = 3 + x + 2x^2\) está en \(\operatorname{gen}\{1 + x^2, 1 - x + x^2, 1 + x + x^2\}\)?</div><details><summary>Ver resultado</summary><div class="ans">Falso: en \(S\) el término independiente es igual al coeficiente de \(x^2\), y acá \(3 \neq 2\).</div></details></li>
+<li><div class="src">Final marzo 2026, ej. 7a (V/F)</div><div>\(\{1 - 2x,\ 3x^2,\ 2x + x^2\}\) genera \(P_2\).</div><details><summary>Ver resultado</summary><div class="ans">Verdadero: el determinante de las coordenadas es \(-6 \neq 0\); son 3 vectores LI en un espacio de dimensión 3.</div></details></li>
+</ul>
+<div class="errores"><b>Dónde se pierden puntos</b><ul><li>Decir que los tres generadores son base sin verificar que son LI.</li></ul></div>
+</section>
+<section class="tipo" id="ev-abstracta" data-tipo="ev-abstracta"><div class="tipo-head"><div><h3>LI, base y coordenadas con una base abstracta {u, v, w}</h3><div class="tags"><span class="tag imp">Importante</span><span class="tag">4 de 21 finales (2 de 8 en 2026)</span></div></div><label class="domino"><input type="checkbox" data-k="ev-abstracta"> Lo domino</label></div>
+<h4>Receta</h4><ol class="receta"><li>Planteá la combinación lineal nula de los vectores nuevos: \(\alpha_1(\dots) + \alpha_2(\dots) + \alpha_3(\dots) = 0\).</li><li>Agrupá por \(u\), \(v\), \(w\).</li><li>Como \(\{u, v, w\}\) es LI, <strong>cada coeficiente es 0</strong>: queda un sistema homogéneo.</li><li>Si la única solución es la trivial (det ≠ 0), son LI. Si además son tantos como \(\dim V\), son base.</li><li>Para coordenadas: mismo sistema pero igualado a los coeficientes del vector dado.</li></ol>
+<h4>Resuelto paso a paso</h4><div class="ex" data-ex="5"><div class="src">Final agosto 2026, ej. 5</div><p class="enun">\(B = \{u, v, w\}\) es base de \(V\). (a) Demostrar que \(C = \{2u - v + w,\ v + w,\ u - v + 3w\}\) es base. (b) Si \(x = 4u - 4v + 6w\), hallar \((x)_C\).</p>
+<div class="step"><b class="stt">Paso 1. Combinación nula</b>\[\alpha_1(2u - v + w) + \alpha_2(v + w) + \alpha_3(u - v + 3w) = 0\]</div>
+<div class="step"><b class="stt">Paso 2. Agrupar</b>\[(2\alpha_1 + \alpha_3)u + (-\alpha_1 + \alpha_2 - \alpha_3)v + (\alpha_1 + \alpha_2 + 3\alpha_3)w = 0\]</div>
+<div class="step"><b class="stt">Paso 3. Usar que B es LI</b>Cada coeficiente es 0. La matriz del sistema es \(\begin{pmatrix}2&0&1\\-1&1&-1\\1&1&3\end{pmatrix}\), con determinante \(6 \neq 0\): solo la solución trivial.</div>
+<div class="step"><b class="stt">Paso 4. Concluir (a)</b>\(C\) es LI y tiene 3 vectores en un espacio de dimensión 3: <strong>es base</strong>.</div>
+<div class="step"><b class="stt">Paso 5. (b) Coordenadas</b>Mismo sistema igualado a \((4, -4, 6)\): \(2k_1 + k_3 = 4\), \(-k_1 + k_2 - k_3 = -4\), \(k_1 + k_2 + 3k_3 = 6\). Resolviendo: \(k_1 = 1\), \(k_2 = -1\), \(k_3 = 2\).</div>
+<div class="resfinal">\(C\) es base (det 6); \((x)_C = (1, -1, 2)\).</div><div class="btns"><button class="pri next">Siguiente paso (1 de 5)</button><button class="all">Mostrar todo</button><button class="reset">Tapar</button></div></div>
+<h4>Para practicar solo</h4><ul class="prac">
+<li><div class="src">Final mayo 2026, ej. 3</div><div>\(\{u, v, w\}\) LI. ¿\(\{u - 2v + w,\ u + v,\ u - v\}\) es LI?</div><details><summary>Ver resultado</summary><div class="ans">Sí. El sistema da \(c_1 = 0\) (coeficiente de \(w\)) y después \(c_2 = c_3 = 0\). Determinante \(-2 \neq 0\).</div></details></li>
+<li><div class="src">Variante</div><div>\(\{u, v, w\}\) base. Probar que \(\{u + v,\ v + w,\ u + w\}\) es base y hallar las coordenadas de \(x = 2u + 3v + w\).</div><details><summary>Ver resultado</summary><div class="ans">Determinante 2 ≠ 0: es base. \((x)_C = (2, 1, 0)\).</div></details></li>
+</ul>
+<div class="errores"><b>Dónde se pierden puntos</b><ul><li>Olvidarse de decir por qué cada coeficiente es 0: «porque \(\{u, v, w\}\) es LI».</li></ul></div>
+</section>
+<h2 id="pi">Producto interior</h2><p class="unit-intro">En 2026 sale siempre como ejercicio 3: proyectar un vector sobre el núcleo o la imagen de una TL, o buscar un complemento ortogonal.</p>
+<section class="tipo" id="pi-proyeccion" data-tipo="pi-proyeccion"><div class="tipo-head"><div><h3>Proyección ortogonal sobre un subespacio (Nu o Im de una TL)</h3><div class="tags"><span class="tag si">Sí o sí</span><span class="tag">10 de 21 finales · 7 de 8 en 2026</span></div></div><label class="domino"><input type="checkbox" data-k="pi-proyeccion"> Lo domino</label></div>
+<h4>Receta</h4><ol class="receta"><li>Encontrá una base del subespacio. Imagen: separá \(T(x, y)\) por variables. Núcleo: resolvé \(T(v) = 0\).</li><li>Si la base tiene un solo vector \(u\): \(P(v) = \dfrac{v \cdot u}{u \cdot u}\, u\). Listo.</li><li>Si tiene dos vectores, ortogonalizá con Gram-Schmidt: \(u_1 = v_1\), \(u_2 = v_2 - \dfrac{v_2 \cdot u_1}{u_1 \cdot u_1}\, u_1\). Podés multiplicar \(u_2\) por un número para sacar fracciones.</li><li>Sumá las proyecciones: \(P(v) = \dfrac{v \cdot u_1}{u_1 \cdot u_1}u_1 + \dfrac{v \cdot u_2}{u_2 \cdot u_2}u_2\).</li><li>Control: \(v - P(v)\) tiene que ser perpendicular a los dos vectores de la base.</li><li>Atajo para un plano de \(\mathbb{R}^3\) con normal \(n\): \(P_W(v) = v - \dfrac{v \cdot n}{n \cdot n}\, n\).</li></ol>
+<h4>Resuelto paso a paso</h4><div class="ex" data-ex="6"><div class="src">Final abril 2026, ej. 3</div><p class="enun">Calcular la proyección ortogonal de \(v = (-1, 2, 1)\) sobre la imagen de \(T(x, y) = (-2x + 3y,\ y,\ x)\).</p>
+<div class="step"><b class="stt">Paso 1. Base de la imagen</b>\(T(x, y) = x(-2, 0, 1) + y(3, 1, 0)\). No son proporcionales: base \(\{v_1, v_2\} = \{(-2,0,1), (3,1,0)\}\).</div>
+<div class="step"><b class="stt">Paso 2. ¿Son ortogonales?</b>\(v_1 \cdot v_2 = -6 \neq 0\). Hay que aplicar Gram-Schmidt.</div>
+<div class="step"><b class="stt">Paso 3. Gram-Schmidt</b>\(u_1 = (-2, 0, 1)\), \(u_1 \cdot u_1 = 5\). \[u_2 = (3, 1, 0) - \frac{-6}{5}(-2, 0, 1) = \left(\tfrac35, 1, \tfrac65\right)\] Multiplico por 5: \(u_2 = (3, 5, 6)\), \(u_2 \cdot u_2 = 70\).</div>
+<div class="step"><b class="stt">Paso 4. Productos con v</b>\(v \cdot u_1 = 2 + 0 + 1 = 3\). \(v \cdot u_2 = -3 + 10 + 6 = 13\).</div>
+<div class="step"><b class="stt">Paso 5. Sumar</b>\[P(v) = \frac{3}{5}(-2, 0, 1) + \frac{13}{70}(3, 5, 6) = \left(-\tfrac{9}{14},\ \tfrac{13}{14},\ \tfrac{12}{7}\right)\]</div>
+<div class="step"><b class="stt">Paso 6. Control</b>\(v - P(v) = \left(-\tfrac{5}{14}, \tfrac{15}{14}, -\tfrac{10}{14}\right)\), proporcional a \((-1, 3, -2)\), que es perpendicular a \((-2,0,1)\) y a \((3,1,0)\). ✓</div>
+<div class="resfinal">\(P_{Im(T)}(v) = \left(-\frac{9}{14}, \frac{13}{14}, \frac{12}{7}\right)\).</div><div class="btns"><button class="pri next">Siguiente paso (1 de 6)</button><button class="all">Mostrar todo</button><button class="reset">Tapar</button></div></div>
+<h4>Para practicar solo</h4><ul class="prac">
+<li><div class="src">Final agosto 2026, ej. 3</div><div>Proyectar \(v = (1, -1, 2)\) sobre la imagen de \(T(x, y) = (2x + y, 3y, x)\).</div><details><summary>Ver resultado</summary><div class="ans">Base \(\{(2,0,1), (1,3,0)\}\); G-S da \(u_2 = (1, 15, -2)\) (×5). \(P(v) = \left(\frac{35}{23}, -\frac{27}{23}, \frac{22}{23}\right)\).</div></details></li>
+<li><div class="src">Final junio 2026, ej. 3</div><div>Proyectar \(v = (-1, 2, 1)\) sobre el núcleo de \(T(x,y,z) = (x - 2y + z,\ 2x - 4y + 2z)\).</div><details><summary>Ver resultado</summary><div class="ans">\(Nu = \{x - 2y + z = 0\}\), base \(\{(2,1,0), (-1,0,1)\}\). Atajo con la normal \(n = (1,-2,1)\): \(P(v) = v - \frac{-4}{6}n = \left(-\frac13, \frac23, \frac53\right)\).</div></details></li>
+<li><div class="src">Final febrero 2026, ej. 3</div><div>Proyectar \(v = (2, -1, 1)\) sobre el núcleo de \(T(x,y,z) = (-2x + 3y - 2z,\ y)\).</div><details><summary>Ver resultado</summary><div class="ans">\(Nu = \operatorname{gen}\{(1, 0, -1)\}\) (una recta). \(P(v) = \frac{1}{2}(1, 0, -1) = \left(\frac12, 0, -\frac12\right)\).</div></details></li>
+<li><div class="src">Variante</div><div>Proyectar \(v = (1, 2, 3)\) sobre el núcleo de \(T(x,y,z) = (x - y + 2z,\ 2x - 2y + 4z)\).</div><details><summary>Ver resultado</summary><div class="ans">\(Nu = \{x - y + 2z = 0\}\), normal \(n = (1,-1,2)\), \(v\cdot n = 5\). \(P(v) = v - \frac56 n = \left(\frac16, \frac{17}{6}, \frac43\right)\).</div></details></li>
+<li><div class="src">Variante</div><div>Proyectar \(v = (2, 0, 1)\) sobre la imagen de \(T(x, y) = (x + y, x, y)\).</div><details><summary>Ver resultado</summary><div class="ans">Base \(\{(1,1,0), (1,0,1)\}\). \(P(v) = \left(\frac53, \frac13, \frac43\right)\).</div></details></li>
+</ul>
+<div class="errores"><b>Dónde se pierden puntos</b><ul><li>Usar la fórmula de la suma de proyecciones con una base que no es ortogonal: da cualquier cosa.</li><li>Confundir núcleo con imagen: el núcleo vive en el dominio; la imagen, en el codominio.</li></ul></div>
+</section>
+<section class="tipo" id="pi-complemento" data-tipo="pi-complemento"><div class="tipo-head"><div><h3>Complemento ortogonal y base ortonormal</h3><div class="tags"><span class="tag imp">Importante</span><span class="tag">3 de 8 finales de 2026</span></div></div><label class="domino"><input type="checkbox" data-k="pi-complemento"> Lo domino</label></div>
+<h4>Receta</h4><ol class="receta"><li>Si \(S\) viene dado por ecuaciones, los vectores normales de cada ecuación generan \(S^\perp\).</li><li>Si \(S\) viene dado por generadores, \(S^\perp\) son los \(x\) con \(x \cdot g_i = 0\) para cada generador.</li><li>Comprobá dimensiones: \(\dim S + \dim S^\perp = n\).</li><li>Para una BON: Gram-Schmidt y después dividís cada vector por su norma.</li></ol>
+<h4>Resuelto paso a paso</h4><div class="ex" data-ex="7"><div class="src">Final julio 2026, ej. 3</div><p class="enun">\(S = \{(x,y,z) : x + 5y - 2z = 0,\ 2x + y - z = 0\}\). Hallar una base ortonormal de \(S^\perp\).</p>
+<div class="step"><b class="stt">Paso 1. Generadores de S⊥</b>Los normales de las dos ecuaciones, \(n_1 = (1, 5, -2)\) y \(n_2 = (2, 1, -1)\), son perpendiculares a todo \(S\) y no son proporcionales. \(S\) es una recta (dim 1), así que \(S^\perp\) es un plano (dim 2) = \(\operatorname{gen}\{n_1, n_2\}\).</div>
+<div class="step"><b class="stt">Paso 2. Gram-Schmidt</b>\(u_1 = (1, 5, -2)\), \(u_1 \cdot u_1 = 30\), \(n_2 \cdot u_1 = 9\). \[u_2 = (2,1,-1) - \tfrac{9}{30}(1,5,-2) = \left(\tfrac{17}{10}, -\tfrac12, -\tfrac25\right) \;\to\; (17, -5, -4)\]</div>
+<div class="step"><b class="stt">Paso 3. Normalizar</b>\(\|u_1\| = \sqrt{30}\), \(\|(17,-5,-4)\| = \sqrt{330}\).</div>
+<div class="resfinal">\(\left\{\frac{1}{\sqrt{30}}(1, 5, -2),\ \frac{1}{\sqrt{330}}(17, -5, -4)\right\}\).</div><div class="btns"><button class="pri next">Siguiente paso (1 de 3)</button><button class="all">Mostrar todo</button><button class="reset">Tapar</button></div></div>
+<h4>Para practicar solo</h4><ul class="prac">
+<li><div class="src">Final marzo 2026, ej. 2</div><div>\(W = \{x + y - 2z = 0\}\), \(v = (1, 0, 1)\). (a) Base de \(W^\perp\). (b) Proyección de \(v\) sobre \(W\).</div><details><summary>Ver resultado</summary><div class="ans">(a) \(\{(1, 1, -2)\}\). (b) \(P_{W^\perp}(v) = -\frac16(1,1,-2)\), entonces \(P_W(v) = v - P_{W^\perp}(v) = \left(\frac76, \frac16, \frac23\right)\).</div></details></li>
+</ul>
+</section>
+<h2 id="tl">Transformaciones lineales</h2><p class="unit-intro">Está en los 21 finales y suele ocupar 2 o 3 de los 8 ejercicios. La matriz asociada en bases no canónicas apareció en 7 de los 8 finales de 2026. <a href="transformaciones-lineales.html">Teoría completa en la guía de TL</a>.</p>
+<section class="tipo" id="tl-lineal" data-tipo="tl-lineal"><div class="tipo-head"><div><h3>Probar que T es lineal y decidir si es isomorfismo</h3><div class="tags"><span class="tag si">Sí o sí</span><span class="tag">4 de 21 finales (todos de 2026)</span></div></div><label class="domino"><input type="checkbox" data-k="tl-lineal"> Lo domino</label></div>
+<h4>Receta</h4><ol class="receta"><li><strong>Suma:</strong> «Sean \(u, v \in V\)». Calculá \(T(u + v)\) y llegá a \(T(u) + T(v)\), justificando cada igualdad.</li><li><strong>Escalar:</strong> «Sean \(v \in V\), \(\alpha \in \mathbb{R}\)». Calculá \(T(\alpha v)\) y llegá a \(\alpha T(v)\).</li><li><strong>Isomorfismo:</strong> si \(\dim V = \dim W\), alcanza con ver \(Nu(T) = \{0\}\) (o det de la matriz ≠ 0). Si las dimensiones son distintas, no es iso y listo.</li><li>Para negarlo, una sola cosa alcanza: un vector no nulo en el núcleo, o un vector sin preimagen.</li></ol>
+<h4>Resuelto paso a paso</h4><div class="ex" data-ex="8"><div class="src">Final abril 2026, ej. 4</div><p class="enun">\(T : M_{2\times2} \to M_{2\times2}\), \(T(X) = AX\) con \(A = \begin{pmatrix}2&1\\-1&0\end{pmatrix}\). (a) Demostrar que es lineal. (b) ¿Es isomorfismo?</p>
+<div class="step"><b class="stt">Paso 1. Suma</b>Sean \(X, Y \in M_{2\times2}\). \(T(X + Y) = A(X + Y) = AX + AY = T(X) + T(Y)\), por la distributiva del producto de matrices.</div>
+<div class="step"><b class="stt">Paso 2. Escalar</b>Sean \(X \in M_{2\times2}\), \(k \in \mathbb{R}\). \(T(kX) = A(kX) = k(AX) = kT(X)\). <strong>T es lineal.</strong></div>
+<div class="step"><b class="stt">Paso 3. Dimensiones</b>Dominio y codominio tienen dimensión 4: alcanza con probar que es inyectiva.</div>
+<div class="step"><b class="stt">Paso 4. Núcleo</b>\(AX = 0\). Como \(\det A = 0\cdot2 - 1\cdot(-1) = 1 \neq 0\), existe \(A^{-1}\): multiplicando a izquierda, \(X = A^{-1}0 = 0\). \(Nu(T) = \{0\}\).</div>
+<div class="step"><b class="stt">Paso 5. Concluir</b>\(T\) es mono y, por igualdad de dimensiones, también epi: <strong>es isomorfismo</strong>.</div>
+<div class="resfinal">Lineal (distributiva); isomorfismo porque \(A\) es inversible.</div><div class="btns"><button class="pri next">Siguiente paso (1 de 5)</button><button class="all">Mostrar todo</button><button class="reset">Tapar</button></div></div>
+<h4>Para practicar solo</h4><ul class="prac">
+<li><div class="src">Finales febrero y junio 2026, ej. 4</div><div>\(T : P_2 \to P_2\), \(T(p) = p^{\prime}\). (a) Probar que es lineal. (b) ¿Es mono? ¿Es iso?</div><details><summary>Ver resultado</summary><div class="ans">(a) \((p + q)^{\prime} = p^{\prime} + q^{\prime}\) y \((\alpha p)^{\prime} = \alpha p^{\prime}\). (b) \(Nu(T)\) = constantes = \(\operatorname{gen}\{1\}\): no es mono, entonces no es iso (además \(x^2\) no tiene preimagen).</div></details></li>
+<li><div class="src">Variante</div><div>\(T : M_2 \to M_2\), \(T(X) = X^T\). ¿Es lineal? ¿Es isomorfismo?</div><details><summary>Ver resultado</summary><div class="ans">Lineal: \((X+Y)^T = X^T + Y^T\), \((kX)^T = kX^T\). Iso: \(X^T = 0 \Rightarrow X = 0\), y las dimensiones son iguales.</div></details></li>
+<li><div class="src">Variante</div><div>\(T : \mathbb{R}^2 \to \mathbb{R}^2\), \(T(x, y) = (x + 1, y)\). ¿Es lineal?</div><details><summary>Ver resultado</summary><div class="ans">No: \(T(0, 0) = (1, 0) \neq (0, 0)\).</div></details></li>
+</ul>
+</section>
+<section class="tipo" id="tl-nuim" data-tipo="tl-nuim"><div class="tipo-head"><div><h3>Bases del núcleo y la imagen</h3><div class="tags"><span class="tag si">Sí o sí</span><span class="tag">10 de 21 finales</span></div></div><label class="domino"><input type="checkbox" data-k="tl-nuim"> Lo domino</label></div>
+<h4>Receta</h4><ol class="receta"><li><strong>Núcleo:</strong> igualá \(T(v)\) al nulo del codominio, resolvé el sistema, dejá libres las variables que sobran (¡también las que no aparecen!) y separá por parámetro.</li><li><strong>Imagen:</strong> escribí \(T(v)\) genérico separado por variables. Los vectores fijos generan la imagen; sacá los que sean combinación de otros.</li><li><strong>Control:</strong> \(\dim Nu + \dim Im = \dim V\) (el dominio).</li><li>Con polinomios o matrices, la respuesta se da en polinomios o matrices, no en coordenadas.</li></ol>
+<h4>Resuelto paso a paso</h4><div class="ex" data-ex="9"><div class="src">Final julio 2026, ej. 4</div><p class="enun">\(T : P_3 \to M_{2\times2}\), \(T(ax^3 + bx^2 + cx + d) = \begin{pmatrix}b+c+d & b+c+d\\ c+d & d\end{pmatrix}\). Bases de \(Nu(T)\) e \(Im(T)\).</p>
+<div class="step"><b class="stt">Paso 1. Núcleo: sistema</b>\(d = 0\), \(c + d = 0\), \(b + c + d = 0\) → \(b = c = d = 0\). La \(a\) <strong>no aparece</strong>: es libre.</div>
+<div class="step"><b class="stt">Paso 2. Núcleo: base</b>Los polinomios del núcleo son \(ax^3\). Base \(\{x^3\}\), \(\dim Nu = 1\).</div>
+<div class="step"><b class="stt">Paso 3. Imagen: separar</b>\[T(p) = b\begin{pmatrix}1&1\\0&0\end{pmatrix} + c\begin{pmatrix}1&1\\1&0\end{pmatrix} + d\begin{pmatrix}1&1\\1&1\end{pmatrix}\]</div>
+<div class="step"><b class="stt">Paso 4. ¿Son LI?</b>Igualando la combinación a la nula, la entrada (2,2) da \(\gamma = 0\), la (2,1) \(\beta = 0\), la (1,1) \(\alpha = 0\). Son LI: base de \(Im(T)\), \(\dim Im = 3\).</div>
+<div class="step"><b class="stt">Paso 5. Control</b>\(1 + 3 = 4 = \dim P_3\). ✓</div>
+<div class="resfinal">\(Nu(T) = \operatorname{gen}\{x^3\}\); \(Im(T) = \operatorname{gen}\left\{\begin{pmatrix}1&1\\0&0\end{pmatrix}, \begin{pmatrix}1&1\\1&0\end{pmatrix}, \begin{pmatrix}1&1\\1&1\end{pmatrix}\right\}\).</div><div class="btns"><button class="pri next">Siguiente paso (1 de 5)</button><button class="all">Mostrar todo</button><button class="reset">Tapar</button></div></div>
+<h4>Para practicar solo</h4><ul class="prac">
+<li><div class="src">Final septiembre 2026, ej. 5</div><div>\(T : P_2 \to \mathbb{R}^2\), \(T(ax^2 + bx + c) = (a - c,\ b - c)\).</div><details><summary>Ver resultado</summary><div class="ans">\(Nu = \operatorname{gen}\{x^2 + x + 1\}\); \(Im = \mathbb{R}^2\), base \(\{(1,0), (0,1)\}\). Control: \(1 + 2 = 3\).</div></details></li>
+<li><div class="src">Final mayo 2025, ej. 3</div><div>\(T : P_3 \to \mathbb{R}^3\), \(T(ax^3 + bx^2 + cx + d) = (a + b - d,\ a,\ b - d)\).</div><details><summary>Ver resultado</summary><div class="ans">\(Nu = \operatorname{gen}\{x^2 + 1,\ x\}\) (ojo: \(c\) libre); \(Im = \operatorname{gen}\{(1,1,0), (1,0,1)\}\).</div></details></li>
+<li><div class="src">Variante</div><div>\(T : P_3 \to M_2\), \(T(ax^3 + bx^2 + cx + d) = \begin{pmatrix}a-b & c+d\\ a-d & c+d\end{pmatrix}\).</div><details><summary>Ver resultado</summary><div class="ans">\(Nu = \operatorname{gen}\{x^3 + x^2 - x + 1\}\); \(Im = \operatorname{gen}\left\{\begin{pmatrix}1&0\\1&0\end{pmatrix}, \begin{pmatrix}1&0\\0&0\end{pmatrix}, \begin{pmatrix}0&1\\0&1\end{pmatrix}\right\}\), dim 3.</div></details></li>
+</ul>
+</section>
+<section class="tipo" id="tl-construir" data-tipo="tl-construir"><div class="tipo-head"><div><h3>Construir una TL (expresión analítica)</h3><div class="tags"><span class="tag imp">Importante</span><span class="tag">5 de 21 finales · 3 de 8 en 2026</span></div></div><label class="domino"><input type="checkbox" data-k="tl-construir"> Lo domino</label></div>
+<h4>Receta</h4><ol class="receta"><li><strong>Si te dan imágenes de una base:</strong> escribí \(e_1, e_2, \dots\) como combinación de esa base (o resolvé el sistema), aplicá linealidad y obtenés \(T(e_i)\). \(T(x, y) = xT(e_1) + yT(e_2)\).</li><li><strong>Si te dan el núcleo:</strong> base del núcleo, chequeo de dimensiones, completá a base del dominio con vectores que no estén en el núcleo, mandá el núcleo al 0 y los agregados a vectores LI (de la imagen pedida).</li><li>Calculá la expresión con coordenadas y verificá con un dato del enunciado.</li></ol>
+<h4>Resuelto paso a paso</h4><div class="ex" data-ex="10"><div class="src">Final agosto 2026, ej. 4</div><p class="enun">Definir \(T : \mathbb{R}^3 \to \mathbb{R}^3\) con \(Nu(T) = \{(x,y,z) : x - 2y + z = 0\}\) y dar su expresión analítica.</p>
+<div class="step"><b class="stt">Paso 1. Base del núcleo</b>\(x = 2y - z\): \((2y - z, y, z) = y(2, 1, 0) + z(-1, 0, 1)\). Base \(\{(2,1,0), (-1,0,1)\}\).</div>
+<div class="step"><b class="stt">Paso 2. Completar</b>Agrego \((0, 0, 1)\): no cumple \(0 - 0 + 1 = 0\), así que no está en el núcleo. \(B = \{(2,1,0), (-1,0,1), (0,0,1)\}\) es base de \(\mathbb{R}^3\).</div>
+<div class="step"><b class="stt">Paso 3. Asignar imágenes</b>\(T(2,1,0) = T(-1,0,1) = (0,0,0)\) y \(T(0,0,1) = (1,0,0)\).</div>
+<div class="step"><b class="stt">Paso 4. Coordenadas</b>\((x,y,z) = \alpha(2,1,0) + \beta(-1,0,1) + \gamma(0,0,1)\): \(\alpha = y\), \(\beta = 2y - x\), \(\gamma = x - 2y + z\).</div>
+<div class="step"><b class="stt">Paso 5. Expresión</b>\(T(x,y,z) = \gamma(1,0,0) = (x - 2y + z,\ 0,\ 0)\). Control: \(T = 0 \iff x - 2y + z = 0\). ✓</div>
+<div class="resfinal">\(T(x,y,z) = (x - 2y + z, 0, 0)\) (una de infinitas posibles).</div><div class="btns"><button class="pri next">Siguiente paso (1 de 5)</button><button class="all">Mostrar todo</button><button class="reset">Tapar</button></div></div>
+<h4>Para practicar solo</h4><ul class="prac">
+<li><div class="src">Final marzo 2026, ej. 3</div><div>\(T(1,-1) = (3,-7,6)\), \(T(2,1) = (3,-5,-3)\). Expresión analítica.</div><details><summary>Ver resultado</summary><div class="ans">Sumando: \(3T(1,0) = (6,-12,3)\). \(T(1,0) = (2,-4,1)\), \(T(0,1) = (-1,3,-5)\). \(T(x,y) = (2x - y,\ -4x + 3y,\ x - 5y)\).</div></details></li>
+<li><div class="src">Final julio 2026, ej. 5</div><div>\(T : \mathbb{R}^2 \to \mathbb{R}^3\) con \((0,-3) \in Nu(T)\) e \(Im(T) = \{x - 2y = 0,\ y + z = 0\}\).</div><details><summary>Ver resultado</summary><div class="ans">\(Im = \operatorname{gen}\{(2,1,-1)\}\), dim 1, así que \(\dim Nu = 1\) y \(Nu = \operatorname{gen}\{(0,1)\}\). \(T(x,y) = (2x, x, -x)\).</div></details></li>
+<li><div class="src">Variante</div><div>\(T : \mathbb{R}^3 \to \mathbb{R}^2\) con \(T(1,1,0) = (1,0)\), \(T(0,1,1) = (0,1)\), \(T(1,0,1) = (1,1)\).</div><details><summary>Ver resultado</summary><div class="ans">\(T(x,y,z) = (x,\ z)\). Verificá: \(T(1,0,1) = (1,1)\). ✓</div></details></li>
+</ul>
+</section>
+<section class="tipo" id="tl-clasif" data-tipo="tl-clasif"><div class="tipo-head"><div><h3>Clasificar (mono / epi / iso), con parámetro</h3><div class="tags"><span class="tag si">Sí o sí</span><span class="tag">11 de 21 finales</span></div></div><label class="domino"><input type="checkbox" data-k="tl-clasif"> Lo domino</label></div>
+<h4>Receta</h4><ol class="receta"><li>Escribí la matriz asociada (en canónicas, o la que te den: el rango no depende de las bases).</li><li>Compará \(n = \dim V\) con \(m = \dim W\): si \(n > m\) nunca es mono; si \(n < m\) nunca es epi; si \(n \neq m\) nunca es iso.</li><li>Cuadrada: calculá \(\det\) en función del parámetro. Iso \(\iff \det \neq 0\).</li><li>Rectangular: mono \(\iff\) rango \(= n\); epi \(\iff\) rango \(= m\). Mirá cuándo las columnas (o filas) se vuelven proporcionales.</li><li>Contestá exactamente lo que piden («sea» o «no sea»), con una frase de justificación.</li></ol>
+<h4>Resuelto paso a paso</h4><div class="ex" data-ex="11"><div class="src">Final julio 2026, ej. 6</div><p class="enun">\(T : \mathbb{R}^2 \to \mathbb{R}^3\) con \(A_{EE^{\prime}} = \begin{pmatrix}1&-1\\k&-2\\-3&3\end{pmatrix}\). Hallar los \(k\) para que \(T\) sea monomorfismo.</p>
+<div class="step"><b class="stt">Paso 1. Qué hace falta</b>Mono \(\iff \dim Nu = 0 \iff\) (teorema de la dimensión) \(\dim Im = 2 \iff\) rango\((A) = 2\): las dos columnas tienen que ser LI.</div>
+<div class="step"><b class="stt">Paso 2. Cuándo son proporcionales</b>Las filas 1 y 3 dicen que la columna 2 sería \(-1\) por la columna 1. En la fila 2 eso pide \(-2 = -k\), o sea \(k = 2\).</div>
+<div class="step"><b class="stt">Paso 3. Concluir</b>Si \(k = 2\): rango 1, no es mono. Si \(k \neq 2\): rango 2, <strong>es mono</strong>.</div>
+<div class="resfinal">\(T\) es monomorfismo si y solo si \(k \neq 2\).</div><div class="btns"><button class="pri next">Siguiente paso (1 de 3)</button><button class="all">Mostrar todo</button><button class="reset">Tapar</button></div></div>
+<h4>Para practicar solo</h4><ul class="prac">
+<li><div class="src">Final marzo 2026, ej. 4</div><div>\(T : P_2 \to \mathbb{R}^3\), \(T(ax^2 + bx + c) = (a + 2b + 2c,\ 2b - a,\ 2b + c)\). ¿Isomorfismo?</div><details><summary>Ver resultado</summary><div class="ans">Matriz con columnas \(T(x^2) = (1,-1,0)\), \(T(x) = (2,2,2)\), \(T(1) = (2,0,1)\): \(\det = 0\). No es isomorfismo.</div></details></li>
+<li><div class="src">Variante</div><div>\(T(X) = AX\) en \(\mathbb{R}^3\) con \(A = \begin{pmatrix}1&2&k\\0&k&1\\1&1&0\end{pmatrix}\). ¿Para qué \(k\) es isomorfismo?</div><details><summary>Ver resultado</summary><div class="ans">\(\det A = -(k-1)(k+1)\). Iso \(\iff k \neq \pm 1\).</div></details></li>
+<li><div class="src">Final mayo 2026, ej. 7a (V/F)</div><div>Si \(T : \mathbb{R}^4 \to \mathbb{R}^3\) tiene como base de la imagen la canónica de \(\mathbb{R}^3\), entonces es inyectiva.</div><details><summary>Ver resultado</summary><div class="ans">Falso: \(\dim Nu = 4 - 3 = 1 \neq 0\).</div></details></li>
+</ul>
+</section>
+<section class="tipo" id="tl-matriz" data-tipo="tl-matriz"><div class="tipo-head"><div><h3>Matriz asociada en bases no canónicas</h3><div class="tags"><span class="tag si">Sí o sí</span><span class="tag">13 de 21 finales · 7 de 8 en 2026</span></div></div><label class="domino"><input type="checkbox" data-k="tl-matriz"> Lo domino</label></div>
+<h4>Receta</h4><ol class="receta"><li>Leé los subíndices: \(A_{XY}\) <strong>recibe</strong> coordenadas en \(X\) y <strong>devuelve</strong> coordenadas en \(Y\).</li><li>\(C_{BE}\) tiene los vectores de \(B\) como <strong>columnas</strong>. Pasa de \(B\) a canónica.</li><li>De \(A_{EB}\) a \(A_{EE}\): \(A_{EE} = C_{BE}\,A_{EB}\) (no se invierte nada).</li><li>De \(A_{BE}\) a \(A_{EE}\): \(A_{EE} = A_{BE}\,C_{BE}^{-1}\).</li><li>Para usar una matriz con un vector: pasalo primero a la base de entrada; si el resultado sale en una base no canónica, recombinalo.</li><li>¿\(v \in Nu(T)\)? Pasá \(v\) a la base de entrada, multiplicá y fijate si da el vector 0 (en cualquier base de salida, el 0 tiene coordenadas 0).</li><li>Siempre verificá con un vector conocido.</li></ol>
+<h4>Resuelto paso a paso</h4><div class="ex" data-ex="12"><div class="src">Final agosto 2026, ej. 8.1</div><p class="enun">\(T : \mathbb{R}^2 \to \mathbb{R}^2\), \(B = \{(1,-1), (2,3)\}\), \(A_{EB} = \begin{pmatrix}3&1\\1&0\end{pmatrix}\) (entra en \(E\), sale en \(B\)). Hallar \(A_{EE}\).</p>
+<div class="step"><b class="stt">Paso 1. Qué significa cada columna</b>La columna 1 de \(A_{EB}\) es \((T(e_1))_B = (3, 1)\). La columna 2 es \((T(e_2))_B = (1, 0)\).</div>
+<div class="step"><b class="stt">Paso 2. Volver a canónica</b>\(T(e_1) = 3(1,-1) + 1(2,3) = (5, 0)\). \(T(e_2) = 1(1,-1) + 0(2,3) = (1, -1)\).</div>
+<div class="step"><b class="stt">Paso 3. Armar</b>\[A_{EE} = \begin{pmatrix}5&1\\0&-1\end{pmatrix}\]</div>
+<div class="step"><b class="stt">Paso 4. Con la fórmula (mismo resultado)</b>\[A_{EE} = C_{BE}A_{EB} = \begin{pmatrix}1&2\\-1&3\end{pmatrix}\begin{pmatrix}3&1\\1&0\end{pmatrix} = \begin{pmatrix}5&1\\0&-1\end{pmatrix}\]</div>
+<div class="resfinal">\(A_{EE} = \begin{pmatrix}5&1\\0&-1\end{pmatrix}\).</div><div class="btns"><button class="pri next">Siguiente paso (1 de 4)</button><button class="all">Mostrar todo</button><button class="reset">Tapar</button></div></div>
+<h4>Para practicar solo</h4><ul class="prac">
+<li><div class="src">Final febrero 2026, ej. 8</div><div>\(B = \{(-2,-1), (3,3)\}\), \(A_{EB} = \begin{pmatrix}3&1\\4&0\end{pmatrix}\). (a) \([T(2,-3)]_E\). (b) \(A_{EE}\).</div><details><summary>Ver resultado</summary><div class="ans">(a) \(A_{EB}(2,-3) = (3, 8)\) en \(B\): \(T(v) = 3(-2,-1) + 8(3,3) = (18, 21)\). (b) \(A_{EE} = \begin{pmatrix}6&-2\\9&-1\end{pmatrix}\); control: \(A_{EE}(2,-3) = (18,21)\). ✓</div></details></li>
+<li><div class="src">Final abril 2026, ej. 8</div><div>\(T : \mathbb{R}^3 \to \mathbb{R}^2\), \(B = \{(1,-2), (2,0)\}\), \(A_{E_3B} = \begin{pmatrix}2&-1&-3\\3&1&1\end{pmatrix}\). (a) \(A_{E_3E_2}\). (b) \([T(1,2,-1)]_{E_2}\).</div><details><summary>Ver resultado</summary><div class="ans">(a) \(C_{BE}A_{E_3B} = \begin{pmatrix}8&1&-1\\-4&2&6\end{pmatrix}\). (b) \((11, -6)\).</div></details></li>
+<li><div class="src">Final mayo 2026, ej. 5</div><div>\(B = \{(2,0,0), (0,-1,0), (0,0,1)\}\), \(A_{BE} = \begin{pmatrix}\alpha&-1&0\\3&-3\alpha&1\\0&0&2\end{pmatrix}\). (a) \(\alpha\) con \(\dim Nu = 1\). (b) Con \(\alpha = -1\), ¿\((-4,-2,0) \in Nu\)?</div><details><summary>Ver resultado</summary><div class="ans">(a) \(\det = 6(1 - \alpha^2)\): \(\alpha = \pm1\) (rango 2). (b) \((v)_B = (-2, 2, 0)\); \(A(v)_B = (0,0,0)\): sí está.</div></details></li>
+<li><div class="src">Final septiembre 2026, ej. 6</div><div>\(A_{BB^{\prime}} = \begin{pmatrix}-1&1&1\\0&2&0\end{pmatrix}\), \(B = \{(-1,2,0), (1,0,1), (0,1,0)\}\), \(B^{\prime} = \{(-1,1), (2,-1)\}\). Hallar \(k\) con \((1, 2k+1, 0) \in Nu(T)\).</div><details><summary>Ver resultado</summary><div class="ans">\((v)_B = (-1, 0, 2k+3)\); \(A(v)_B = (2k + 4, 0)\). \(k = -2\). (\(B^{\prime}\) no hace falta.)</div></details></li>
+<li><div class="src">Variante</div><div>\(B = \{(1,0), (1,2)\}\), \(A_{EB} = \begin{pmatrix}2&-1\\1&3\end{pmatrix}\). Hallar \(A_{EE}\) y \(T(1,1)\).</div><details><summary>Ver resultado</summary><div class="ans">\(A_{EE} = \begin{pmatrix}1&1\\0&2\end{pmatrix}\begin{pmatrix}2&-1\\1&3\end{pmatrix} = \begin{pmatrix}3&2\\2&6\end{pmatrix}\). \(T(1,1) = (5, 8)\).</div></details></li>
+<li><div class="src">Variante</div><div>\(B = \{(1,1), (1,2)\}\), \(A_{BE} = \begin{pmatrix}3&0\\1&2\end{pmatrix}\) (entra en \(B\), sale en \(E\)). Hallar \(A_{EE}\).</div><details><summary>Ver resultado</summary><div class="ans">\(A_{EE} = A_{BE}C_{BE}^{-1} = \begin{pmatrix}6&-3\\0&1\end{pmatrix}\). Control: \(A_{EE}(1,1) = (3,1)\) = columna 1 de \(A_{BE}\). ✓</div></details></li>
+</ul>
+<div class="errores"><b>Dónde se pierden puntos</b><ul><li>Multiplicar la matriz por el vector en canónica cuando la entrada es \(B\).</li><li>Dar \((T(v))_B\) como si fuera \(T(v)\).</li><li>Poner los vectores de la base como filas en \(C_{BE}\).</li></ul></div>
+</section>
+<h2 id="av">Autovalores y diagonalización</h2><p class="unit-intro">Está en los 21 finales y ocupa unos 2 de los 8 ejercicios: una diagonalización (común u ortogonal) y algo con semejanza, determinantes o un V/F.</p>
+<section class="tipo" id="av-diag" data-tipo="av-diag"><div class="tipo-head"><div><h3>Diagonalizar una matriz 2×2</h3><div class="tags"><span class="tag si">Sí o sí</span><span class="tag">8 de 8 finales de 2026 (común u ortogonal)</span></div></div><label class="domino"><input type="checkbox" data-k="av-diag"> Lo domino</label></div>
+<h4>Receta</h4><ol class="receta"><li>Polinomio característico: para una 2×2, \(\lambda^2 - (\operatorname{tr} A)\lambda + \det A = 0\). Raíces = autovalores.</li><li>Para cada \(\lambda\), resolvé \((A - \lambda I)v = 0\). En 2×2 las dos filas son proporcionales: usá una sola.</li><li>\(D\) = autovalores en la diagonal; \(P\) = autovectores como columnas, <strong>en el mismo orden</strong>.</li><li>Escribí \(A = PDP^{-1}\) con \(P^{-1} = \frac{1}{\det P}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}\).</li><li><strong>Ortogonal</strong> (\(A\) simétrica): los autovectores salen perpendiculares; dividilos por su norma. \(P\) es ortogonal y \(A = PDP^T\).</li><li>Control: \(A v_1 = \lambda_1 v_1\).</li></ol>
+<h4>Resuelto paso a paso</h4><div class="ex" data-ex="13"><div class="src">Final abril 2026, ej. 7</div><p class="enun">Exhibir una diagonalización ortogonal de la matriz simétrica \(A = \begin{pmatrix}-11&8\\8&1\end{pmatrix}\).</p>
+<div class="step"><b class="stt">Paso 1. Polinomio característico</b>\(\operatorname{tr} A = -10\), \(\det A = -11 - 64 = -75\). \[\lambda^2 + 10\lambda - 75 = 0 \;\Rightarrow\; \lambda_1 = 5,\ \lambda_2 = -15\]</div>
+<div class="step"><b class="stt">Paso 2. Autovector de 5</b>\(A - 5I = \begin{pmatrix}-16&8\\8&-4\end{pmatrix}\): \(-16x + 8y = 0\), \(y = 2x\). \(v_1 = (1, 2)\).</div>
+<div class="step"><b class="stt">Paso 3. Autovector de −15</b>\(A + 15I = \begin{pmatrix}4&8\\8&16\end{pmatrix}\): \(x = -2y\). \(v_2 = (-2, 1)\).</div>
+<div class="step"><b class="stt">Paso 4. Control de ortogonalidad</b>\(v_1 \cdot v_2 = -2 + 2 = 0\). ✓ (Siempre pasa en una simétrica.)</div>
+<div class="step"><b class="stt">Paso 5. Normalizar y armar</b>Ambos tienen norma \(\sqrt5\). \[P = \frac{1}{\sqrt5}\begin{pmatrix}1&-2\\2&1\end{pmatrix},\quad D = \begin{pmatrix}5&0\\0&-15\end{pmatrix},\quad A = PDP^T\]</div>
+<div class="resfinal">\(D = \operatorname{diag}(5, -15)\), \(P = \frac{1}{\sqrt5}\begin{pmatrix}1&-2\\2&1\end{pmatrix}\), \(A = PDP^T\).</div><div class="btns"><button class="pri next">Siguiente paso (1 de 5)</button><button class="all">Mostrar todo</button><button class="reset">Tapar</button></div></div>
+<h4>Para practicar solo</h4><ul class="prac">
+<li><div class="src">Final agosto 2026, ej. 7</div><div>Diagonalizar \(A = \begin{pmatrix}7&1\\3&5\end{pmatrix}\).</div><details><summary>Ver resultado</summary><div class="ans">\(\lambda^2 - 12\lambda + 32\): \(\lambda = 8, 4\). \(v_8 = (1,1)\), \(v_4 = (1,-3)\). \(P = \begin{pmatrix}1&1\\1&-3\end{pmatrix}\), \(D = \operatorname{diag}(8,4)\), \(P^{-1} = \frac14\begin{pmatrix}3&1\\1&-1\end{pmatrix}\).</div></details></li>
+<li><div class="src">Final junio 2026, ej. 7</div><div>Diagonalizar \(A = \begin{pmatrix}-1&8\\4&3\end{pmatrix}\).</div><details><summary>Ver resultado</summary><div class="ans">\(\lambda^2 - 2\lambda - 35\): \(\lambda = 7, -5\). \(v_7 = (1,1)\), \(v_{-5} = (-2,1)\). \(P = \begin{pmatrix}1&-2\\1&1\end{pmatrix}\), \(P^{-1} = \frac13\begin{pmatrix}1&2\\-1&1\end{pmatrix}\).</div></details></li>
+<li><div class="src">Final febrero 2026, ej. 7</div><div>Diagonalización ortogonal de \(A = \begin{pmatrix}-2&6\\6&7\end{pmatrix}\).</div><details><summary>Ver resultado</summary><div class="ans">\(\lambda = 10, -5\). \(v_{10} = (1,2)\), \(v_{-5} = (-2,1)\). \(P = \frac{1}{\sqrt5}\begin{pmatrix}1&-2\\2&1\end{pmatrix}\), \(D = \operatorname{diag}(10,-5)\).</div></details></li>
+<li><div class="src">Variante</div><div>Diagonalizar \(A = \begin{pmatrix}4&2\\1&3\end{pmatrix}\).</div><details><summary>Ver resultado</summary><div class="ans">\(\lambda = 5, 2\). \(v_5 = (2,1)\), \(v_2 = (-1,1)\).</div></details></li>
+<li><div class="src">Variante</div><div>Diagonalización ortogonal de \(A = \begin{pmatrix}2&2\\2&5\end{pmatrix}\).</div><details><summary>Ver resultado</summary><div class="ans">\(\lambda = 6, 1\). \(v_6 = (1,2)\), \(v_1 = (-2,1)\). \(P = \frac{1}{\sqrt5}\begin{pmatrix}1&-2\\2&1\end{pmatrix}\).</div></details></li>
+</ul>
+<div class="errores"><b>Dónde se pierden puntos</b><ul><li>Desordenar \(D\) respecto de \(P\).</li><li>En la diagonalización ortogonal, olvidarse de normalizar: sin normalizar, \(P\) no es ortogonal y \(P^{-1} \neq P^T\).</li></ul></div>
+</section>
+<section class="tipo" id="av-diag3" data-tipo="av-diag3"><div class="tipo-head"><div><h3>¿Es diagonalizable? (3×3, con parámetro) · diagonalización ortogonal 3×3</h3><div class="tags"><span class="tag si">Sí o sí</span><span class="tag">4 de 8 finales de 2026</span></div></div><label class="domino"><input type="checkbox" data-k="av-diag3"> Lo domino</label></div>
+<h4>Receta</h4><ol class="receta"><li>Hallá los autovalores. Si la matriz es triangular, son los de la diagonal.</li><li>Si los \(n\) autovalores son distintos: es diagonalizable, sin más cuentas.</li><li>Si hay uno repetido (multiplicidad algebraica \(MA\)), calculá \(MG = n - \operatorname{rango}(A - \lambda I)\).</li><li>Diagonalizable \(\iff MA = MG\) para cada autovalor.</li><li>3×3 simétrica: para el autovalor doble, Gram-Schmidt dentro de su autoespacio; después normalizás todo.</li></ol>
+<h4>Resuelto paso a paso</h4><div class="ex" data-ex="14"><div class="src">Final mayo 2026, ej. 8</div><p class="enun">\(A = \begin{pmatrix}1&-1&-1\\-1&1&-1\\2&2&k\end{pmatrix}\). (a) Probar que \(v = (1,-1,0)\) es autovector de autovalor 2. (b) ¿Es diagonalizable para \(k = 4\)?</p>
+<div class="step"><b class="stt">Paso 1. (a)</b>\(Av = (1 + 1,\ -1 - 1,\ 2 - 2) = (2, -2, 0) = 2v\). Vale para todo \(k\).</div>
+<div class="step"><b class="stt">Paso 2. (b) Autovalores</b>Con \(k = 4\), el polinomio característico es \(-(\lambda - 2)^3\): un solo autovalor, \(\lambda = 2\), con \(MA = 3\).</div>
+<div class="step"><b class="stt">Paso 3. (b) MG</b>\(A - 2I = \begin{pmatrix}-1&-1&-1\\-1&-1&-1\\2&2&2\end{pmatrix}\): las tres filas son proporcionales, rango 1. \(MG = 3 - 1 = 2\).</div>
+<div class="step"><b class="stt">Paso 4. (b) Concluir</b>\(MG = 2 \neq 3 = MA\): <strong>no es diagonalizable</strong>.</div>
+<div class="resfinal">(a) \(Av = 2v\). (b) No: \(MA(2) = 3\), \(MG(2) = 2\).</div><div class="btns"><button class="pri next">Siguiente paso (1 de 4)</button><button class="all">Mostrar todo</button><button class="reset">Tapar</button></div></div>
+<h4>Para practicar solo</h4><ul class="prac">
+<li><div class="src">Final julio 2026, ej. 7</div><div>\(A = \begin{pmatrix}k&-1&0\\-k&2&-k\\0&-1&k\end{pmatrix}\). ¿Diagonalizable para \(k = 0\) y \(k = 1\)?</div><details><summary>Ver resultado</summary><div class="ans">\(k = 0\): autovalores 0 (doble) y 2; \(A\) tiene rango 1, así que \(MG(0) = 2\): sí. \(k = 1\): autovalores 0, 1, 3 distintos: sí.</div></details></li>
+<li><div class="src">Final marzo 2026, ej. 5</div><div>\(A = \begin{pmatrix}-1&0&0\\2&2&0\\0&k&k-2\end{pmatrix}\). Para los \(k\) en que no es inversible, ¿es diagonalizable? Dar \(P\) y \(D\).</div><details><summary>Ver resultado</summary><div class="ans">\(\det = -2(k-2)\): \(k = 2\). Autovalores \(-1, 2, 0\), distintos: sí. \(P = \begin{pmatrix}-3&0&0\\2&1&0\\-4&1&1\end{pmatrix}\), \(D = \operatorname{diag}(-1, 2, 0)\).</div></details></li>
+<li><div class="src">Final septiembre 2026, ej. 7</div><div>Autovalores y diagonalización ortogonal de \(A = \begin{pmatrix}0&1&1\\1&0&1\\1&1&0\end{pmatrix}\).</div><details><summary>Ver resultado</summary><div class="ans">\(-(\lambda+1)^2(\lambda-2)\). \(E_{-1} = \operatorname{gen}\{(-1,1,0), (-1,0,1)\}\) → G-S → \((-1,-1,2)\). \(E_2 = \operatorname{gen}\{(1,1,1)\}\). \(Q\) con columnas \(\frac{1}{\sqrt2}(-1,1,0)\), \(\frac{1}{\sqrt6}(-1,-1,2)\), \(\frac{1}{\sqrt3}(1,1,1)\); \(D = \operatorname{diag}(-1,-1,2)\).</div></details></li>
+<li><div class="src">Variante</div><div>\(A = \begin{pmatrix}2&0&0\\k&2&0\\1&0&3\end{pmatrix}\). ¿Para qué \(k\) es diagonalizable?</div><details><summary>Ver resultado</summary><div class="ans">Autovalores 2 (doble) y 3. \(A - 2I = \begin{pmatrix}0&0&0\\k&0&0\\1&0&1\end{pmatrix}\): rango 1 si \(k = 0\) y 2 si \(k \neq 0\). Diagonalizable \(\iff k = 0\).</div></details></li>
+</ul>
+</section>
+<section class="tipo" id="av-semejanza" data-tipo="av-semejanza"><div class="tipo-head"><div><h3>Semejanza, ortogonales y determinantes (P^T A P)</h3><div class="tags"><span class="tag si">Sí o sí</span><span class="tag">3 de 8 finales de 2026</span></div></div><label class="domino"><input type="checkbox" data-k="av-semejanza"> Lo domino</label></div>
+<h4>Receta</h4><ol class="receta"><li>Si \(P\) es ortogonal, \(P^T = P^{-1}\). Entonces \(P^TAP = P^{-1}AP\) es <strong>semejante</strong> a \(A\).</li><li>Semejantes tienen el mismo determinante, la misma traza, el mismo polinomio característico y los mismos autovalores (no los mismos autovectores).</li><li>\(\det(M^{-1}) = 1/\det M\); \(\det(MN) = \det M \det N\); \(\det(P^T)\det(P) = 1\) si \(P\) es ortogonal.</li><li>Escribí cada propiedad que usás: la cátedra corrige la justificación.</li></ol>
+<h4>Resuelto paso a paso</h4><div class="ex" data-ex="15"><div class="src">Final junio 2026, ej. 6</div><p class="enun">Calcular \(\det B\) con \(B = (P^TAP)^{-1}\), \(A = \begin{pmatrix}4&-1\\1&3\end{pmatrix}\) y \(P\) ortogonal.</p>
+<div class="step"><b class="stt">Paso 1. Inversa</b>\(\det B = \dfrac{1}{\det(P^TAP)}\), porque \(\det(M^{-1}) = 1/\det M\).</div>
+<div class="step"><b class="stt">Paso 2. Producto</b>\(\det(P^TAP) = \det(P^T)\det(A)\det(P) = [\det(P^T)\det(P)]\det A\) (los determinantes son números y conmutan).</div>
+<div class="step"><b class="stt">Paso 3. Ortogonal</b>\(P^TP = I\), entonces \(\det(P^T)\det(P) = \det I = 1\). Queda \(\det(P^TAP) = \det A\).</div>
+<div class="step"><b class="stt">Paso 4. Cuenta</b>\(\det A = 12 + 1 = 13\). Entonces \(\det B = \frac{1}{13}\).</div>
+<div class="resfinal">\(\det B = \frac{1}{13}\).</div><div class="btns"><button class="pri next">Siguiente paso (1 de 4)</button><button class="all">Mostrar todo</button><button class="reset">Tapar</button></div></div>
+<h4>Para practicar solo</h4><ul class="prac">
+<li><div class="src">Final abril 2026, ej. 6</div><div>\(\det(P^TAP)\) con \(A = \operatorname{diag}(2, 3)\) y \(P\) ortogonal.</div><details><summary>Ver resultado</summary><div class="ans">\(\det A = 6\).</div></details></li>
+<li><div class="src">Final febrero 2026, ej. 6</div><div>Autovalores de \(B = P^TAP\), con \(A = \begin{pmatrix}1&2\\12&-1\end{pmatrix}\) y \(P\) ortogonal.</div><details><summary>Ver resultado</summary><div class="ans">\(B = P^{-1}AP\) es semejante a \(A\): mismos autovalores. \(\lambda^2 - 25 = 0\): \(\lambda = \pm 5\).</div></details></li>
+<li><div class="src">Variante</div><div>\(\det\big((P^TAP)^{-1}\big)\) y autovalores de \(P^TAP\), con \(A = \begin{pmatrix}3&1\\2&4\end{pmatrix}\), \(P\) ortogonal.</div><details><summary>Ver resultado</summary><div class="ans">\(\det A = 10\), así que \(\frac{1}{10}\). Autovalores de \(A\): 2 y 5.</div></details></li>
+</ul>
+</section>
+<section class="tipo" id="av-autovec" data-tipo="av-autovec"><div class="tipo-head"><div><h3>Matriz a partir de autovectores (reflexiones, A_E)</h3><div class="tags"><span class="tag imp">Importante</span><span class="tag">3 de 8 finales de 2026</span></div></div><label class="domino"><input type="checkbox" data-k="av-autovec"> Lo domino</label></div>
+<h4>Receta</h4><ol class="receta"><li>Si el enunciado dice \(T(v) = c\,v\), entonces \(v\) es autovector con autovalor \(c\). No hace falta calcular ningún polinomio.</li><li>Con una base de autovectores \(B\): \(A_B = D\) (diagonal con los autovalores).</li><li>\(A_E = PDP^{-1}\), con los autovectores como columnas de \(P\).</li><li>Autovalores 1 y −1 con autovectores perpendiculares: reflexión respecto de la recta del autovalor 1. Autovalores 1 y 0: proyección ortogonal.</li><li>Simétrica 3×3 con autovalores distintos: el autovector que falta es perpendicular a los otros dos (producto vectorial).</li></ol>
+<h4>Resuelto paso a paso</h4><div class="ex" data-ex="16"><div class="src">Final junio 2026, ej. 8</div><p class="enun">\(T(1,3) = (2,6)\) y \(T(-3,1) = (3,-1)\). (a) Matriz \(A_B\) en una base de autovectores. (b) \(A_E\).</p>
+<div class="step"><b class="stt">Paso 1. Reconocer autovectores</b>\((2,6) = 2(1,3)\): \(\lambda_1 = 2\). \((3,-1) = -1\cdot(-3,1)\): \(\lambda_2 = -1\).</div>
+<div class="step"><b class="stt">Paso 2. A_B</b>\(B = \{(1,3), (-3,1)\}\) (no proporcionales, es base). \(A_B = \begin{pmatrix}2&0\\0&-1\end{pmatrix}\).</div>
+<div class="step"><b class="stt">Paso 3. Armar P</b>\(P = \begin{pmatrix}1&-3\\3&1\end{pmatrix}\), \(\det P = 10\), \(P^{-1} = \frac{1}{10}\begin{pmatrix}1&3\\-3&1\end{pmatrix}\).</div>
+<div class="step"><b class="stt">Paso 4. Producto</b>\[A_E = PDP^{-1} = \frac{1}{10}\begin{pmatrix}-7&9\\9&17\end{pmatrix}\]</div>
+<div class="step"><b class="stt">Paso 5. Control</b>\(A_E(1,3) = \frac{1}{10}(-7 + 27,\ 9 + 51) = (2, 6)\). ✓</div>
+<div class="resfinal">\(A_B = \operatorname{diag}(2,-1)\); \(A_E = \frac{1}{10}\begin{pmatrix}-7&9\\9&17\end{pmatrix}\).</div><div class="btns"><button class="pri next">Siguiente paso (1 de 5)</button><button class="all">Mostrar todo</button><button class="reset">Tapar</button></div></div>
+<h4>Para practicar solo</h4><ul class="prac">
+<li><div class="src">Final agosto 2026, ej. 8.2</div><div>\(T(1,2) = (1,2)\), \(T(-2,1) = (2,-1)\). ¿Qué movimiento es? Dar \(A_B\).</div><details><summary>Ver resultado</summary><div class="ans">Autovalores 1 y −1, autovectores perpendiculares: <strong>reflexión respecto de \(y = 2x\)</strong>. \(A_B = \operatorname{diag}(1,-1)\); \(A_E = \frac15\begin{pmatrix}-3&4\\4&3\end{pmatrix}\).</div></details></li>
+<li><div class="src">Final marzo 2026, ej. 6</div><div>\(B\) simétrica 3×3 con \(\lambda = 1, -1, 2\); \(S(1) = \operatorname{gen}\{(0,0,1)\}\), \(S(-1) = \operatorname{gen}\{(1,1,0)/\sqrt2\}\). Base de \(S(2)\).</div><details><summary>Ver resultado</summary><div class="ans">Perpendicular a los dos: \(z = 0\) y \(x + y = 0\). \(S(2) = \operatorname{gen}\{(1,-1,0)\}\).</div></details></li>
+<li><div class="src">Variante</div><div>\(T(1,1) = (1,1)\), \(T(1,-1) = (0,0)\). ¿Qué es \(T\)? Dar \(A_E\).</div><details><summary>Ver resultado</summary><div class="ans">Autovalores 1 y 0 con autovectores perpendiculares: proyección ortogonal sobre \(y = x\). \(A_E = \frac12\begin{pmatrix}1&1\\1&1\end{pmatrix}\).</div></details></li>
+</ul>
+</section>
+<h2 id="demos">Demostraciones</h2><p class="lead">Son la mitad del examen (4 de los 8 problemas son teóricos) y siempre salen de esta lista. Escribí hipótesis, tesis y cada paso con su justificación. Escribila de memoria y recién después abrí la demostración para comparar.</p>
+<div class="demo"><h3>Nu(T) es subespacio de V</h3><div class="meta">abr, jul 2026 · 2025</div>
+<p class="ht"><strong>Hipótesis:</strong> \(T : V \to W\) lineal. <strong>Tesis:</strong> \(Nu(T) = \{v \in V : T(v) = 0_W\}\) es subespacio de \(V\).</p>
+<details><summary>Ver demostración</summary><ol><li>Por definición, \(Nu(T) \subseteq V\).</li><li>(i) \(T(0_V) = T(0\cdot 0_V) = 0\cdot T(0_V) = 0_W\). Entonces \(0_V \in Nu(T)\).</li><li>(ii) Sean \(v_1, v_2 \in Nu(T)\): \(T(v_1 + v_2) = T(v_1) + T(v_2) = 0_W + 0_W = 0_W\) (por linealidad). Entonces \(v_1 + v_2 \in Nu(T)\).</li><li>(iii) Sean \(v \in Nu(T)\), \(\alpha \in \mathbb{R}\): \(T(\alpha v) = \alpha T(v) = \alpha 0_W = 0_W\). Entonces \(\alpha v \in Nu(T)\).</li><li>Por (i), (ii) y (iii), \(Nu(T)\) es subespacio de \(V\). ∎</li></ol></details></div>
+<div class="demo"><h3>Im(T) es subespacio de W</h3><div class="meta">feb, jun 2026 · 2025</div>
+<p class="ht"><strong>Hipótesis:</strong> \(T : V \to W\) lineal. <strong>Tesis:</strong> \(Im(T)\) es subespacio de \(W\).</p>
+<details><summary>Ver demostración</summary><ol><li>Por definición, \(Im(T) \subseteq W\).</li><li>(i) \(T(0_V) = 0_W\), entonces \(0_W\) tiene preimagen y \(0_W \in Im(T)\).</li><li>(ii) Sean \(w_1, w_2 \in Im(T)\): existen \(v_1, v_2 \in V\) con \(T(v_i) = w_i\). Como \(v_1 + v_2 \in V\) y \(T(v_1 + v_2) = w_1 + w_2\), \(w_1 + w_2 \in Im(T)\).</li><li>(iii) Sean \(w \in Im(T)\), \(\alpha \in \mathbb{R}\): existe \(v\) con \(T(v) = w\). Como \(\alpha v \in V\) y \(T(\alpha v) = \alpha w\), \(\alpha w \in Im(T)\). ∎</li></ol></details></div>
+<div class="demo"><h3>La intersección de dos subespacios es subespacio</h3><div class="meta">may 2026</div>
+<p class="ht"><strong>Hipótesis:</strong> \(S\) y \(W\) subespacios de \(V\). <strong>Tesis:</strong> \(S \cap W\) es subespacio de \(V\).</p>
+<details><summary>Ver demostración</summary><ol><li>(i) \(0 \in S\) y \(0 \in W\) (son subespacios), entonces \(0 \in S \cap W\).</li><li>(ii) Sean \(u, v \in S \cap W\). Como \(u, v \in S\) y \(S\) es subespacio, \(u + v \in S\). Igual, \(u + v \in W\). Entonces \(u + v \in S \cap W\).</li><li>(iii) Sean \(v \in S \cap W\), \(\alpha \in \mathbb{R}\). \(\alpha v \in S\) y \(\alpha v \in W\), entonces \(\alpha v \in S \cap W\). ∎</li><li>Nota: la <strong>unión</strong> en general no es subespacio (ver las triangulares en «¿Es subespacio?»).</li></ol></details></div>
+<div class="demo"><h3>Matrices semejantes tienen los mismos autovalores</h3><div class="meta">abr, ago 2026</div>
+<p class="ht"><strong>Hipótesis:</strong> \(B = P^{-1}AP\) con \(P\) inversible. <strong>Tesis:</strong> \(A\) y \(B\) tienen el mismo polinomio característico (y por lo tanto los mismos autovalores).</p>
+<details><summary>Ver demostración</summary><ol><li>\(B - \lambda I = P^{-1}AP - \lambda P^{-1}IP = P^{-1}(A - \lambda I)P\), porque \(P^{-1}IP = I\).</li><li>\(\det(B - \lambda I) = \det(P^{-1})\det(A - \lambda I)\det(P)\) (det del producto).</li><li>\(\det(P^{-1})\det(P) = \det(P^{-1}P) = \det I = 1\).</li><li>Entonces \(\det(B - \lambda I) = \det(A - \lambda I)\): mismo polinomio característico, mismas raíces. ∎</li></ol></details></div>
+<div class="demo"><h3>Matrices semejantes tienen el mismo determinante</h3><div class="meta">feb 2026</div>
+<p class="ht"><strong>Hipótesis:</strong> \(B = P^{-1}AP\). <strong>Tesis:</strong> \(\det B = \det A\).</p>
+<details><summary>Ver demostración</summary><ol><li>\(\det B = \det(P^{-1})\det(A)\det(P)\).</li><li>Los determinantes son números: reordeno, \(\det(P^{-1})\det(P)\det(A)\).</li><li>\(\det(P^{-1})\det(P) = \det(I) = 1\). Entonces \(\det B = \det A\). ∎</li></ol></details></div>
+<div class="demo"><h3>V/F: semejantes tienen los mismos autovectores</h3><div class="meta">jun 2026</div>
+<p class="ht">Falso: se da un contraejemplo.</p>
+<details><summary>Ver demostración</summary><ol><li>\(A = \begin{pmatrix}1&0\\0&2\end{pmatrix}\): \(v = (0,1)\) es autovector de \(\lambda = 2\).</li><li>\(P = \begin{pmatrix}1&1\\0&1\end{pmatrix}\), \(B = P^{-1}AP = \begin{pmatrix}1&-1\\0&2\end{pmatrix}\).</li><li>\(Bv = (-1, 2)\), que no es múltiplo de \((0,1)\): \(v\) no es autovector de \(B\). ∎</li></ol></details></div>
+<div class="demo"><h3>El determinante de una matriz ortogonal vale 1 o −1</h3><div class="meta">may 2026</div>
+<p class="ht"><strong>Hipótesis:</strong> \(P\) ortogonal: \(P^TP = I\). <strong>Tesis:</strong> \(\det P = \pm 1\).</p>
+<details><summary>Ver demostración</summary><ol><li>Aplico det a \(P^TP = I\): \(\det(P^T)\det(P) = 1\).</li><li>\(\det(P^T) = \det P\), entonces \((\det P)^2 = 1\).</li><li>Por lo tanto \(\det P = 1\) o \(\det P = -1\). ∎</li></ol></details></div>
+<div class="demo"><h3>Todo conjunto ortonormal es LI</h3><div class="meta">mar, sep 2026</div>
+<p class="ht"><strong>Hipótesis:</strong> \(\{v_1, \dots, v_k\}\) ortonormal: \(\langle v_i, v_j\rangle = 0\) si \(i \neq j\) y \(\langle v_i, v_i\rangle = 1\). <strong>Tesis:</strong> Es linealmente independiente.</p>
+<details><summary>Ver demostración</summary><ol><li>Sea \(c_1v_1 + \dots + c_kv_k = 0\).</li><li>Hago producto interior con un \(v_i\) cualquiera: \(\langle c_1v_1 + \dots + c_kv_k, v_i\rangle = \langle 0, v_i\rangle = 0\).</li><li>Por linealidad: \(c_1\langle v_1, v_i\rangle + \dots + c_k\langle v_k, v_i\rangle = 0\).</li><li>Todos los términos con índice distinto de \(i\) valen 0, y \(\langle v_i, v_i\rangle = 1\). Queda \(c_i = 0\).</li><li>Como \(i\) era cualquiera, \(c_1 = \dots = c_k = 0\): el conjunto es LI. ∎</li></ol></details></div>
+<div class="demo"><h3>T inyectiva ⇔ Nu(T) = {0}</h3><div class="meta">2024 · 2025</div>
+<p class="ht"><strong>Hipótesis:</strong> \(T : V \to W\) lineal. <strong>Tesis:</strong> \(T\) inyectiva \(\iff Nu(T) = \{0_V\}\).</p>
+<details><summary>Ver demostración</summary><ol><li>(⇒) \(0_V \in Nu(T)\) siempre. Si \(v \in Nu(T)\): \(T(v) = 0_W = T(0_V)\) y por inyectividad \(v = 0_V\). Entonces \(Nu(T) = \{0_V\}\).</li><li>(⇐) Si \(T(v_1) = T(v_2)\), por linealidad \(T(v_1 - v_2) = 0_W\), entonces \(v_1 - v_2 \in Nu(T) = \{0_V\}\) y \(v_1 = v_2\). ∎</li></ol></details></div>
+<div class="demo"><h3>λ es autovalor ⇔ det(A − λI) = 0</h3><div class="meta">may, jul 2026 (como V/F)</div>
+<p class="ht"><strong>Hipótesis:</strong> \(A \in M_n\). <strong>Tesis:</strong> \(\lambda\) autovalor \(\iff \det(A - \lambda I) = 0\).</p>
+<details><summary>Ver demostración</summary><ol><li>\(\lambda\) es autovalor \(\iff\) existe \(v \neq 0\) con \(Av = \lambda v \iff (A - \lambda I)v = 0\) tiene solución no trivial.</li><li>Un sistema homogéneo cuadrado tiene solución no trivial \(\iff\) su matriz no es inversible \(\iff \det(A - \lambda I) = 0\). ∎</li><li>Consecuencia: 0 es autovalor \(\iff \det A = 0\). Por eso «inversible ⇒ 0 es autovalor» es <strong>falso</strong>.</li></ol></details></div>
+<h2 id="vf">Verdadero o falso</h2><p class="lead">Aparecen como ejercicio 7 u 8 con dos afirmaciones. La justificación vale más que la respuesta: si es verdadero, una demostración corta; si es falso, un contraejemplo o el teorema que lo contradice.</p>
+<div class="vf">Si \(T : V \to V\) tiene \(\dim Nu(T) > 1\), entonces \(T\) es isomorfismo. (sep 2026)<details><summary>Ver respuesta</summary><div class="ans"><strong>Falso.</strong> \(Nu(T) \neq \{0\}\): no es inyectiva.</div></details></div>
+<div class="vf">Si \(A\) es inversible, \(\lambda = 0\) es autovalor de \(A\). (jul 2026)<details><summary>Ver respuesta</summary><div class="ans"><strong>Falso.</strong> 0 es autovalor \(\iff \det A = 0\), y \(A\) inversible tiene \(\det \neq 0\).</div></details></div>
+<div class="vf">\(\lambda\) autovalor de \(A \Rightarrow (A - \lambda I)X = 0\) admite solo la trivial. (may 2026)<details><summary>Ver respuesta</summary><div class="ans"><strong>Falso.</strong> Es al revés: tiene que tener soluciones no triviales (los autovectores).</div></details></div>
+<div class="vf">\(S = \{x = z,\ y = t\}\) y \(T = \operatorname{gen}\{(1,0,1,0), (0,0,0,1)\}\): \(\dim(S \cap T) = 2\). (jul 2026)<details><summary>Ver respuesta</summary><div class="ans"><strong>Falso.</strong> Un vector de \(T\) es \((\alpha, 0, \alpha, \beta)\); para estar en \(S\), \(\beta = 0\). \(S \cap T = \operatorname{gen}\{(1,0,1,0)\}\), dim 1.</div></details></div>
+<div class="vf">Si \(A \in M_{3\times2}\) es matriz de una TL con núcleo \(\{0\}\), el rango de \(A\) es 2. (mar 2026)<details><summary>Ver respuesta</summary><div class="ans"><strong>Verdadero.</strong> \(T : \mathbb{R}^2 \to \mathbb{R}^3\); \(2 = 0 + \dim Im\), y \(\dim Im = \) rango.</div></details></div>
+<div class="vf">Si \(T : \mathbb{R}^4 \to \mathbb{R}^3\) tiene imagen \(\mathbb{R}^3\), es inyectiva. (may 2026)<details><summary>Ver respuesta</summary><div class="ans"><strong>Falso.</strong> \(\dim Nu = 4 - 3 = 1\).</div></details></div>
+<div class="vf">Si \(A\) y \(B\) son semejantes, tienen la misma traza.<details><summary>Ver respuesta</summary><div class="ans"><strong>Verdadero.</strong> Tienen el mismo polinomio característico, y la traza es (salvo signo) uno de sus coeficientes.</div></details></div>
+<div class="vf">Si \(A\) es 3×3 y tiene 3 autovalores distintos, es diagonalizable.<details><summary>Ver respuesta</summary><div class="ans"><strong>Verdadero.</strong> Autovectores de autovalores distintos son LI: hay 3 LI.</div></details></div>
+<div class="vf">Toda matriz simétrica real es diagonalizable.<details><summary>Ver respuesta</summary><div class="ans"><strong>Verdadero.</strong> Teorema espectral: es diagonalizable ortogonalmente.</div></details></div>
+<div class="vf">La unión de dos subespacios es subespacio.<details><summary>Ver respuesta</summary><div class="ans"><strong>Falso.</strong> Contraejemplo: los ejes \(x\) e \(y\) de \(\mathbb{R}^2\): \((1,0) + (0,1) = (1,1)\) no está en la unión.</div></details></div>
+<h2 id="simulacros">Simulacros</h2><p class="lead">Dos finales completos con la estructura de 2026, todos los ejercicios nuevos (no están en ningún final anterior). Poné el cronómetro, resolvé en papel con todo justificado y recién al terminar abrí los resultados.</p>
+<section class="sim" data-sim="0"><h3>Simulacro 1</h3><div class="timer"><span class="t">00:00:00</span><button class="pri start">Empezar</button><button class="stop">Pausar</button><button class="treset">Reiniciar</button></div><ol class="simlist">
+<li>Escribir en forma canónica y graficar señalando los puntos notables: \(x^2 + 4y^2 - 4x + 24y + 24 = 0\).<details><summary>Ver resultado</summary><div class="ans">\(\frac{(x-2)^2}{16} + \frac{(y+3)^2}{4} = 1\). Elipse horizontal, centro \((2,-3)\), \(a = 4\), \(b = 2\), \(c = 2\sqrt3\). Vértices \((-2,-3)\) y \((6,-3)\); covértices \((2,-1)\) y \((2,-5)\); focos \((2\pm2\sqrt3, -3)\).</div></details></li>
+<li>Dada \(T : V \to W\) lineal, demostrar que \(Nu(T)\) es subespacio de \(V\).<details><summary>Ver resultado</summary><div class="ans">Ver la demostración en la sección de demostraciones.</div></details></li>
+<li>Calcular la proyección ortogonal de \(v = (1, 2, 3)\) sobre el núcleo de \(T(x,y,z) = (x - y + 2z,\ 2x - 2y + 4z)\).<details><summary>Ver resultado</summary><div class="ans">\(Nu = \{x - y + 2z = 0\}\), normal \((1,-1,2)\). \(P(v) = \left(\frac16, \frac{17}{6}, \frac43\right)\).</div></details></li>
+<li>\(T : P_2 \to \mathbb{R}^2\), \(T(ax^2 + bx + c) = (a + b,\ b - c)\). Bases de \(Nu(T)\) e \(Im(T)\).<details><summary>Ver resultado</summary><div class="ans">\(a = -b\), \(c = b\): \(Nu = \operatorname{gen}\{-x^2 + x + 1\}\). \(Im = \mathbb{R}^2\). Control \(1 + 2 = 3\).</div></details></li>
+<li>\(\{u, v, w\}\) es base de \(V\). Probar que \(C = \{u + v,\ v + w,\ u + w\}\) es base y hallar \((x)_C\) para \(x = 2u + 3v + w\).<details><summary>Ver resultado</summary><div class="ans">Determinante 2 ≠ 0: base. \((x)_C = (2, 1, 0)\).</div></details></li>
+<li>Demostrar que dos matrices semejantes tienen el mismo determinante.<details><summary>Ver resultado</summary><div class="ans">Ver la demostración en la sección de demostraciones.</div></details></li>
+<li>Exhibir una diagonalización de \(A = \begin{pmatrix}5&4\\1&2\end{pmatrix}\).<details><summary>Ver resultado</summary><div class="ans">\(\lambda = 6\) con \((4,1)\); \(\lambda = 1\) con \((-1,1)\). \(P = \begin{pmatrix}4&-1\\1&1\end{pmatrix}\), \(D = \operatorname{diag}(6, 1)\), \(P^{-1} = \frac15\begin{pmatrix}1&1\\-1&4\end{pmatrix}\).</div></details></li>
+<li>\(T : \mathbb{R}^2 \to \mathbb{R}^2\), \(B = \{(2,1), (1,1)\}\), \(A_{EB} = \begin{pmatrix}1&2\\0&-1\end{pmatrix}\). Hallar \(A_{EE}\).<details><summary>Ver resultado</summary><div class="ans">\(A_{EE} = C_{BE}A_{EB} = \begin{pmatrix}2&1\\1&1\end{pmatrix}\begin{pmatrix}1&2\\0&-1\end{pmatrix} = \begin{pmatrix}2&3\\1&1\end{pmatrix}\).</div></details></li>
+</ol></section>
+<section class="sim" data-sim="1"><h3>Simulacro 2</h3><div class="timer"><span class="t">00:00:00</span><button class="pri start">Empezar</button><button class="stop">Pausar</button><button class="treset">Reiniciar</button></div><ol class="simlist">
+<li>Escribir en forma canónica y graficar: \(9y^2 - 4x^2 + 18y + 16x - 43 = 0\).<details><summary>Ver resultado</summary><div class="ans">\(\frac{(y+1)^2}{4} - \frac{(x-2)^2}{9} = 1\). Hipérbola vertical, centro \((2,-1)\), \(a = 2\), \(b = 3\), \(c = \sqrt{13}\). Vértices \((2,1)\) y \((2,-3)\); focos \((2, -1\pm\sqrt{13})\); asíntotas \(y + 1 = \pm\frac23(x - 2)\).</div></details></li>
+<li>Demostrar que la intersección de dos subespacios de \(V\) es un subespacio de \(V\).<details><summary>Ver resultado</summary><div class="ans">Ver la demostración en la sección de demostraciones.</div></details></li>
+<li>Calcular la proyección ortogonal de \(v = (2, 0, 1)\) sobre la imagen de \(T(x, y) = (x + y,\ x,\ y)\).<details><summary>Ver resultado</summary><div class="ans">Base \(\{(1,1,0), (1,0,1)\}\). \(P(v) = \left(\frac53, \frac13, \frac43\right)\).</div></details></li>
+<li>Hallar la expresión analítica de \(T : \mathbb{R}^2 \to \mathbb{R}^3\) con \(T(1,1) = (1,0,2)\) y \(T(1,-1) = (3,2,0)\).<details><summary>Ver resultado</summary><div class="ans">\(T(1,0) = (2,1,1)\), \(T(0,1) = (-1,-1,1)\). \(T(x,y) = (2x - y,\ x - y,\ x + y)\).</div></details></li>
+<li>\(T(X) = AX\) en \(\mathbb{R}^3\) con \(A = \begin{pmatrix}1&2&k\\0&k&1\\1&1&0\end{pmatrix}\). ¿Para qué \(k\) es isomorfismo?<details><summary>Ver resultado</summary><div class="ans">\(\det A = -(k-1)(k+1)\): iso \(\iff k \neq \pm1\).</div></details></li>
+<li>Calcular \(\det\big((P^TAP)^{-1}\big)\) y los autovalores de \(P^TAP\), con \(A = \begin{pmatrix}3&1\\2&4\end{pmatrix}\) y \(P\) ortogonal.<details><summary>Ver resultado</summary><div class="ans">\(\frac{1}{10}\); autovalores 2 y 5.</div></details></li>
+<li>Exhibir una diagonalización ortogonal de \(A = \begin{pmatrix}3&4\\4&-3\end{pmatrix}\).<details><summary>Ver resultado</summary><div class="ans">\(\lambda = 5\) con \((2,1)\); \(\lambda = -5\) con \((-1,2)\). \(P = \frac{1}{\sqrt5}\begin{pmatrix}2&-1\\1&2\end{pmatrix}\), \(D = \operatorname{diag}(5,-5)\).</div></details></li>
+<li>\(T(1,-1) = (4,-4)\) y \(T(1,1) = (0,0)\). Dar \(A_B\) en una base de autovectores y \(A_E\).<details><summary>Ver resultado</summary><div class="ans">\(\lambda = 4\) con \((1,-1)\), \(\lambda = 0\) con \((1,1)\). \(A_B = \operatorname{diag}(4, 0)\); \(A_E = \begin{pmatrix}2&-2\\-2&2\end{pmatrix}\).</div></details></li>
+</ol></section>
+<footer>Práctica para el final de AGA. Enunciados de los finales de 2024 a 2026 (algunos reformulados) y variantes nuevas; todas las cuentas verificadas. <a href="./">Volver a AGA</a></footer>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {delimiters:[{left:"\\[",right:"\\]",display:true},{left:"\\(",right:"\\)",display:false}], throwOnError:false});
+  }
+  // pasos
+  document.querySelectorAll(".ex").forEach(function (ex) {
+    var steps = ex.querySelectorAll(".step"), res = ex.querySelector(".resfinal"), next = ex.querySelector(".next"), n = 0;
+    function upd() {
+      steps.forEach(function (s, i) { s.classList.toggle("show", i < n); });
+      res.classList.toggle("show", n >= steps.length);
+      if (n >= steps.length) { next.textContent = "Listo"; next.disabled = true; }
+      else { next.textContent = "Siguiente paso (" + (n + 1) + " de " + steps.length + ")"; next.disabled = false; }
+    }
+    next.onclick = function () { n++; upd(); };
+    ex.querySelector(".all").onclick = function () { n = steps.length; upd(); };
+    ex.querySelector(".reset").onclick = function () { n = 0; upd(); };
+    upd();
+  });
+  // progreso
+  var KEY = "aga-practica-domino", st = {};
+  try { st = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+  var boxes = document.querySelectorAll("label.domino input");
+  function prog() {
+    var c = 0;
+    boxes.forEach(function (b) { var on = !!st[b.dataset.k]; b.checked = on; b.closest(".tipo").classList.toggle("done", on); if (on) c++; });
+    document.getElementById("progtxt").textContent = c + " de " + boxes.length + " tipos marcados como «Lo domino»";
+    document.getElementById("progfill").style.width = (100 * c / boxes.length) + "%";
+  }
+  boxes.forEach(function (b) { b.onchange = function () { st[b.dataset.k] = b.checked; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} prog(); }; });
+  prog();
+  // cronómetros
+  document.querySelectorAll(".sim").forEach(function (s) {
+    var t = s.querySelector(".t"), acc = 0, t0 = null, iv = null;
+    function fmt(ms) { var x = Math.floor(ms / 1000), h = Math.floor(x / 3600), m = Math.floor(x / 60) % 60, se = x % 60; return [h, m, se].map(function (v) { return String(v).padStart(2, "0"); }).join(":"); }
+    function tick() { t.textContent = fmt(acc + (t0 ? Date.now() - t0 : 0)); }
+    s.querySelector(".start").onclick = function () { if (!t0) { t0 = Date.now(); iv = setInterval(tick, 500); } };
+    s.querySelector(".stop").onclick = function () { if (t0) { acc += Date.now() - t0; t0 = null; clearInterval(iv); tick(); } };
+    s.querySelector(".treset").onclick = function () { acc = 0; t0 = null; clearInterval(iv); tick(); };
+  });
+});
+</script>
+</body>
+</html>
