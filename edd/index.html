@@ -232,6 +232,34 @@ svg.graph{display:block;margin:0 auto;max-width:100%;height:auto}
 .rich{display:grid;gap:8px;min-width:0}
 .refs{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 a.pill{text-decoration:none}
+/* Qué saber */
+.sb-prog{display:grid;gap:10px}
+.sb-bar{display:block;height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.sb-bar>span{display:block;height:100%;background:var(--ok);border-radius:999px;transition:width .3s}
+.sb-bar.sm{height:6px}
+.sb-gbars{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 16px}
+.sb-gb{display:grid;grid-template-columns:minmax(0,1fr) 70px auto;gap:8px;align-items:center;color:var(--ink);text-decoration:none;font-size:.88rem}
+.sb-gb span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-gb:hover span:first-child{color:var(--accent)}
+.sb-ghead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.sb-ghead>div{flex:1 1 280px}
+.sb-list{display:grid;gap:8px}
+.sb-item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:grid;gap:12px;min-width:0}
+.sb-item.done{border-color:var(--ok)}
+.sb-item.done .sb-txt>p{color:var(--muted)}
+.sb-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start}
+.sb-chk input{width:20px;height:20px;margin-top:4px;accent-color:var(--ok);cursor:pointer}
+.sb-txt>p{margin:0}
+.sb-meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-items:center}
+.sb-meta a.pill[data-tab]{color:var(--muted)}
+.sb-box{display:grid;gap:10px;min-width:0}
+#sb-mixbox{display:grid;gap:10px;min-width:0}
+.sb-mixhead{background:var(--accent-soft);border-radius:10px;padding:10px 14px}
+.sb-mixhead p{margin:4px 0 0}
+.q-card .treebox,.q-card .gbox,.q-fb .treebox{margin-top:10px}
+.fc-ans{display:grid;gap:10px}
+.q-body textarea.ta{margin-top:10px}
+@media (max-width:560px){.sb-row{grid-template-columns:auto minmax(0,1fr)}.sb-row .sb-go{grid-column:2;justify-self:start}}
 
 </style></head><body>
 <div class="topbar">
@@ -239,10 +267,11 @@ a.pill{text-decoration:none}
     <div class="eyebrow">UNNOBA · Estructura de Datos</div>
     <h1>Guía para el final de Estructura de Datos</h1>
     <div class="when"><span id="mesa">Mesa de final · fecha a confirmar</span><span class="count" id="countdown"></span></div>
-    <p class="prose muted">Teoría ordenada por lo que más se repite en 8 finales distintos (79 preguntas), simuladores de AVL, hash y grafos, generador de T(n), cómo elegir la estructura en los casos, quizzes, los finales y los TPs resueltos y un simulacro. Lo que tildes como dominado queda guardado en este navegador.</p>
+    <p class="prose muted">Una lista de todo lo que hay que saber hacer, con práctica por punto, teoría ordenada por lo que más se repite en 8 finales distintos (79 preguntas), simuladores de AVL, hash y grafos, generador de T(n), cómo elegir la estructura en los casos, quizzes, los finales y los TPs resueltos y un simulacro. Lo que tildes como dominado queda guardado en este navegador.</p>
   </header>
   <div class="tabs" role="tablist" aria-label="Secciones de la guía">
-    <button class="tab" role="tab" id="tab-teoria" aria-controls="teoria" aria-selected="true">Teoría<span class="n">conceptos</span></button>
+    <button class="tab" role="tab" id="tab-saber" aria-controls="saber" aria-selected="true">Qué saber<span class="n">checklist</span></button>
+    <button class="tab" role="tab" id="tab-teoria" aria-controls="teoria" aria-selected="false">Teoría<span class="n">conceptos</span></button>
     <button class="tab" role="tab" id="tab-casos" aria-controls="casos" aria-selected="false">Casos<span class="n">¿qué estructura?</span></button>
     <button class="tab" role="tab" id="tab-complejidad" aria-controls="complejidad" aria-selected="false">Complejidad<span class="n">generador</span></button>
     <button class="tab" role="tab" id="tab-arboles" aria-controls="arboles" aria-selected="false">Árboles<span class="n">ABB y AVL</span></button>
@@ -254,7 +283,8 @@ a.pill{text-decoration:none}
     <button class="tab" role="tab" id="tab-simulacro" aria-controls="simulacro" aria-selected="false">Simulacro<span class="n">nuevo</span></button>
   </div>
 </div>
-<div class="panel" id="teoria" role="tabpanel" aria-labelledby="tab-teoria"></div>
+<div class="panel" id="saber" role="tabpanel" aria-labelledby="tab-saber"></div>
+<div class="panel" id="teoria" role="tabpanel" aria-labelledby="tab-teoria" hidden></div>
 <div class="panel" id="casos" role="tabpanel" aria-labelledby="tab-casos" hidden></div>
 <div class="panel" id="complejidad" role="tabpanel" aria-labelledby="tab-complejidad" hidden></div>
 <div class="panel" id="arboles" role="tabpanel" aria-labelledby="tab-arboles" hidden></div>
@@ -1579,6 +1609,149 @@ DATA.quiz = [
  { t:'Casos', q:'Un sistema de reservas debe insertar y buscar turnos ordenados por fecha:', o:['AVL', 'Pila', 'Hash', 'Cola'], a:[0], e:'Mantiene el orden y garantiza O(log n).' }
 ];
 
+/* content5.js — "Qué saber": lista de lo que hay que saber hacer para el final, con práctica por punto.
+   Cada punto tiene:
+     id   identificador (se guarda el progreso con él)
+     s    lo que hay que saber hacer
+     ref  tarjetas de teoría relacionadas
+     tab  pestaña con un simulador o material relacionado (opcional)
+     p    formas de practicar; en cada práctica se elige una al azar:
+          'g:nombre'   pregunta generada con datos nuevos (ver PRACT en app.js)
+          'qz:Tema'    pregunta del banco de quizzes de ese tema
+          'cs:Título'  caso de "¿qué estructura usaría?"
+          'rec:i'      función recursiva i del simulacro (REC_EX)
+          {q, a}       pregunta para responder de memoria y comparar con la respuesta modelo */
+DATA.saber = [
+{ id:'casos', t:'Preguntas de caso: ¿qué estructura usaría?', prio:'alta', freq:'8 de 8 finales · 20 preguntas, un cuarto del examen', items:[
+  { id:'cs-elegir', s:'Saber elegir una estructura a partir de las operaciones que piden (buscar, insertar, eliminar, listar ordenado, procesar por orden de llegada) y justificarla con el costo de cada operación.', tab:'casos',
+    p:['cs:*', 'cs:*', 'qz:Casos'] },
+  { id:'cs-descartar', s:'Saber descartar las otras opciones y explicar por qué no sirven.', tab:'casos',
+    p:['g:casoNo', 'g:casoNo'] },
+  { id:'cs-pila', s:'Saber reconocer cuándo el problema pide una pila (deshacer, invertir, último en entrar primero en salir) y que deshacer + rehacer se hace con dos pilas.', ref:['pila'],
+    p:['cs:Deshacer y rehacer', 'cs:Deshacer en un editor', 'g:undo', 'g:undo', 'g:pila'] },
+  { id:'cs-cola', s:'Saber reconocer cuándo el problema pide una cola (mensajes, impresiones o turnos por orden de llegada).', ref:['cola'],
+    p:['cs:Cola de impresión', 'cs:Mensajería instantánea', 'g:cola'] },
+  { id:'cs-hash-orden', s:'Saber cuándo alcanza con una tabla hash (solo buscar por código) y cuándo no, porque además piden un listado ordenado: AVL si está en memoria, B+ si está en disco.', ref:['hash-ej', 'avl-abb', 'b-var'],
+    p:['cs:Inventario por código', 'cs:Catálogo en memoria con listado ordenado', 'cs:El mismo catálogo, pero en disco', 'cs:Gestor de usuarios por DNI'] },
+  { id:'cs-disco', s:'Saber distinguir si el problema está en memoria o en disco y qué cambia en la elección (en disco manda la cantidad de accesos: árbol B o B+).', ref:['arbol-b'],
+    p:['cs:Base de datos en disco', 'cs:Registros de estudiantes en disco', 'cs:El mismo catálogo, pero en disco'] }
+]},
+{ id:'complejidad', t:'Complejidad', prio:'alta', freq:'8 de 8 finales · T(n) explícito en 4', items:[
+  { id:'x-eficiencia', s:'Saber qué es la eficiencia de un algoritmo y qué es un "paso".', ref:['eficiencia'],
+    p:[{ q:'¿Qué se entiende por eficiencia de un algoritmo? ¿Qué es un paso al calcular T(n)?', a:'La eficiencia es la cantidad de recursos (tiempo y memoria) que usa el algoritmo en función del tamaño <i>n</i> de la entrada. El costo temporal se mide con <b>T(n)</b>, la cantidad de pasos, donde un <b>paso</b> es una operación cuyo tiempo no depende de <i>n</i>: una asignación, una comparación, una operación aritmética o el acceso a un elemento.' }] },
+  { id:'x-teorico', s:'Saber por qué el análisis teórico es más útil que medir el tiempo en una computadora.', ref:['emp-teo'],
+    p:[{ q:'¿Por qué el análisis de complejidad resulta más útil que medir el tiempo de ejecución de un programa en una computadora determinada? (Julio 2026)', a:'Porque el tiempo medido depende de la máquina, del lenguaje, del compilador y de la carga del sistema: el mismo algoritmo da tiempos distintos en otra computadora. El análisis teórico cuenta pasos en función de <i>n</i>, así que <b>no depende del hardware</b>, <b>no hace falta implementar</b> el algoritmo, permite <b>comparar</b> dos algoritmos de forma justa y <b>predecir</b> cómo crece el tiempo cuando <i>n</i> es grande. Lo empírico, en cambio, solo vale para los casos que se probaron.' }] },
+  { id:'x-ordenes', s:'Saber qué significan O(1), O(log n), O(n), O(n log n), O(n²) y O(2ⁿ), y ordenarlos de menor a mayor.', ref:['bigo'], tab:'complejidad',
+    p:['g:ordenar', 'g:ordenar', 'qz:Complejidad'] },
+  { id:'x-constantes', s:'Saber que O(n) le gana a O(n²) solo para n grande, y por qué las constantes se ignoran.', ref:['bigo'],
+    p:[{ q:'El algoritmo A es O(n) y el B es O(n²). ¿A siempre es más rápido que B, para cualquier tamaño de entrada? (Agosto 2026)', a:'<b>No.</b> La notación O describe cómo crece el tiempo cuando <i>n</i> es grande e ignora las constantes. Si A hace 1000n pasos y B hace n², con n &lt; 1000 B es más rápido. Lo que se garantiza es que existe un <i>n</i> a partir del cual A es siempre más rápido. Por eso O(n/2), O(n + 4) y O(1000n) son todos O(n): las constantes no cambian la forma en que crece.' }, 'g:ordenar'] },
+  { id:'x-simple', s:'Saber calcular T(n) de un bucle simple y de bucles separados (uno después del otro).', tab:'complejidad',
+    p:['g:loop:lin sec paso2', 'g:pasos:lin sec paso2'] },
+  { id:'x-anidados', s:'Saber calcular T(n) de bucles anidados.', tab:'complejidad',
+    p:['g:loop:doble cubo modelo', 'g:pasos:doble modelo'] },
+  { id:'x-tri', s:'Saber calcular T(n) cuando el bucle interno depende de i (j ≤ i da 1 + 2 + … + n = n(n+1)/2, que es O(n²)).', tab:'complejidad',
+    p:['g:loop:tri tri2', 'g:pasos:tri tri2', 'g:pasos:tri tri2'] },
+  { id:'x-log', s:'Saber reconocer un bucle logarítmico: la variable se duplica o se divide a la mitad en cada vuelta.', tab:'complejidad',
+    p:['g:loop:log logdiv nlogn', 'g:pasos:log logdiv nlogn'] },
+  { id:'x-fib', s:'Saber plantear el T(n) de una función recursiva y llegar al orden. Fibonacci recursivo es O(2ⁿ) y el iterativo O(n) (valía 5 puntos y se sacó 0).', ref:['rec-costo'],
+    p:['g:fib', 'g:fib', { q:'Escriba una función que calcule F(n) de Fibonacci y analice su complejidad: T(n), orden y justificación. (Final corregido, 5 pts)', a:'<b>Recursiva:</b><pre><code>func fib(n int) int {\n    if n &lt;= 1 { return n }\n    return fib(n-1) + fib(n-2)\n}</code></pre><b>T(n) = T(n−1) + T(n−2) + c</b>, con T(0) = T(1) = c. Cada llamado genera dos llamados más, así que el árbol de llamadas casi se duplica en cada nivel y tiene unos <i>n</i> niveles: <b>O(2ⁿ)</b>. Recalcula muchas veces los mismos valores.<br><b>Iterativa:</b><pre><code>func fib(n int) int {\n    a, b := 0, 1\n    for i := 0; i &lt; n; i++ { a, b = b, a+b }\n    return a\n}</code></pre>Un ciclo de <i>n</i> vueltas con pasos constantes: <b>T(n) = c·n + d → O(n)</b>. Por eso conviene la iterativa.' }] }
+]},
+{ id:'recursion', t:'Recursión', prio:'alta', freq:'8 de 8 finales · casi siempre "diseñe una función recursiva que cuente…"', items:[
+  { id:'r-base', s:'Saber identificar el caso base y el caso recursivo de una función.', ref:['recursion', 'rec-struct'],
+    p:['qz:Recursión', { q:'¿Qué es el caso base y qué es el caso recursivo? ¿Qué pasa si falta el caso base?', a:'El <b>caso base</b> es la situación que se resuelve directamente, sin volver a llamar a la función (en listas y árboles: la estructura vacía). El <b>caso recursivo</b> resuelve el problema llamando a la misma función con un problema más chico (el resto de la lista, cada subárbol) y combinando el resultado. Sin caso base, o si el llamado no achica el problema, la recursión no termina y se desborda la pila de llamadas.' }] },
+  { id:'r-lista', s:'Saber escribir funciones recursivas sobre una lista enlazada: contar elementos, contar los pares, sumar.', ref:['rec-struct'],
+    p:['rec:0', 'rec:1', 'rec:5'] },
+  { id:'r-arbol', s:'Saber escribir funciones recursivas sobre un árbol: contar nodos, contar hojas, calcular la altura.', ref:['rec-struct'],
+    p:['rec:2', 'rec:3', 'rec:4'] },
+  { id:'r-costo', s:'Saber dar la complejidad de esas funciones (todas visitan cada elemento una vez: O(n)).', ref:['rec-costo'],
+    p:['g:recO', 'g:recO'] },
+  { id:'r-iter', s:'Saber comparar la versión recursiva con la iterativa.', ref:['abb-busqueda'],
+    p:[{ q:'Compare una solución recursiva con una iterativa del mismo problema (por ejemplo, la búsqueda en un ABB).', a:'Las dos tienen el <b>mismo orden de tiempo</b> (en el ABB, O(h): O(log n) si está balanceado y O(n) si degeneró). La <b>recursiva</b> es más corta y sigue la definición recursiva de la estructura, pero cada llamado ocupa lugar en la pila de llamadas: usa O(h) de memoria extra y puede desbordarse si la recursión es muy profunda. La <b>iterativa</b> usa O(1) de memoria extra y no tiene ese riesgo, a cambio de un código algo menos directo.' }] }
+]},
+{ id:'arboles', t:'ABB y AVL', prio:'alta', freq:'8 de 8 finales · AVL aparece en todos', items:[
+  { id:'a-prop', s:'Saber qué propiedad cumple un ABB.', ref:['abb'],
+    p:[{ q:'¿Qué propiedad debe cumplir un árbol binario de búsqueda?', a:'Para <b>cada</b> nodo, todas las claves de su subárbol izquierdo son menores que la del nodo y todas las de su subárbol derecho son mayores (no se repiten claves). Por eso el recorrido inorden da las claves ordenadas y buscar cuesta O(h): en cada nodo se descarta un subárbol.' }, 'qz:ABB y AVL'] },
+  { id:'a-construir', s:'Saber construir un ABB a partir de una secuencia de números.', tab:'arboles',
+    p:['g:abbPadre', 'g:abbPadre'] },
+  { id:'a-altura', s:'Saber calcular la altura del árbol y la profundidad de un nodo.', ref:['arboles'], tab:'arboles',
+    p:['g:abbAlt', 'g:abbAlt', 'g:nodosmax'] },
+  { id:'a-recorridos', s:'Saber hacer los recorridos preorden, inorden y postorden.', ref:['recorridos'], tab:'arboles',
+    p:['g:recorrido', 'g:recorrido'] },
+  { id:'a-deducir', s:'Saber deducir a qué recorrido corresponde una lista de nodos dada.', ref:['recorridos'],
+    p:['g:deducir', 'g:deducir'] },
+  { id:'a-aplic', s:'Saber una aplicación de cada recorrido.', ref:['recorridos'],
+    p:[{ q:'Dé una aplicación práctica de cada recorrido: preorden, inorden y postorden. (Julio 2026)', a:'<b>Preorden</b> (raíz primero): copiar o guardar el árbol para reconstruirlo igual, porque cada padre aparece antes que sus hijos. <b>Inorden</b>: en un ABB da las claves ordenadas de menor a mayor (listados ordenados). <b>Postorden</b> (raíz al final): liberar o eliminar el árbol, porque se borran los hijos antes que el padre; también evaluar un árbol de expresión, que calcula los operandos antes del operador.' }] },
+  { id:'a-busqueda', s:'Saber escribir la búsqueda en un ABB recursiva e iterativa y compararlas (valía 20 puntos en marzo).', ref:['abb-busqueda'],
+    p:[{ q:'Escriba la búsqueda de una clave en un ABB en forma recursiva y en forma iterativa, y compárelas. (Septiembre P7 = Marzo P4)', a:'<pre><code>func buscar(a *Nodo, k int) bool {      // recursiva\n    if a == nil { return false }\n    if k == a.dato { return true }\n    if k &lt; a.dato { return buscar(a.izq, k) }\n    return buscar(a.der, k)\n}\n\nfunc buscarIt(a *Nodo, k int) bool {    // iterativa\n    for a != nil {\n        if k == a.dato { return true }\n        if k &lt; a.dato { a = a.izq } else { a = a.der }\n    }\n    return false\n}</code></pre>Las dos recorren un solo camino desde la raíz: <b>O(h)</b>, O(log n) si el árbol está balanceado y O(n) si degeneró en una lista. La recursiva usa O(h) de memoria en la pila de llamadas; la iterativa, O(1).' }] },
+  { id:'a-degenera', s:'Saber qué pasa cuando un ABB se desbalancea: degenera en una lista y las operaciones pasan a O(n).', ref:['avl-abb'],
+    p:['cs:Vuelos: ABB desbalanceado', 'g:degenera'] },
+  { id:'a-avl', s:'Saber qué es un AVL y qué es el factor de balance.', ref:['avl'],
+    p:[{ q:'¿Qué es un árbol AVL? ¿Qué es el factor de equilibrio?', a:'Un AVL es un ABB que además está <b>balanceado en altura</b>: en cada nodo, las alturas de los subárboles izquierdo y derecho difieren a lo sumo en 1. El <b>factor de equilibrio</b> de un nodo es esa diferencia (en esta guía, altura derecha − altura izquierda) y en un AVL siempre vale −1, 0 o +1. Si una inserción o eliminación lo lleva a ±2, se corrige con rotaciones. Así la altura queda en O(log n).' }] },
+  { id:'a-esavl', s:'Saber decidir si un árbol dibujado es AVL.', ref:['avl'], tab:'arboles',
+    p:['g:esavl', 'g:esavl'] },
+  { id:'a-rot', s:'Saber insertar en un AVL aplicando las rotaciones simples y dobles.', ref:['avl-rot'], tab:'arboles',
+    p:['g:rot', 'g:avlins', 'g:avlins'] },
+  { id:'a-comparar', s:'Saber comparar ABB y AVL: propiedad, altura, costo de las operaciones y cuándo conviene cada uno.', ref:['avl-abb'],
+    p:[{ q:'Compare un ABB y un AVL: propiedad, altura que pueden alcanzar, costo de buscar, insertar y eliminar, y cuándo conviene cada uno. (Agosto 2026)', a:'<b>Propiedad:</b> el ABB solo exige el orden (izquierda menor, derecha mayor); el AVL exige además que en cada nodo las alturas de los subárboles difieran en 1 como máximo. <b>Altura:</b> el ABB puede llegar a n − 1 (si se insertan las claves ordenadas queda una lista); el AVL queda en O(log n). <b>Costo:</b> en el ABB buscar, insertar y eliminar son O(h), o sea O(n) en el peor caso; en el AVL son O(log n) siempre, más el costo constante de las rotaciones. <b>Cuándo:</b> el ABB alcanza si los datos llegan desordenados y se quiere algo simple; el AVL conviene cuando las búsquedas son frecuentes y se necesita garantizar el peor caso.' }, 'qz:ABB y AVL'] }
+]},
+{ id:'grafos', t:'Grafos', prio:'alta', freq:'8 de 8 finales · siempre representación + BFS o Dijkstra', items:[
+  { id:'g-modelar', s:'Saber modelar un problema real como grafo: qué son los vértices, qué son las aristas y si tienen peso o dirección.', ref:['grafo'],
+    p:[{ q:'Una empresa de logística quiere analizar las rutas entre sus centros de distribución. ¿Cómo modelaría el problema? (Agosto 2026)', a:'Como un <b>grafo</b>: cada centro de distribución es un <b>vértice</b> y cada ruta entre dos centros es una <b>arista</b>. Si las rutas se pueden recorrer en los dos sentidos, el grafo es <b>no dirigido</b>; si alguna es de un solo sentido, es dirigido. Si cada ruta tiene una distancia o un costo, el grafo es <b>ponderado</b> y ese valor es el peso de la arista.' }] },
+  { id:'g-denso', s:'Saber distinguir un grafo denso de uno disperso.', ref:['grafo-repr'],
+    p:['g:denso', 'g:denso'] },
+  { id:'g-repr', s:'Saber cuándo conviene matriz de adyacencia y cuándo lista de adyacencia, justificando con memoria y con el costo de "¿son adyacentes?".', ref:['grafo-repr'], tab:'grafos',
+    p:['g:matriz', 'cs:Red con miles de nodos y pocas conexiones', { q:'Compare la matriz de adyacencia con la lista de adyacencia: memoria, costo de saber si dos vértices son adyacentes y costo de recorrer los vecinos.', a:'<b>Matriz</b> (n × n): ocupa <b>O(n²)</b> sin importar cuántas aristas haya; saber si u y v son adyacentes es <b>O(1)</b>; recorrer los vecinos de un vértice es O(n). Conviene en grafos <b>densos</b>. <b>Lista</b> (un arreglo de n listas): ocupa <b>O(n + m)</b>; saber si son adyacentes es <b>O(grado(u))</b>; recorrer los vecinos es O(grado). Conviene en grafos <b>dispersos</b>, como una red con miles de nodos y pocas conexiones cada uno.' }] },
+  { id:'g-bfs', s:'Saber usar BFS para saber si existe un camino y para encontrar el de menos conexiones.', ref:['bfs-dfs'], tab:'grafos',
+    p:['g:bfs', 'g:saltos', 'cs:Camino con menos conexiones'] },
+  { id:'g-dijkstra', s:'Saber usar Dijkstra cuando las aristas tienen distancias y se pide el camino más corto.', ref:['dijkstra'], tab:'grafos',
+    p:['g:dijkstra', 'g:dijkstra', 'cs:Camino de menor distancia'] },
+  { id:'g-dfs', s:'Saber recorrer con DFS y en qué se diferencia de BFS.', ref:['bfs-dfs'], tab:'grafos',
+    p:['g:dfs', { q:'¿En qué se diferencian BFS y DFS? ¿Cuál sirve para el camino con menos conexiones?', a:'<b>BFS</b> (en anchura) usa una <b>cola</b>: visita primero todos los vecinos del origen, después los vecinos de esos, y así por niveles. Por eso encuentra el camino con <b>menos aristas</b> en un grafo sin pesos. <b>DFS</b> (en profundidad) usa una <b>pila</b> o recursión: avanza por un camino hasta no poder seguir y retrocede. Sirve para saber si hay camino, detectar ciclos o recorrer todo, pero no da el camino más corto. Los dos cuestan O(n + m) con lista de adyacencia.' }] },
+  { id:'g-props', s:'Si sobra tiempo: saber qué es un grafo conexo y uno hamiltoniano (apareció solo 2 veces).', ref:['grafo'], tab:'grafos',
+    p:[{ q:'¿Qué es un grafo conexo? ¿Qué es un camino hamiltoniano?', a:'Un grafo no dirigido es <b>conexo</b> si existe un camino entre cualquier par de vértices (en uno dirigido se habla de fuertemente conexo cuando hay camino en los dos sentidos). Un <b>camino hamiltoniano</b> pasa por <b>todos los vértices exactamente una vez</b>; si además vuelve al inicio es un ciclo hamiltoniano. No confundir con euleriano, que pasa por todas las <b>aristas</b> una vez.' }] }
+]},
+{ id:'hash', t:'Tablas hash', prio:'alta', freq:'7 de 8 finales · colisiones y factor de carga casi siempre', items:[
+  { id:'h-funcion', s:'Saber qué es una función hash y calcular la posición de una clave.', ref:['hash'], tab:'hash',
+    p:['g:hashpos', 'g:hashpos', 'qz:Hash'] },
+  { id:'h-colision', s:'Saber qué es una colisión y por qué se produce.', ref:['colisiones'],
+    p:[{ q:'¿Qué es una colisión en una tabla hash y por qué se produce?', a:'Una colisión ocurre cuando <b>dos claves distintas</b> dan la <b>misma posición</b> al aplicarles la función hash. Es inevitable porque hay muchas más claves posibles que posiciones en la tabla: la función no puede asignar una posición distinta a cada clave. Una buena función reparte las claves de forma uniforme para que haya pocas, pero siempre hay que tener una técnica para resolverlas.' }] },
+  { id:'h-carga', s:'Saber qué es el factor de carga, cómo afecta al rendimiento y qué se hace si crece mucho (rehashing).', ref:['carga'],
+    p:['g:carga', { q:'¿Qué relación hay entre el factor de carga y el rendimiento de una tabla hash? ¿Qué pasa si aumenta mucho? (Agosto 2026)', a:'El factor de carga es <b>α = n / m</b> (elementos guardados sobre tamaño de la tabla). Cuanto más alto, más colisiones y más largas las búsquedas: con encadenamiento cada lista tiene en promedio α elementos; con direccionamiento abierto las secuencias de sondeo se alargan muy rápido cuando α se acerca a 1, y con α = 1 la tabla está llena. Si α crece mucho, las operaciones dejan de ser O(1) y tienden a O(n). Solución: <b>redimensionar</b> (rehashing), crear una tabla más grande, típicamente del doble y de tamaño primo, y reinsertar todas las claves; se suele hacer al superar α ≈ 0,7.' }] },
+  { id:'h-tecnicas', s:'Saber las técnicas para resolver colisiones (encadenamiento, sondeo lineal, cuadrático y doble hash) con una ventaja y una desventaja de cada una.', ref:['colisiones'], tab:'hash',
+    p:['g:probe', 'g:probe', { q:'Describa sondeo lineal, sondeo cuadrático y doble hash, con una ventaja y una desventaja de cada uno. (Julio 2026)', a:'<b>Sondeo lineal</b>: si la posición h está ocupada, prueba h+1, h+2, … Ventaja: simple y aprovecha la caché. Desventaja: <b>agrupamiento primario</b>, se forman bloques de posiciones ocupadas que alargan las búsquedas.<br><b>Sondeo cuadrático</b>: prueba h+1², h+2², h+3², … Ventaja: reduce el agrupamiento primario. Desventaja: puede no recorrer toda la tabla (conviene tamaño primo y α ≤ 0,5) y tiene agrupamiento secundario.<br><b>Doble hash</b>: prueba h₁(k) + i·h₂(k) con una segunda función. Ventaja: cada clave tiene su propio salto y casi no hay agrupamientos. Desventaja: calcula dos funciones y h₂ nunca puede dar 0.<br><b>Encadenamiento</b>: cada posición guarda una lista de las claves que caen ahí. Ventaja: la tabla nunca se llena y borrar es simple. Desventaja: memoria extra para los punteros.' }] },
+  { id:'h-orden', s:'Saber por qué una tabla hash no sirve si se necesita un listado ordenado.', ref:['hash-ej'],
+    p:['cs:Catálogo en memoria con listado ordenado', { q:'Un catálogo necesita buscar por código y además obtener un listado ordenado por código. ¿Sirve una tabla hash?', a:'Para buscar sí (O(1) promedio), pero la función hash <b>dispersa</b> las claves a propósito, así que la tabla no guarda ningún orden: para listar habría que copiar todo y ordenar, O(n log n) cada vez. Conviene un <b>AVL</b> si todo está en memoria (buscar, insertar y eliminar en O(log n) y el inorden da el listado ordenado en O(n)) o un <b>B+</b> si está en disco (las hojas enlazadas permiten recorrer en orden).' }] }
+]},
+{ id:'tad', t:'TAD', prio:'media', freq:'7 de 8 finales', items:[
+  { id:'t-que', s:'Saber qué es un TAD.', ref:['tad'],
+    p:['qz:TAD y lineales', { q:'¿Qué es un tipo abstracto de datos (TAD)?', a:'Un TAD es un tipo definido por <b>sus valores y las operaciones</b> que se pueden hacer con ellos, independientemente de cómo se implementa. Quien lo usa solo conoce qué hace cada operación (la especificación), no cómo está hecha. Eso permite cambiar la implementación (por ejemplo, de arreglo a nodos) sin cambiar el código que lo usa.' }] },
+  { id:'t-espec', s:'Saber qué va en la especificación (operaciones, pre y poscondiciones, axiomas) y qué queda para la implementación.', ref:['tad-espec'],
+    p:[{ q:'Se desea implementar el TAD Pila. ¿Qué información debe incluir su especificación y qué aspectos corresponden exclusivamente a la implementación? (Julio 2026)', a:'<b>Especificación</b> (el qué): el nombre del TAD y su parámetro formal, las operaciones con su sintaxis (nombre, tipos de entrada y salida) clasificadas en generadores, observadores y otras, las <b>precondiciones y poscondiciones</b> (por ejemplo, tope requiere que la pila no esté vacía), los <b>axiomas</b> que describen el comportamiento (tope(apilar(p, x)) = x) y la igualdad observacional. <b>Implementación</b> (el cómo): la estructura interna (arreglo o nodos), los algoritmos de cada operación, el manejo de memoria y la complejidad que resulta de esas decisiones.' }] },
+  { id:'t-impl', s:'Saber dar dos implementaciones de un TAD (pila, lista) y compararlas.', ref:['lista', 'pila'],
+    p:[{ q:'Mencione dos estructuras para implementar el TAD Lista y compárelas en acceso a una posición, inserción y eliminación. (Agosto 2026)', a:'<b>Arreglo</b> (o arreglo dinámico): acceder a la posición i es <b>O(1)</b>; insertar o eliminar en el medio es <b>O(n)</b> porque hay que correr los elementos; al final es O(1) (amortizado si se redimensiona). <b>Lista enlazada</b> (nodos): acceder a la posición i es <b>O(n)</b> porque hay que recorrer desde el inicio; insertar o eliminar es <b>O(1) una vez que se tiene el nodo</b>, pero llegar a él cuesta O(n); en el inicio es O(1). El arreglo conviene si se accede mucho por posición; la lista, si se inserta y elimina mucho y el tamaño varía.' }] }
+]},
+{ id:'lineales', t:'Pila, cola y lista', prio:'media', freq:'7 de 8 finales · la base ya la manejás', items:[
+  { id:'l-arreglo-nodos', s:'Saber comparar la implementación con arreglo y con nodos: memoria, tamaño fijo y costo de las operaciones.', ref:['pila'],
+    p:[{ q:'Ventajas y desventajas de implementar una pila con arreglo frente a una pila con nodos. (Final corregido)', a:'<b>Arreglo:</b> memoria contigua y sin punteros extra, implementación simple, tamaño con el índice del tope en O(1); pero el <b>tamaño es fijo</b>, se puede llenar (o hay que redimensionar copiando todo) y si se reserva de más se desperdicia memoria. <b>Nodos:</b> crece y se achica sin límite, usa la memoria justa para los elementos que hay; pero cada elemento ocupa un puntero extra, la memoria no es contigua y hay que manejar punteros. En los dos casos apilar, desapilar y tope son <b>O(1)</b>.' }, 'g:pila'] },
+  { id:'l-casos', s:'Saber un caso en el que conviene cada implementación.', ref:['pila'],
+    p:[{ q:'Dé un caso en el que convenga la pila con arreglo y otro en el que convenga la pila con nodos. Justifique.', a:'<b>Arreglo:</b> cuando se conoce de antemano el máximo de elementos, por ejemplo un historial de deshacer limitado a las últimas 50 acciones, o la evaluación de una expresión de largo conocido: no se desperdicia memoria y es más simple y rápido. <b>Nodos:</b> cuando no se sabe cuántos elementos va a haber y puede crecer mucho, por ejemplo una pila de pedidos o un deshacer sin límite: no se llena nunca y ocupa solo lo necesario.' }] },
+  { id:'l-acceso', s:'Saber comparar arreglo y lista enlazada para acceder a una posición (O(1) contra O(n)) y para insertar o eliminar en el medio.', ref:['lista'],
+    p:['g:acceso', 'g:acceso'] },
+  { id:'l-longitud', s:'Saber qué hace falta para que longitud sea O(1): guardar un contador.', ref:['pila', 'cola'],
+    p:[{ q:'¿Qué condición hace falta para que la operación longitud de una pila o una cola sea de orden constante?', a:'Guardar un <b>contador</b> con la cantidad de elementos dentro de la estructura, que se incrementa al apilar o encolar y se decrementa al desapilar o desencolar. Así longitud solo devuelve ese valor: O(1). Si no se guarda, hay que recorrer todos los nodos contando: O(n). (Con arreglo, el índice del tope ya cumple esa función.)' }, 'g:cola'] }
+]},
+{ id:'arbolb', t:'Árboles B y B+', prio:'media', freq:'5 de 8 finales · casi siempre "¿por qué para disco?"', items:[
+  { id:'b-disco', s:'Saber por qué B y B+ se usan para datos en disco: poca altura, pocos accesos a disco.', ref:['arbol-b'],
+    p:['cs:Base de datos en disco', { q:'Justifique por qué los árboles B son más eficientes que un ABB para almacenar datos en disco.', a:'En disco, lo que cuesta es cada <b>acceso</b> (miles de veces más lento que la memoria). Un nodo de un árbol B ocupa un bloque de disco y guarda <b>muchas claves</b>, así que el árbol es muy ancho y muy <b>bajo</b>: con millones de registros tiene 3 o 4 niveles, o sea 3 o 4 lecturas por búsqueda. Un ABB guarda una clave por nodo: aun balanceado tiene unos log₂ n niveles (unos 20 con un millón) y si se desbalancea puede tener n. Además el B se mantiene <b>siempre balanceado</b> (todas las hojas al mismo nivel) con divisiones y fusiones locales.' }] },
+  { id:'b-orden', s:'Saber qué significa orden m y cuál es la cantidad mínima y máxima de claves e hijos por nodo.', ref:['arbol-b'],
+    p:['g:bm', 'g:bm', 'g:bm'] },
+  { id:'b-ops', s:'Saber qué es la división (split) al insertar y qué son el préstamo y la fusión al eliminar.', ref:['arbol-b'],
+    p:[{ q:'¿Qué ocurre en un árbol B al insertar en un nodo lleno y al eliminar de un nodo que queda por debajo del mínimo? (Final corregido)', a:'<b>Inserción:</b> siempre se inserta en una hoja, en orden. Si el nodo pasa a tener m claves (una más que el máximo), se <b>divide</b>: la clave del medio <b>sube al padre</b> y las demás quedan repartidas en dos nodos. Si el padre también se llena, se divide a su vez, y si se divide la raíz, el árbol crece un nivel hacia arriba.<br><b>Eliminación:</b> si la clave está en un nodo interno se reemplaza por su predecesor o sucesor y se borra de la hoja. Si el nodo queda con menos del mínimo (⌈m/2⌉ − 1), se <b>pide prestada</b> una clave a un hermano que tenga de sobra (pasando por el padre); si ningún hermano puede prestar, se <b>fusiona</b> con un hermano bajando la clave separadora del padre. Si la raíz queda vacía, el árbol pierde un nivel.' }] },
+  { id:'b-mas', s:'Saber en qué se diferencia el B+: los datos solo en las hojas y las hojas enlazadas, que permiten recorrer en orden.', ref:['b-var'],
+    p:['qz:Árbol B', { q:'¿En qué se diferencia un árbol B+ de un árbol B y por qué se prefiere en bases de datos?', a:'En el <b>B+</b> todos los datos (o los punteros a los registros) están en las <b>hojas</b>; los nodos internos solo tienen copias de claves que guían la búsqueda, así que entran más claves por nodo y el árbol es más bajo. Además las <b>hojas están enlazadas</b> en orden, lo que permite recorrer todo ordenado o hacer búsquedas por rango sin volver a subir por el árbol. Por eso es la estructura típica de los índices de bases de datos y de sistemas de archivos.' }] }
+]}
+];
+
 </script>
 <script>
 /* app.js — interfaz de la guía de EDD */
@@ -1610,11 +1783,11 @@ function parseNums(s) { return String(s).split(/[\s,;]+/).filter(Boolean).map(Nu
 function shuffleUnique(n, lo, hi) { var a = []; for (var i = lo; i <= hi; i++) a.push(i); return shuffle(a).slice(0, n); }
 
 /* ============ TABS ============ */
-var TABS = ['teoria', 'casos', 'complejidad', 'arboles', 'hash', 'grafos', 'quizzes', 'finales', 'tps', 'simulacro'];
+var TABS = ['saber', 'teoria', 'casos', 'complejidad', 'arboles', 'hash', 'grafos', 'quizzes', 'finales', 'tps', 'simulacro'];
 var rendered = {};
 var RENDER = {};
 function showTab(id, anchor) {
-  if (TABS.indexOf(id) < 0) id = 'teoria';
+  if (TABS.indexOf(id) < 0) id = 'saber';
   TABS.forEach(function (t) {
     var on = t === id;
     $('#tab-' + t).setAttribute('aria-selected', on ? 'true' : 'false');
@@ -1629,7 +1802,7 @@ function initTabs() {
     $('#tab-' + t).addEventListener('click', function () { showTab(t); window.scrollTo(0, 0); });
   });
   window.addEventListener('hashchange', function () { showTab(location.hash.replace('#', '')); });
-  showTab(location.hash.replace('#', '') || 'teoria');
+  showTab(location.hash.replace('#', '') || 'saber');
 }
 
 /* ============ FECHA DE LA MESA ============ */
@@ -2254,6 +2427,268 @@ RENDER.simulacro = function () {
     total();
   }
   $('#sim-new').addEventListener('click', build); build();
+};
+
+/* ============ QUÉ SABER: lista de lo que hay que saber, con práctica por punto ============ */
+var TABNAME = { casos: 'Casos', complejidad: 'Generador de T(n)', arboles: 'Simulador ABB y AVL', hash: 'Simulador hash', grafos: 'Simulador de grafos' };
+function nums(a) { return a.map(String); }
+function distinctNums(correct, cands, n) { return uniqueOpts(String(correct), nums(cands).filter(function (x) { return +x >= 0; }), n || 4); }
+function mkNum(t, q, correct, cands, e) { var o = distinctNums(correct, cands); o = shuffle(o); return { t: t, q: q, o: o, a: [o.indexOf(String(correct))], e: e }; }
+function randKeys(n) { return shuffleUnique(n, 1, 99); }
+function abbOf(keys) { return simTree('abb', keys, []).root; }
+function treeSvg(root, fe) { return drawTree(root, { fe: !!fe }); }
+function letters(n) { return 'ABCDEFGH'.slice(0, n).split(''); }
+/* grafo conexo al azar: árbol de expansión + aristas extra */
+function randGraph(nv, extra, weighted) {
+  var V = letters(nv), lines = [], used = {};
+  function add(a, b) { var k = [a, b].sort().join(''); if (a === b || used[k]) return false; used[k] = 1; lines.push(a + ' ' + b + (weighted ? ' ' + (1 + rnd(9)) : '')); return true; }
+  var order = shuffle(V.slice(1)), inTree = ['A'];
+  order.forEach(function (v) { add(pick(inTree), v); inTree.push(v); });
+  var tries = 0; while (extra > 0 && tries++ < 50) if (add(pick(V), pick(V))) extra--;
+  var g = L.parseGraph(lines.join('\n'), false); if (weighted) g.weighted = true;
+  return { g: g, txt: lines };
+}
+function edgeList(G) { return '<p class="muted">Aristas: ' + G.txt.map(function (l) { var p = l.split(' '); return p[0] + '–' + p[1] + (p[2] ? ' (' + p[2] + ')' : ''); }).join(', ') + '</p>'; }
+function hops(g, s) { var d = {}; d[s] = 0; var q = [s]; while (q.length) { var u = q.shift(); g.adj[u].forEach(function (e) { if (!(e.to in d)) { d[e.to] = d[u] + 1; q.push(e.to); } }); } return d; }
+
+var PRACT = {
+  loop: function (ids) { var l = pick(L.LOOPS.filter(function (x) { return ids.indexOf(x.id) >= 0; }));
+    return mkGen('orden de un código', '¿Cuál es el orden de complejidad del siguiente código?<pre><code>' + esc(l.code) + '</code></pre>', l.O, L.BIGO.slice(), 'T(n) = ' + l.T + '. ' + l.why); },
+  pasos: function (ids) { var l = pick(L.LOOPS.filter(function (x) { return ids.indexOf(x.id) >= 0; })), n = pick([4, 6, 8, 10, 16]), c = L.loopCount(l, n);
+    return mkNum('cantidad de pasos', 'Con n = ' + n + ', ¿cuántas veces se ejecuta la instrucción de adentro?<pre><code>' + esc(l.code) + '</code></pre>', c, [c + n, c * 2, c - n, c + 1, n * n, n, c - 1], 'T(n) = ' + l.T + ' → con n = ' + n + ' da <b>' + c + '</b>. Orden: ' + l.O + '. ' + l.why); },
+  ordenar: function () {
+    var idx = shuffle([0, 1, 2, 3, 4, 6]).slice(0, 4), ok = idx.slice().sort(function (a, b) { return a - b; });
+    var fmt = function (a) { return a.map(function (i) { return L.BIGO[i]; }).join(' &lt; '); };
+    var cands = []; for (var k = 0; k < 8; k++) cands.push(fmt(shuffle(ok)));
+    cands.push(fmt(ok.slice().reverse()));
+    return mkGen('ordenar órdenes', '¿Cuál es el orden correcto, del que crece <b>más lento</b> al que crece <b>más rápido</b>?', fmt(ok), cands, 'De menor a mayor: O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(n³) &lt; O(2ⁿ). Con n = 1024: log n = 10, n log n ≈ 10.000, n² ≈ 1 millón y 2ⁿ es inimaginable.'); },
+  fib: function () {
+    if (Math.random() < 0.4) {
+      var it = Math.random() < 0.5;
+      return mkGen('Fibonacci', '¿Cuál es el orden de complejidad de calcular F(n) de Fibonacci <b>' + (it ? 'en forma iterativa' : 'en forma recursiva') + '</b>?<pre><code>' + (it ? 'func fib(n int) int {\n    a, b := 0, 1\n    for i := 0; i &lt; n; i++ { a, b = b, a+b }\n    return a\n}' : 'func fib(n int) int {\n    if n &lt;= 1 { return n }\n    return fib(n-1) + fib(n-2)\n}') + '</code></pre>', it ? 'O(n)' : 'O(2ⁿ)', ['O(1)', 'O(log n)', 'O(n)', 'O(n²)', 'O(2ⁿ)'], it ? 'Un ciclo de n vueltas con pasos constantes: T(n) = c·n + d → O(n).' : 'T(n) = T(n−1) + T(n−2) + c: cada llamado genera dos más y el árbol de llamadas tiene unos n niveles → crece como 2ⁿ (exactamente como φⁿ ≈ 1,6ⁿ, que se acota por O(2ⁿ)).');
+    }
+    var n = 4 + rnd(4), C = [1, 1], F = [0, 1];
+    for (var i = 2; i <= n; i++) { C.push(C[i - 1] + C[i - 2] + 1); F.push(F[i - 1] + F[i - 2]); }
+    return mkNum('llamadas de Fibonacci', 'Con la versión recursiva <code>fib(n) = fib(n−1) + fib(n−2)</code> (casos base n ≤ 1), ¿cuántos llamados en total a <code>fib</code> se hacen para calcular <b>fib(' + n + ')</b>, contando el primero?', C[n], [n, n + 1, F[n], Math.pow(2, n), C[n] - 1, C[n - 1], 2 * n], 'Llamados(n) = llamados(n−1) + llamados(n−2) + 1, con llamados(0) = llamados(1) = 1: ' + C.slice(0, n + 1).join(', ') + '. Para fib(' + n + ') son <b>' + C[n] + '</b>, mientras que la iterativa haría solo ' + n + ' vueltas. Así se ve el crecimiento exponencial.'); },
+  recO: function () { var r = pick(REC_EX);
+    return mkGen('complejidad de una recursiva', 'Esta función resuelve: <i>' + r.q + '</i> ¿Qué orden de complejidad tiene?' + '<pre><code>' + esc(r.s) + '</code></pre>', r.o, ['O(1)', 'O(log n)', 'O(n)', 'O(n²)', 'O(2ⁿ)'], 'Cada elemento (nodo de la lista o del árbol) se visita una sola vez y en cada llamado se hace trabajo constante: T(n) = T(n−1) + c en la lista, T(n) = T(izq) + T(der) + c en el árbol → <b>O(n)</b>. No es O(2ⁿ) como Fibonacci porque acá los dos llamados recorren partes <b>distintas</b> del árbol, sin repetir trabajo.'); },
+  casoNo: function () { var c = pick(DATA.casos.filter(function (x) { return x.no; }));
+    return { flash: true, t: 'Descartar · ' + c.t, q: c.q + '<p class="muted">La estructura correcta es <b>' + c.a + '</b>. ¿Qué otra opción descartarías y por qué?</p>', a: '<p><b>Qué descartar:</b> ' + c.no + '</p><p><b>Por qué la elegida:</b> ' + c.why + '</p>' }; },
+  undo: function () {
+    var W = shuffle(['hola', 'mundo', 'final', 'pila', 'cola', 'árbol', 'grafo', 'hash']), wi = 0, ops = [], D = [], hasUndo = false;
+    for (var i = 0; i < 7; i++) {
+      var r = Math.random(), op;
+      if (i < 2 || (r < 0.4 && wi < W.length)) op = ['esc', W[wi++]]; else if (r < 0.75) op = ['des']; else op = ['reh'];
+      if (op[0] === 'des') hasUndo = true; ops.push(op);
+    }
+    if (!hasUndo) ops[3] = ['des'];
+    function run(v) { var D = [], R = []; ops.forEach(function (o) {
+      if (o[0] === 'esc') { D.push(o[1]); if (v !== 'noVaciar') R = []; }
+      else if (o[0] === 'des') { if (D.length) { var x = v === 'cola' ? D.shift() : D.pop(); R.push(x); } }
+      else if (v !== 'sinRehacer' && R.length) D.push(R.pop());
+    }); return D.length ? D.join(' ') : '(documento vacío)'; }
+    var ok = run('ok');
+    var txt = ops.map(function (o, i) { return (i + 1) + '. ' + (o[0] === 'esc' ? 'escribir "' + o[1] + '"' : o[0] === 'des' ? 'deshacer' : 'rehacer'); }).join('<br>');
+    var cands = [run('noVaciar'), run('sinRehacer'), run('cola'), ops.filter(function (o) { return o[0] === 'esc'; }).map(function (o) { return o[1]; }).join(' ')];
+    var D2 = ok.split(' '); if (D2.length > 1) cands.push(D2.slice(0, -1).join(' '));
+    cands.push('(documento vacío)');
+    return mkGen('deshacer y rehacer', 'Un editor guarda cada palabra escrita como una acción y usa <b>dos pilas</b> (deshacer y rehacer). Empieza vacío y se hace:<p>' + txt + '</p>¿Cómo queda el documento?', ok, cands,
+      'Escribir apila en "deshacer" y <b>vacía "rehacer"</b>; deshacer pasa el tope de "deshacer" a "rehacer"; rehacer lo devuelve. Resultado: <b>' + ok + '</b>.'); },
+  pila: function () { return seqSim(true); },
+  cola: function () { return seqSim(false); },
+  abbPadre: function () { var keys = randKeys(8), r = abbOf(keys), k = keys[2 + rnd(6)], n = r, par = null, path = [];
+    while (n && n.v !== k) { path.push(n.v + (k < n.v ? ' → izq' : ' → der')); par = n; n = k < n.v ? n.l : n.r; }
+    return mkNum('construir un ABB', 'Se insertan en un ABB vacío, en este orden: <b>' + keys.join(', ') + '</b>. ¿Quién queda como <b>padre</b> del ' + k + '?', par.v, keys.filter(function (x) { return x !== k && x !== par.v; }),
+      'Al insertar el ' + k + ' se compara desde la raíz: ' + path.join(', ') + ' → queda como hijo ' + (k < par.v ? 'izquierdo' : 'derecho') + ' del <b>' + par.v + '</b>.' + treeSvg(r)); },
+  abbAlt: function () { var keys = randKeys(8 + rnd(2)), r = abbOf(keys), h = L.height(r) - 1;
+    if (Math.random() < 0.5) return mkNum('altura de un ABB', 'Se insertan en un ABB vacío: <b>' + keys.join(', ') + '</b>. ¿Cuál es la <b>altura</b> del árbol, medida en aristas (una hoja sola tiene altura 0)?', h, [h + 1, h - 1, h + 2, keys.length - 1, Math.ceil(Math.log2(keys.length))], 'La altura es la cantidad de aristas del camino más largo de la raíz a una hoja: <b>' + h + '</b> (' + (h + 1) + ' niveles).' + treeSvg(r));
+    var k = keys[1 + rnd(keys.length - 1)], d = L.depthOf(r, k);
+    return mkNum('profundidad de un nodo', 'Se insertan en un ABB vacío: <b>' + keys.join(', ') + '</b>. ¿Cuál es la <b>profundidad</b> del ' + k + ' (aristas desde la raíz)?', d, [d + 1, d - 1, h, d + 2, h - d], 'Desde la raíz ' + r.v + ' hasta el ' + k + ' hay <b>' + d + '</b> aristas (está en el nivel ' + (d + 1) + ').' + treeSvg(r)); },
+  recorrido: function () { return GENQ[5](); },
+  deducir: function () { var keys = randKeys(7), r = abbOf(keys), S = { Preorden: L.pre(r), Inorden: L.ino(r), Postorden: L.post(r) }, names = Object.keys(S), w = pick(names), seq = S[w], none = false;
+    if (Math.random() < 0.2) { var s2 = shuffle(keys); if ([S.Preorden, S.Inorden, S.Postorden].every(function (x) { return x.join() !== s2.join(); })) { seq = s2; none = true; w = 'Ninguno de los tres'; } }
+    var o = ['Preorden', 'Inorden', 'Postorden', 'Ninguno de los tres'];
+    return { t: 'Generada · deducir el recorrido', q: 'Dado este árbol, ¿a qué recorrido corresponde la lista <code>' + seq.join(', ') + '</code>?' + treeSvg(r), o: o, a: [o.indexOf(w)],
+      e: (none ? 'No es ninguno: ' : '') + 'Preorden ' + S.Preorden.join(' ') + ' · inorden ' + S.Inorden.join(' ') + ' · postorden ' + S.Postorden.join(' ') + '. Truco: si la raíz (' + r.v + ') va <b>primera</b> es preorden, si va <b>última</b> es postorden y si la lista sale ordenada es inorden.' }; },
+  degenera: function () { var n = 5 + rnd(5), asc = Math.random() < 0.5, keys = []; for (var i = 1; i <= n; i++) keys.push(i * 10); if (!asc) keys.reverse();
+    return mkNum('ABB degenerado', 'Se insertan en un ABB <b>sin balanceo</b> las claves ' + keys.join(', ') + ' (en ese orden). ¿Qué altura tiene (en aristas) y, por lo tanto, cuántas comparaciones hace en el peor caso una búsqueda? Elegí la altura.', n - 1, [Math.floor(Math.log2(n)), n, Math.ceil(n / 2), 1, n - 2], 'Como llegan ' + (asc ? 'ordenadas de menor a mayor, cada una queda como hijo derecho' : 'ordenadas de mayor a menor, cada una queda como hijo izquierdo') + ' de la anterior: el árbol es una <b>lista</b> de altura n − 1 = <b>' + (n - 1) + '</b>. Buscar, insertar y eliminar pasan a O(n). Un AVL con las mismas claves tendría altura ' + (L.height(L.build(keys, true).root) - 1) + '.' + treeSvg(abbOf(keys))); },
+  esavl: function () { var keys = randKeys(7 + rnd(2)), r = Math.random() < 0.5 ? L.build(keys, true).root : abbOf(keys), un = L.unbalanced(r), o = ['Sí, es AVL', 'No, no es AVL'];
+    return { t: 'Generada · ¿es AVL?', q: '¿Este ABB cumple la propiedad de AVL?' + treeSvg(r), o: o, a: [un.length ? 1 : 0],
+      e: (un.length ? 'No: ' + un.map(function (x) { return 'el ' + x.v + ' tiene FE ' + (x.fe > 0 ? '+' : '') + x.fe; }).join(', ') + ' (las alturas de sus subárboles difieren en más de 1).' : 'Sí: en todos los nodos las alturas de los subárboles difieren en 1 como máximo.') + ' Mirá cada nodo, no solo la raíz. Con los factores de equilibrio:' + treeSvg(r, true) }; },
+  rot: function () { return GENQ[4](); },
+  avlins: function () { var keys, b, tries = 0;
+    do { keys = randKeys(6); b = L.build(keys, true); tries++; } while (tries < 40 && b.steps.filter(function (s) { return s.log.length; }).length === 0);
+    var r = b.root, ok = L.pre(r).join(' '), abb = abbOf(keys);
+    var rots = b.steps.filter(function (s) { return s.log.length; }).map(function (s) { return 'al insertar ' + s.v + ': ' + s.log.map(function (l) { return l.rot.toLowerCase() + ' en ' + l.nodo + ' (caso ' + l.caso + ')'; }).join(', '); });
+    return mkGen('inserción en AVL', 'Se insertan en un <b>AVL</b> vacío, en este orden: <b>' + keys.join(', ') + '</b>. ¿Cuál es el <b>preorden</b> del árbol final?', ok, [L.pre(abb).join(' '), L.ino(r).join(' '), L.post(r).join(' '), shuffle(L.pre(r)).join(' ')],
+      'Rotaciones: ' + rots.join('; ') + '. El primer número del preorden siempre es la raíz final (' + r.v + '). El de un ABB sin balanceo sería ' + L.pre(abb).join(' ') + '.' + treeSvg(r, true)); },
+  nodosmax: function () { return GENQ[6](); },
+  denso: function () { var dense = Math.random() < 0.5, n, d;
+    if (dense) { n = pick([20, 30, 50, 100]); d = Math.round((n - 1) * (0.6 + rnd(3) / 10)); } else { n = pick([1000, 5000, 10000, 50000]); d = 2 + rnd(4); }
+    var m = n * d / 2, max = n * (n - 1) / 2, o = ['Disperso: conviene lista de adyacencia', 'Denso: conviene matriz de adyacencia', 'Disperso: conviene matriz de adyacencia', 'Denso: conviene lista de adyacencia'];
+    return { t: 'Generada · denso o disperso', q: 'Una red tiene <b>' + n.toLocaleString('es-AR') + '</b> vértices y cada uno se conecta, en promedio, con <b>' + d + '</b> otros (grafo no dirigido). ¿Es denso o disperso y qué representación conviene?', o: o, a: [dense ? 1 : 0],
+      e: 'Aristas ≈ n·d/2 = ' + m.toLocaleString('es-AR') + ' sobre un máximo de n(n−1)/2 = ' + max.toLocaleString('es-AR') + ' (' + (100 * m / max).toFixed(m / max < 0.01 ? 3 : 0) + ' %). ' + (dense ? 'Está cerca del máximo: es <b>denso</b>. La matriz ocupa n² = ' + (n * n).toLocaleString('es-AR') + ' celdas, casi todas útiles, y responde "¿son adyacentes?" en O(1).' : 'Es una fracción mínima: es <b>disperso</b>. La matriz ocuparía n² = ' + (n * n).toLocaleString('es-AR') + ' celdas casi todas vacías; la lista usa O(n + m) ≈ ' + (n + 2 * m).toLocaleString('es-AR') + ' entradas.') }; },
+  matriz: function () { return GENQ[7](); },
+  bfs: function () { var G = randGraph(6, 2), ord = L.bfs(G.g, 'A').order.join(' '), dfo = L.dfs(G.g, 'A').order.join(' ');
+    return mkGen('recorrido BFS', 'Recorré este grafo con <b>BFS</b> desde A, visitando los vecinos en orden alfabético. ¿En qué orden se visitan los vértices?' + drawGraph(G.g) + edgeList(G), ord, [dfo, G.g.verts.join(' '), 'A ' + shuffle(G.g.verts.slice(1)).join(' '), 'A ' + shuffle(G.g.verts.slice(1)).join(' ')],
+      'BFS usa una cola: primero todos los vecinos de A, después los vecinos de esos, por niveles. Orden: <b>' + ord + '</b>. (DFS daría ' + dfo + '.)'); },
+  saltos: function () { var G, d, t, tries = 0; do { G = randGraph(7, 3); d = hops(G.g, 'A'); t = G.g.verts.filter(function (v) { return d[v] >= 2; }); } while (!t.length && tries++ < 30); t = pick(t);
+    var path = []; var bs = L.bfs(G.g, 'A');
+    return mkNum('camino con menos conexiones', '¿Cuál es la menor cantidad de aristas para ir de A a <b>' + t + '</b>? ¿Qué algoritmo lo encuentra?' + drawGraph(G.g) + edgeList(G), d[t], [d[t] + 1, d[t] - 1, d[t] + 2, G.g.verts.length - 1],
+      '<b>BFS</b> desde A recorre por niveles: nivel 1 = vecinos de A, nivel 2 = vecinos de esos, etc. ' + t + ' aparece en el nivel <b>' + d[t] + '</b>, así que el camino más corto en cantidad de conexiones tiene ' + d[t] + ' aristas. DFS no sirve para esto: puede encontrar un camino más largo.'); },
+  dijkstra: function () { var G, dj, t, alt, tries = 0;
+    do { G = randGraph(6, 3, true); dj = L.dijkstra(G.g, 'A'); var h = hops(G.g, 'A'); t = pick(G.g.verts.slice(1));
+      var p = (function () { var prev = {}, q = ['A'], seen = { A: 1 }; while (q.length) { var u = q.shift(); G.g.adj[u].forEach(function (e) { if (!seen[e.to]) { seen[e.to] = 1; prev[e.to] = { u: u, w: e.w }; q.push(e.to); } }); } var s = 0, v = t; while (v !== 'A') { s += prev[v].w; v = prev[v].u; } return s; })();
+      alt = p; tries++; } while (tries < 40 && alt === dj.dist[t]);
+    var path = L.pathTo(dj.prev, 'A', t);
+    return mkNum('Dijkstra', 'Los números son distancias. ¿Cuál es la <b>distancia mínima</b> de A a <b>' + t + '</b>?' + drawGraph(G.g) + edgeList(G), dj.dist[t], [alt, dj.dist[t] + 1, dj.dist[t] + 2, dj.dist[t] - 1, alt + 1],
+      'Con <b>Dijkstra</b> desde A (siempre se fija el vértice no visitado de menor distancia y se actualizan sus vecinos): camino <b>' + path.join(' → ') + '</b>, distancia <b>' + dj.dist[t] + '</b>.' + (alt !== dj.dist[t] ? ' El camino con menos aristas (el que da BFS) pesa ' + alt + ': por eso con distancias no alcanza con BFS.' : '')); },
+  dfs: function () { var G = randGraph(6, 2), dfo = L.dfs(G.g, 'A').order.join(' '), ord = L.bfs(G.g, 'A').order.join(' ');
+    return mkGen('recorrido DFS', 'Recorré este grafo con <b>DFS</b> desde A, visitando los vecinos en orden alfabético. ¿En qué orden se visitan los vértices?' + drawGraph(G.g) + edgeList(G), dfo, [ord, G.g.verts.join(' '), 'A ' + shuffle(G.g.verts.slice(1)).join(' '), 'A ' + shuffle(G.g.verts.slice(1)).join(' ')],
+      'DFS avanza todo lo posible por el primer vecino no visitado y recién retrocede cuando no puede seguir (usa una pila o recursión). Orden: <b>' + dfo + '</b>. (BFS daría ' + ord + '.)'); },
+  hashpos: function () { return GENQ[2](); },
+  carga: function () { return GENQ[3](); },
+  probe: function () { var m = pick([7, 11, 13]), mode = pick(['lin', 'cuad', 'dob']), names = { lin: 'sondeo lineal', cuad: 'sondeo cuadrático', dob: 'doble hash' }, keys, res, st, tries = 0;
+    do { keys = []; var base = shuffleUnique(4, 10, 99); keys = base.slice(); var h0 = base[rnd(4)] % m; keys.push(h0 + m * (2 + rnd(6))); res = L.hashInsert(m, keys, mode); st = res.steps[res.steps.length - 1]; tries++; }
+    while (tries < 60 && (st.pos === null || st.probes.length < 2 || keys.slice(0, 4).indexOf(keys[4]) >= 0));
+    var k = keys[4], fn = mode === 'lin' ? '(h + i) mod ' + m : mode === 'cuad' ? '(h + i²) mod ' + m : '(h + i·h₂(k)) mod ' + m + ', con h₂(k) = 1 + (k mod ' + (m - 1) + ') = ' + st.h2;
+    return mkNum(names[mode], 'Tabla de tamaño ' + m + ', h(k) = k mod ' + m + ', colisiones con <b>' + names[mode] + '</b>: ' + fn + '. Se insertan en orden ' + keys.join(', ') + '. ¿En qué posición queda el <b>' + k + '</b>?', st.pos, [st.h, (st.h + 1) % m, st.probes[1], (st.pos + 1) % m, (st.h + 2) % m, (st.h + 4) % m],
+      'h(' + k + ') = ' + st.h + '. Posiciones probadas: ' + st.probes.join(' → ') + ' → queda en la <b>' + st.pos + '</b>. Antes quedaron: ' + res.steps.slice(0, 4).map(function (s) { return s.k + '→' + s.pos; }).join(', ') + '.'); },
+  acceso: function () { var Q = [
+      ['Acceder al elemento de la posición i de un <b>arreglo</b>', 'O(1)', 'Se calcula la dirección directamente (inicio + i · tamaño).'],
+      ['Acceder al elemento de la posición i de una <b>lista enlazada</b>', 'O(n)', 'Hay que recorrer desde el primer nodo siguiendo i punteros.'],
+      ['Insertar al <b>inicio</b> de una lista enlazada', 'O(1)', 'Se crea el nodo y se lo apunta al primero: no se mueve nada.'],
+      ['Insertar al <b>inicio</b> de un arreglo', 'O(n)', 'Hay que correr todos los elementos un lugar.'],
+      ['Eliminar un elemento del <b>medio</b> de un arreglo', 'O(n)', 'Hay que correr los elementos que están a la derecha.'],
+      ['Insertar en una lista enlazada <b>teniendo ya el nodo anterior</b>', 'O(1)', 'Solo se reacomodan dos punteros. Lo caro es llegar a ese nodo (O(n)).'],
+      ['Buscar un valor en una lista enlazada <b>no ordenada</b>', 'O(n)', 'En el peor caso se recorren todos los nodos.']], x = pick(Q);
+    return mkGen('arreglo vs lista', '¿Qué costo tiene esta operación? ' + x[0] + '.', x[1], ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'], x[2], true); },
+  bm: function () { var m = 3 + rnd(6), c = Math.ceil(m / 2), Q = [
+      ['máximo de claves por nodo', m - 1, 'Un nodo tiene como máximo m hijos y m − 1 claves.'],
+      ['mínimo de claves de un nodo que no es la raíz', c - 1, 'Mínimo de hijos ⌈m/2⌉ = ' + c + ', y siempre hay una clave menos que hijos: ⌈m/2⌉ − 1 = ' + (c - 1) + '.'],
+      ['mínimo de hijos de un nodo interno que no es la raíz', c, '⌈m/2⌉ = ⌈' + m + '/2⌉ = ' + c + '.'],
+      ['máximo de hijos por nodo', m, 'El orden m es justamente la cantidad máxima de hijos.'],
+      ['mínimo de claves de la raíz (si el árbol no está vacío)', 1, 'La raíz es la excepción: puede tener una sola clave (y 2 hijos si no es hoja).']], x = pick(Q);
+    return mkNum('árbol B', 'En un árbol B de <b>orden ' + m + '</b>, ¿cuál es el ' + x[0] + '?', x[1], [m - 1, c - 1, c, m, m + 1, 1, 2, Math.floor(m / 2)], x[2] + ' Con m = ' + m + ': entre ' + (c - 1) + ' y ' + (m - 1) + ' claves por nodo (la raíz, desde 1). Si un nodo llega a ' + m + ' claves, se divide.'); }
+};
+function seqSim(isPila) {
+  var ops = [], k = 0, n = 0;
+  for (var i = 0; i < 8; i++) { if (n === 0 || Math.random() < 0.6) { k++; ops.push(['in', k * 10]); n++; } else { ops.push(['out']); n--; } }
+  function run(lifo) { var a = [], last = null; ops.forEach(function (o) { if (o[0] === 'in') a.push(o[1]); else last = lifo ? a.pop() : a.shift(); }); return { a: a, last: last }; }
+  var me = run(isPila), other = run(!isPila), name = isPila ? 'pila' : 'cola';
+  var verb = isPila ? ['apilar', 'desapilar'] : ['encolar', 'desencolar'];
+  var txt = ops.map(function (o) { return o[0] === 'in' ? verb[0] + '(' + o[1] + ')' : verb[1] + '()'; }).join(', ');
+  var show = function (r) { return r.a.length ? r.a.join(', ') : '(vacía)'; };
+  var lbl = isPila ? 'de abajo hacia el tope' : 'del frente al final';
+  return mkGen(isPila ? 'pila' : 'cola', 'Sobre una ' + name + ' vacía se hace: <code>' + txt + '</code>. ¿Cómo queda la ' + name + ', ' + lbl + '?', show(me), [show(other), me.a.slice().reverse().join(', ') || '(vacía)', show({ a: me.a.slice(1) }), show({ a: me.a.concat([k * 10 + 10]) })],
+    (isPila ? 'Pila (LIFO): desapilar saca el <b>último</b> que entró.' : 'Cola (FIFO): desencolar saca el <b>primero</b> que entró.') + ' Queda: <b>' + show(me) + '</b>. ' + (isPila ? 'Con una cola' : 'Con una pila') + ' quedaría ' + show(other) + '.');
+}
+/* una práctica concreta a partir de su especificación */
+function makePractice(spec) {
+  if (typeof spec === 'object') return { flash: true, t: 'De memoria', q: spec.q, a: spec.a };
+  var i = spec.indexOf(':'), kind = spec.slice(0, i), arg = spec.slice(i + 1);
+  if (kind === 'g') { var j = arg.indexOf(':'), name = j < 0 ? arg : arg.slice(0, j), ids = j < 0 ? null : arg.slice(j + 1).split(' '); var q = PRACT[name](ids); if (q.t && q.t.indexOf('Generada') < 0 && !q.flash) q.t = 'Generada · ' + q.t; return q; }
+  if (kind === 'qz') { var qs = DATA.quiz.filter(function (x) { return x.t === arg; }); return qs.length ? pick(qs) : PRACT.casoNo(); }
+  if (kind === 'cs') { var cs = arg === '*' ? DATA.casos : DATA.casos.filter(function (x) { return x.t === arg; }), c = pick(cs.length ? cs : DATA.casos);
+    return { flash: true, t: 'Caso · ' + c.t + (c.de ? ' (' + c.de + ')' : ''), q: c.q + '<p class="muted">Pensá la estructura, el costo de las operaciones y qué descartarías.</p>', a: '<p><b>Estructura:</b> ' + c.a + '</p><p><b>Por qué:</b> ' + c.why + '</p>' + (c.no ? '<p><b>Qué descartar:</b> ' + c.no + '</p>' : '') }; }
+  if (kind === 'rec') { var r = REC_EX[+arg];
+    return { flash: true, t: 'Escribila en papel', q: r.q + ' Indicá caso base, caso recursivo y complejidad.', a: '<pre><code>' + esc(r.s) + '</code></pre><p><b>Caso base:</b> la estructura vacía (<code>nil</code>)' + (/hojas/.test(r.q) ? ' y, además, la hoja (sin hijos), que cuenta 1' : '') + '. <b>Caso recursivo:</b> ' + (/árbol/.test(r.q) ? 'se resuelve para cada subárbol y se combinan los resultados' : 'se resuelve para el resto de la lista (<code>n.sig</code>) y se suma lo del nodo actual') + '. <b>Complejidad:</b> ' + r.o + ', cada nodo se visita una vez.</p>' }; }
+  return PRACT.casoNo();
+}
+function flashCard(q, num, onAnswer) {
+  var card = h('div', { class: 'q-card' });
+  card.innerHTML = '<div class="q-num">' + num + '</div><div class="q-body"><div class="eyebrow">' + esc(q.t || '') + '</div><div class="q-q">' + q.q + '</div>' +
+    '<textarea class="ta" rows="4" placeholder="Escribí tu respuesta como en el final (opcional, se borra al cambiar de pregunta)"></textarea>' +
+    '<div class="q-actions"><button class="btn primary fc-show">Ver respuesta modelo</button></div><div class="fc-ans" hidden><div class="q-fb">' + q.a + '</div>' +
+    '<div class="actions"><span class="muted">¿Tu respuesta tenía lo importante?</span><button class="btn fc-ok">Sí, la sabía</button><button class="btn fc-bad">Me faltó</button></div></div></div>';
+  $('.fc-show', card).addEventListener('click', function () { $('.fc-ans', card).hidden = false; this.hidden = true; });
+  function grade(ok) { $$('.fc-ans .btn', card).forEach(function (b) { b.disabled = true; }); $('.fc-ans .q-fb', card).className = 'q-fb ' + (ok ? 'ok' : 'bad'); if (onAnswer) onAnswer(ok); }
+  $('.fc-ok', card).addEventListener('click', function () { grade(true); });
+  $('.fc-bad', card).addEventListener('click', function () { grade(false); });
+  return card;
+}
+RENDER.saber = function () {
+  var P = $('#saber');
+  var st = store('saber') || {};
+  var all = []; DATA.saber.forEach(function (g) { g.items.forEach(function (it) { it.g = g; all.push(it); }); });
+  var byId = {}; all.forEach(function (it) { byId[it.id] = it; });
+  var filter = 'todos', counter = 0;
+  function S(id) { return st[id] || (st[id] = { ok: 0, bad: 0, streak: 0, dom: false }); }
+  function status(id) { var s = st[id]; if (!s || (!s.ok && !s.bad && !s.dom)) return ['', 'sin practicar'];
+    if (s.dom) return ['ok', 'lo sé'];
+    if (s.streak === 0 && s.bad) return ['alta', 'repasar'];
+    return ['acc', s.ok + ' bien · ' + s.bad + ' mal']; }
+  var html = '<section><div><div class="eyebrow">Qué saber</div><h2>Todo lo que hay que saber hacer para el final</h2></div>' +
+    '<p class="lead">Cada punto es algo concreto que te pueden pedir, ordenado por lo que más se repite en los 8 finales. Apretá <b>Practicar</b> para que te tome ese punto: las preguntas numéricas (T(n), árboles, hash, grafos) salen con datos nuevos cada vez y se corrigen solas; las de teoría las respondés de memoria y comparás con la respuesta modelo. Con <b>2 bien seguidas</b> el punto se marca como sabido (también lo podés tildar a mano). Tu progreso queda guardado en este navegador.</p>' +
+    '<div class="sb-prog" id="sb-prog"></div>' +
+    '<div class="actions"><button class="btn primary" id="sb-mix">Práctica mezclada</button><span class="muted">elige al azar entre lo que todavía no sabés, primero lo que marcaste para repasar</span></div><div id="sb-mixbox"></div>' +
+    '<div class="filters" id="sb-fil" role="group" aria-label="Filtrar"><span class="eyebrow">Mostrar</span><button class="chip" data-f="todos" aria-pressed="true">Todos</button><button class="chip" data-f="pend" aria-pressed="false">Lo que no sé</button><button class="chip" data-f="rep" aria-pressed="false">Para repasar</button></div></section>';
+  html += DATA.saber.map(function (g, gi) {
+    return '<section class="sb-group" id="sb-' + g.id + '"><div class="sb-ghead"><div><div class="eyebrow">' + (gi + 1) + ' · ' + esc(g.freq) + '</div><h2>' + g.t + '</h2></div><span class="tag ' + g.prio + '">' + g.prio + '</span><span class="q-score sb-gcount" data-g="' + g.id + '"></span></div><div class="sb-list">' +
+      g.items.map(function (it) {
+        return '<article class="sb-item" id="sb-i-' + it.id + '" data-id="' + it.id + '"><div class="sb-row"><label class="sb-chk"><input type="checkbox" data-id="' + it.id + '" aria-label="Lo sé"></label><div class="sb-txt"><p>' + it.s + '</p><div class="sb-meta"><span class="pill sb-st"></span>' +
+          (it.ref || []).map(function (id) { return '<a class="pill acc" href="#teoria" data-card="' + id + '">' + esc(cardTitle(id)) + '</a>'; }).join('') +
+          (it.tab ? '<a class="pill" href="#' + it.tab + '" data-tab="' + it.tab + '">' + TABNAME[it.tab] + ' →</a>' : '') + '</div></div><button class="btn sb-go" data-id="' + it.id + '">Practicar</button></div><div class="sb-box" hidden></div></article>';
+      }).join('') + '</div></section>';
+  }).join('');
+  P.innerHTML = '<div class="wrap"><main>' + html + '</main></div>';
+
+  function save() { store('saber', st); }
+  function record(id, ok) { var s = S(id); if (ok) { s.ok++; s.streak++; if (s.streak >= 2) s.dom = true; } else { s.bad++; s.streak = 0; s.dom = false; } save(); paint(); }
+  function paint() {
+    var tot = all.length, dom = 0;
+    all.forEach(function (it) {
+      var el = $('#sb-i-' + it.id), s = st[it.id], d = !!(s && s.dom), sv = status(it.id);
+      if (d) dom++;
+      el.classList.toggle('done', d); $('.sb-chk input', el).checked = d;
+      var pl = $('.sb-st', el); pl.className = 'pill sb-st ' + sv[0]; pl.textContent = sv[1];
+      var show = filter === 'todos' || (filter === 'pend' && !d) || (filter === 'rep' && s && !d && s.bad && s.streak === 0);
+      el.classList.toggle('hidden-by-filter', !show);
+    });
+    DATA.saber.forEach(function (g) { var n = g.items.filter(function (it) { return st[it.id] && st[it.id].dom; }).length; $('.sb-gcount[data-g="' + g.id + '"]', P).textContent = n + ' de ' + g.items.length;
+      $('#sb-' + g.id).classList.toggle('hidden-by-filter', g.items.every(function (it) { return $('#sb-i-' + it.id).classList.contains('hidden-by-filter'); })); });
+    $('#sb-prog').innerHTML = '<div class="sb-bar"><span style="width:' + Math.round(100 * dom / tot) + '%"></span></div><div class="q-score">' + dom + ' de ' + tot + ' puntos sabidos</div>' +
+      '<div class="sb-gbars">' + DATA.saber.map(function (g) { var n = g.items.filter(function (it) { return st[it.id] && st[it.id].dom; }).length; return '<a href="#saber" data-jump="sb-' + g.id + '" class="sb-gb"><span>' + g.t + '</span><span class="sb-bar sm"><span style="width:' + Math.round(100 * n / g.items.length) + '%"></span></span><span class="muted">' + n + '/' + g.items.length + '</span></a>'; }).join('') + '</div>';
+  }
+  function practice(it, box, mix) {
+    box.hidden = false; box.innerHTML = '';
+    var q = makePractice(pick(it.p)); counter++;
+    if (mix) { var head = h('div', { class: 'sb-mixhead' }); head.innerHTML = '<div class="eyebrow">' + esc(it.g.t) + '</div><p><b>' + it.s + '</b></p>'; box.appendChild(head); }
+    var card = q.flash ? flashCard(q, counter, function (ok) { record(it.id, ok); }) : quizCard(q, counter, function (ok) { record(it.id, ok); });
+    box.appendChild(card);
+    var act = h('div', { class: 'actions' });
+    act.innerHTML = '<button class="btn primary sb-next">' + (mix ? 'Siguiente punto' : 'Otra pregunta de este punto') + '</button>' + (mix ? '<button class="btn sb-same">Otra de este punto</button>' : '') + '<button class="btn sb-close">Cerrar</button>';
+    box.appendChild(act);
+    $('.sb-next', act).addEventListener('click', function () { if (mix) mixNext(); else practice(it, box); });
+    if (mix) $('.sb-same', act).addEventListener('click', function () { practice(it, box, true); });
+    $('.sb-close', act).addEventListener('click', function () { box.hidden = true; box.innerHTML = ''; });
+  }
+  var lastMix = null;
+  function mixNext() {
+    var pend = all.filter(function (it) { return !(st[it.id] && st[it.id].dom); });
+    if (!pend.length) pend = all;
+    var rep = pend.filter(function (it) { var s = st[it.id]; return s && s.bad && s.streak === 0; });
+    var pool = rep.length && Math.random() < 0.6 ? rep : pend;
+    var alta = pool.filter(function (it) { return it.g.prio === 'alta'; });
+    if (alta.length && Math.random() < 0.7) pool = alta;
+    if (pool.length > 1) pool = pool.filter(function (it) { return it !== lastMix; });
+    var it = pick(pool); lastMix = it;
+    practice(it, $('#sb-mixbox'), true);
+  }
+  P.addEventListener('click', function (e) {
+    var b = e.target.closest('.sb-go');
+    if (b) { var it = byId[b.dataset.id]; practice(it, $('.sb-box', $('#sb-i-' + it.id))); return; }
+    if (e.target.closest('#sb-mix')) { mixNext(); $('#sb-mixbox').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+    var c = e.target.closest('#sb-fil .chip');
+    if (c) { filter = c.dataset.f; $$('#sb-fil .chip', P).forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); }); paint(); return; }
+    var t = e.target.closest('a[data-tab]'); if (t) { e.preventDefault(); showTab(t.dataset.tab); window.scrollTo(0, 0); return; }
+    var j = e.target.closest('a[data-jump]'); if (j) { e.preventDefault(); var el = document.getElementById(j.dataset.jump); if (el) el.scrollIntoView({ behavior: 'smooth' }); }
+  });
+  P.addEventListener('change', function (e) {
+    var t = e.target; if (!t.matches('.sb-chk input')) return;
+    var s = S(t.dataset.id); s.dom = t.checked; if (t.checked && s.streak < 2) s.streak = 2; if (!t.checked) s.streak = 0; save(); paint();
+  });
+  paint();
 };
 
 /* ============ INICIO ============ */
