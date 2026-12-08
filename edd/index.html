@@ -272,10 +272,10 @@ a.pill{text-decoration:none}
   <div class="tabs" role="tablist" aria-label="Secciones de la guía">
     <button class="tab" role="tab" id="tab-saber" aria-controls="saber" aria-selected="true">Qué saber<span class="n">checklist</span></button>
     <button class="tab" role="tab" id="tab-teoria" aria-controls="teoria" aria-selected="false">Teoría<span class="n">conceptos</span></button>
-    <button class="tab" role="tab" id="tab-casos" aria-controls="casos" aria-selected="false">Casos<span class="n">¿qué estructura?</span></button>
+    <button class="tab" role="tab" id="tab-casos" aria-controls="casos" aria-selected="false">Casos<span class="n">generador · 100</span></button>
     <button class="tab" role="tab" id="tab-complejidad" aria-controls="complejidad" aria-selected="false">Complejidad<span class="n">generador</span></button>
     <button class="tab" role="tab" id="tab-arboles" aria-controls="arboles" aria-selected="false">Árboles<span class="n">ABB y AVL</span></button>
-    <button class="tab" role="tab" id="tab-hash" aria-controls="hash" aria-selected="false">Hash<span class="n">simulador</span></button>
+    <button class="tab" role="tab" id="tab-hash" aria-controls="hash" aria-selected="false">Hash<span class="n">teoría · práctica</span></button>
     <button class="tab" role="tab" id="tab-grafos" aria-controls="grafos" aria-selected="false">Grafos<span class="n">BFS · DFS · Dijkstra</span></button>
     <button class="tab" role="tab" id="tab-quizzes" aria-controls="quizzes" aria-selected="false">Quizzes<span class="n">preguntas</span></button>
     <button class="tab" role="tab" id="tab-finales" aria-controls="finales" aria-selected="false">Finales<span class="n">resueltos</span></button>
@@ -1752,6 +1752,180 @@ DATA.saber = [
 ]}
 ];
 
+/* content6.js — Teoría y preguntas de hash, y generador de 100 casos ("¿qué estructura usarías?"). */
+
+/* ============ HASH: TEORÍA ============ */
+DATA.hashIdeas = [
+  ['Una fórmula elige el casillero', 'La <b>función hash</b> convierte la clave en una posición del arreglo: h(k) = k mod m. Para buscar se hace la misma cuenta y se va directo: <b>buscar, insertar y eliminar cuestan O(1) en promedio</b>.'],
+  ['Colisión', 'Dos claves distintas que caen en la misma posición. Es <b>inevitable</b> porque hay muchas más claves posibles que posiciones; solo se reduce con una buena función hash.'],
+  ['Factor de carga', '<b>α = n / m</b> (elementos guardados / tamaño). Cuanto más alto, más colisiones y más lento. Arriba de <b>0,7</b> se hace <b>rehashing</b>.'],
+  ['No guarda orden', 'Los datos quedan desparramados según la fórmula. Si piden un <b>listado ordenado</b> o búsquedas por rango, la hash no sirve: AVL (memoria) o B+ (disco).']
+];
+DATA.hashFunc = [
+  ['División', 'h(k) = k mod m', 'Simple y rápida. Conviene m primo y lejos de potencias de 2 o de 10.'],
+  ['Multiplicación', 'h(k) = ⌊m · (A·k mod 1)⌋, A ≈ 0,618', 'Más cara, mejor dispersión. Ej.: k = 50, m = 10 → 30,9 → 0,9 · 10 → 9.'],
+  ['Bernstein', 'hash = hash · 33 + código ASCII (arranca en 5381)', 'Para cadenas de texto (claves alfanuméricas).']
+];
+DATA.hashTec = [
+  ['Encadenamiento (hash abierta)', 'Cada posición guarda una lista con todas las claves que caen ahí.', 'Simple; nunca se llena (α puede pasar de 1); borrar es fácil.', 'Memoria extra por punteros; listas largas si α crece.'],
+  ['Sondeo lineal (hash cerrada)', 'Si está ocupada prueba h+1, h+2, h+3… (circular).', 'Simple; buen uso de caché (posiciones contiguas).', '<b>Agrupamiento primario</b>: se forman bloques ocupados que crecen.'],
+  ['Sondeo cuadrático', 'Prueba h+1², h+2², h+3²… (mod m).', 'Reduce el agrupamiento primario.', 'Más complejo; puede no recorrer todas las posiciones.'],
+  ['Doble hash', 'Una segunda función h₂(k) define el salto.', 'Casi no genera agrupamientos; mejor distribución.', 'Más cálculo en cada intento.']
+];
+DATA.hashAlpha = [
+  ['Menos de 0,5', 'Bajo', 'Buena dispersión, pocas colisiones.'],
+  ['0,5 a 0,7', 'Moderado', 'Empiezan los agrupamientos.'],
+  ['Más de 0,7', 'Alto', 'Zonas densas, búsquedas lentas: hacer rehashing.']
+];
+
+/* ============ HASH: PREGUNTAS DE LOS FINALES ============ */
+/* [pregunta, final(es), respuesta modelo] */
+DATA.hashPreg = [
+  ['Defina tabla hash. ¿Por qué la función de dispersión es un algoritmo crítico para la estructura?', 'Septiembre',
+   'Una tabla hash es un arreglo más una función de dispersión que convierte cada clave en una posición del arreglo; asocia claves con valores. La función es <b>crítica</b> porque de ella depende todo el rendimiento: si reparte bien las claves hay pocas colisiones y las operaciones son O(1); si las amontona en pocas posiciones, buscar se vuelve lento (hasta O(n)). Además se ejecuta en cada operación, así que tiene que ser rápida.'],
+  ['¿Qué es una función de dispersión y qué propiedades debería cumplir?', 'Julio 2025',
+   'Es la función que transforma una clave en una posición de la tabla, por ejemplo h(k) = k mod m. Propiedades: <b>rápida</b> de calcular, que <b>reparta las claves uniformemente</b> en la tabla y que sea <b>determinista</b> (la misma clave siempre da la misma posición).'],
+  ['¿Qué es una colisión y por qué se produce?', 'Corregido · Julio 2026 · Agosto 2026',
+   'Una colisión ocurre cuando dos claves distintas obtienen la misma posición: h(k1) = h(k2). Se produce porque hay muchas más claves posibles que posiciones en la tabla, así que es inevitable; una buena función hash solo la hace menos frecuente.'],
+  ['Compare dos técnicas para manejar colisiones, con al menos una ventaja y una desventaja de cada una.', 'Corregido · Julio 2025 · Agosto 2026',
+   '<b>Encadenamiento:</b> cada posición guarda una lista con las claves que colisionan. Ventaja: simple y nunca se llena. Desventaja: usa memoria extra por los punteros y las listas se alargan si crece el factor de carga.<br><b>Sondeo lineal:</b> si la posición está ocupada se prueba la siguiente. Ventaja: simple y aprovecha la caché. Desventaja: genera agrupamiento primario (bloques ocupados que alargan las búsquedas).'],
+  ['Tabla con direccionamiento abierto: describa sondeo lineal, sondeo cuadrático y doble hash, con ventajas y desventajas.', 'Julio 2026',
+   '<b>Lineal:</b> prueba h, h+1, h+2… Simple y buen uso de caché, pero genera agrupamiento primario.<br><b>Cuadrático:</b> prueba h+1², h+2², h+3²… Reduce el agrupamiento primario, pero es más complejo y puede no recorrer toda la tabla.<br><b>Doble hash:</b> el salto lo da una segunda función h₂(k). Casi no genera agrupamientos, pero requiere más cálculo en cada intento.'],
+  ['Defina factor de carga. Una tabla de 100 posiciones guarda 75 elementos: calcúlelo y explique cómo afecta a la búsqueda e inserción.', 'Modelo General',
+   'El factor de carga mide qué tan llena está la tabla: <b>α = n / m</b>. Acá α = 75 / 100 = <b>0,75</b>. Está por encima de 0,7, así que hay muchas colisiones: buscar e insertar tardan más porque hay que probar más posiciones (o recorrer listas más largas). Conviene hacer rehashing a una tabla más grande.'],
+  ['¿Qué relación hay entre el factor de carga y el rendimiento? ¿Qué pasa si aumenta considerablemente?', 'Agosto 2026 · Julio 2025',
+   'Cuanto más alto el factor de carga, más colisiones y más lentas las operaciones. Si aumenta mucho, la búsqueda tiende a O(n) y, en direccionamiento abierto, la tabla se puede llenar. Se resuelve con <b>rehashing</b>: crear una tabla más grande y reinsertar todos los elementos.'],
+  ['Describa el redimensionamiento de una tabla hash. ¿Cómo afecta a la tabla y qué se debe hacer?', 'Septiembre',
+   'Cuando el factor de carga supera un límite (por ejemplo 0,7) se crea una tabla más grande, normalmente de tamaño primo cercano al doble. Como la función depende del tamaño (k mod m), las posiciones viejas dejan de valer: hay que <b>recalcular la posición de cada elemento</b> con el nuevo m y reinsertarlo. Cuesta O(n), pero se hace pocas veces y después el factor de carga baja.'],
+  ['¿Cuál es la utilidad de las tablas hash? ¿Qué elementos la componen? ¿Qué problemas pueden surgir y cómo se resuelven?', 'Junio 2024',
+   '<b>Utilidad:</b> buscar, insertar y eliminar por clave en O(1) promedio (diccionarios, índices, inventarios, detectar duplicados).<br><b>Elementos:</b> un arreglo (la tabla), una función de dispersión y un método de resolución de colisiones.<br><b>Problemas:</b> las colisiones y el crecimiento del factor de carga.<br><b>Soluciones:</b> una buena función hash, encadenamiento o sondeo para las colisiones, y rehashing cuando el factor de carga supera el límite.'],
+  ['Tabla de tamaño 11, h(k) = k mod 11. Inserte 22, 15, 37, 48 y 59 con encadenamiento y con sondeo lineal. Represente el estado final.', 'Modelo General',
+   'Posiciones: 22 → 0; 15, 37, 48 y 59 → 4.<br><b>Encadenamiento:</b> posición 0: 22; posición 4: 15 → 37 → 48 → 59; el resto vacío.<br><b>Sondeo lineal:</b> 0: 22; 4: 15; 5: 37; 6: 48; 7: 59. El bloque del 4 al 7 muestra el agrupamiento primario. (Probalo en el simulador de abajo.)']
+];
+
+/* ============ GENERADOR DE CASOS ============ */
+DATA.gcOpts = [
+  ['pila', 'Pila'], ['cola', 'Cola'], ['lista', 'Lista enlazada'], ['arreglo', 'Arreglo'],
+  ['hash', 'Tabla hash'], ['abb', 'ABB'], ['avl', 'Árbol AVL'], ['bmas', 'Árbol B+ (disco)'],
+  ['glista', 'Grafo con lista de adyacencia'], ['gmatriz', 'Grafo con matriz de adyacencia'],
+  ['bfs', 'BFS'], ['dijkstra', 'Dijkstra']
+];
+/* [situación, respuesta, por qué, qué descartar, respuestas alternativas aceptadas] */
+DATA.gencasos = [
+ /* ---- PILA ---- */
+ ['Un navegador tiene un botón "Atrás" que vuelve a la última página visitada.', 'pila', 'La última página visitada es la primera a la que se vuelve (LIFO). Se apila al visitar y se desapila al volver: O(1).', 'Cola: volvería a la primera página visitada, no a la última.'],
+ ['Hay que verificar si los paréntesis, corchetes y llaves de una expresión están bien balanceados.', 'pila', 'Cada apertura se apila; cada cierre tiene que coincidir con el tope (el último abierto) y lo desapila. Al final la pila debe quedar vacía. O(1) por símbolo, O(n) en total.', 'Cola: compararía el cierre con el primero que se abrió, que no es el que corresponde.'],
+ ['Un editor de texto permite deshacer las últimas acciones realizadas.', 'pila', 'La última acción es la primera que se deshace (LIFO). Apilar al hacer una acción y desapilar al deshacer: O(1).', 'Cola: deshacería la acción más vieja.'],
+ ['Una calculadora evalúa expresiones en notación postfija, como 3 4 + 2 *.', 'pila', 'Los números se apilan; cada operador desapila los dos últimos, opera y apila el resultado. Todo O(1) por símbolo.', 'Cola: tomaría los operandos más viejos en lugar de los últimos.'],
+ ['El sistema tiene que guardar las llamadas a funciones pendientes de un programa recursivo, para retomarlas cuando terminen las que llamaron.', 'pila', 'Es la pila de llamadas: la última función llamada es la primera que termina y devuelve el control (LIFO). Apilar al llamar y desapilar al retornar: O(1).', 'Cola: retomaría primero la llamada más vieja, que todavía está esperando.'],
+ ['Un programa explora un laberinto: avanza por un camino y, si llega a un callejón sin salida, vuelve al último cruce para probar otra opción (backtracking).', 'pila', 'Se apila cada cruce visitado; al encontrar un callejón se desapila para volver al último cruce (LIFO). O(1) por operación.', 'Cola: volvería al primer cruce, no al último.'],
+ ['Hay que invertir el orden de los caracteres de una palabra.', 'pila', 'Se apilan todos los caracteres y al desapilarlos salen en orden inverso (LIFO). O(n) en total.', 'Cola: los devolvería en el mismo orden.'],
+ ['Un formulario permite volver al estado anterior todas las veces que se quiera, sin un límite de cambios.', 'pila', 'Cada cambio se apila y "volver" desapila el último (LIFO), O(1). Implementada con nodos porque no hay límite de tamaño.', 'Cola: volvería al primer estado, no al anterior.'],
+ ['Hay que recorrer un grafo en profundidad (DFS) sin usar recursión.', 'pila', 'DFS sigue un camino hasta el fondo y retrocede al último vértice con vecinos sin visitar: eso es LIFO. La pila reemplaza a la pila de llamadas de la recursión.', 'Cola: daría un recorrido por niveles (BFS), no en profundidad.'],
+ ['En un juego de cartas siempre se toma la carta de arriba del mazo de descarte, que es la última que se tiró.', 'pila', 'La última carta tirada es la primera que se toma (LIFO): apilar al tirar y desapilar al tomar, O(1).', 'Cola: tomaría la primera carta que se tiró.'],
+ ['Un editor debe permitir deshacer y también rehacer acciones.', 'pila', 'Dos pilas: cada acción va a "deshacer" y se vacía "rehacer". Deshacer pasa el tope de "deshacer" a "rehacer"; rehacer hace lo inverso. Todo O(1) y respeta el orden LIFO.', 'Una cola, o una sola pila: no permiten volver a aplicar lo que se deshizo.'],
+ ['Un sistema de revisión atiende siempre el último documento que llegó, porque es el más actualizado.', 'pila', 'Se atiende primero el último que llegó (LIFO): apilar al llegar y desapilar al atender, O(1).', 'Cola: atendería primero el documento más viejo.'],
+ /* ---- COLA ---- */
+ ['Un banco atiende a sus clientes por orden de llegada.', 'cola', 'El primero que llega es el primero que se atiende (FIFO). Encolar al llegar y desencolar al atender: O(1).', 'Pila: atendería primero al último que llegó.'],
+ ['Una impresora compartida imprime los documentos en el orden en que se enviaron.', 'cola', 'FIFO: se imprime primero lo que llegó primero. Encolar y desencolar O(1); con nodos crece sin límite.', 'Pila: imprimiría primero el último documento enviado.'],
+ ['Un sistema de mensajería muestra los mensajes en el orden exacto en que se enviaron y los elimina a medida que se leen.', 'cola', 'El orden de envío es el orden de lectura (FIFO) y desencolar elimina el mensaje leído. O(1).', 'Pila: invertiría el orden de los mensajes.'],
+ ['Un servidor web recibe pedidos y los atiende en el orden en que llegan.', 'cola', 'FIFO: los pedidos se encolan al llegar y se desencolan para atenderlos, ambos O(1).', 'Pila: el primer pedido podría quedar esperando para siempre.'],
+ ['El sistema operativo reparte la CPU entre procesos por turnos: cada uno usa un rato y vuelve al final de la fila.', 'cola', 'Planificación por turnos (round robin): se desencola el proceso del frente, ejecuta y se vuelve a encolar al final. O(1).', 'Pila: siempre ejecutaría el último proceso que llegó.'],
+ ['Un call center pone las llamadas en espera y las atiende por orden de llegada.', 'cola', 'FIFO: la llamada que esperó más se atiende primero. Encolar y desencolar O(1).', 'Pila: atendería primero la última llamada.'],
+ ['Un reproductor de video recibe los cuadros por internet y los reproduce en el orden en que llegaron (buffer).', 'cola', 'Un buffer es una cola: los cuadros se encolan al llegar y se desencolan al reproducirlos, en el mismo orden (FIFO).', 'Pila: reproduciría los cuadros al revés.'],
+ ['Hay que recorrer un grafo por niveles: primero los vecinos del origen, después los vecinos de esos, y así.', 'cola', 'Es BFS, que usa una cola: los vecinos se encolan al descubrirse y se procesan en el orden en que se descubrieron (FIFO).', 'Pila: daría un recorrido en profundidad (DFS).'],
+ ['Un local de comida prepara los pedidos en el orden en que entran.', 'cola', 'FIFO: encolar cada pedido al entrar y desencolar al prepararlo, O(1).', 'Pila: el primer cliente esperaría a que se preparen todos los demás.'],
+ ['En un peaje los autos pasan en el orden en que llegan a la cabina.', 'cola', 'FIFO: se encola cada auto al llegar y se desencola al pasar, O(1).', 'Pila: pasaría primero el último auto que llegó.'],
+ ['Una bandeja de salida envía los correos en el orden en que se escribieron.', 'cola', 'FIFO: se encolan al escribirlos y se desencolan al enviarlos, O(1).', 'Pila: enviaría primero el último correo.'],
+ ['Hay que simular la fila de una caja de supermercado.', 'cola', 'Una fila es una cola: entra por el final y sale por el frente (FIFO), O(1).', 'Pila: el primero de la fila sería el último en pagar.'],
+ /* ---- TABLA HASH ---- */
+ ['Una tienda tiene muchos productos con un código único y necesita acceso muy rápido a cada uno: verificar si existe, ver su precio y actualizar la cantidad.', 'hash', 'Todas las operaciones son por clave exacta y no se pide orden: con una tabla hash por código cuestan O(1) en promedio.', 'AVL: O(log n), y el orden que ofrece no se usa. Lista: buscar es O(n).'],
+ ['Un gestor guarda datos de usuarios por DNI, sin importar el orden. Lo más frecuente es buscar y actualizar.', 'hash', 'Buscar y actualizar por DNI cuestan O(1) en promedio. Para mantener la eficiencia: buena función hash, factor de carga menor a 0,7 y rehashing si crece.', 'AVL: O(log n) y no se necesita orden.'],
+ ['Un corrector ortográfico tiene que verificar rápido si cada palabra de un texto existe en el diccionario.', 'hash', 'Es una búsqueda por clave exacta (la palabra): O(1) promedio con una hash de cadenas (por ejemplo, Bernstein).', 'AVL: O(log n) por palabra. Lista: O(n) por palabra.'],
+ ['Hay que contar cuántas veces aparece cada palabra en un texto muy largo.', 'hash', 'Hash con clave = palabra y valor = contador: cada aparición busca y suma en O(1) promedio, O(n) en total.', 'Lista o arreglo sin orden: buscar cada palabra costaría O(n).'],
+ ['Hay que detectar emails repetidos en una lista de millones, que entra en memoria.', 'hash', 'Se recorre la lista insertando cada email en una hash: si ya estaba, es repetido. O(1) promedio por email, O(n) en total.', 'Comparar todos contra todos: O(n²).'],
+ ['En el login, a partir del nombre de usuario hay que obtener rápido su contraseña cifrada.', 'hash', 'Búsqueda por clave exacta (el nombre de usuario): O(1) promedio.', 'AVL: O(log n) sin necesidad de orden.'],
+ ['Un navegador guarda en caché las páginas visitadas y las busca por su dirección (URL).', 'hash', 'La URL es la clave: guardar y recuperar una página cuesta O(1) promedio.', 'Lista: buscar una URL sería O(n).'],
+ ['Una biblioteca necesita verificar si un libro está disponible a partir de su ISBN.', 'hash', 'El ISBN es una clave única: la consulta cuesta O(1) promedio.', 'AVL: O(log n) y no se pide listado ordenado.'],
+ ['Un compilador busca constantemente las variables por su nombre en la tabla de símbolos.', 'hash', 'Búsqueda por nombre exacto: O(1) promedio con una hash de cadenas.', 'Lista: O(n) por búsqueda.'],
+ ['Un carro de compras debe meter y sacar productos, decir cuántos hay de cada uno y si hay menos de 5 productos distintos.', 'hash', 'Hash producto → cantidad: meter, sacar y "cuántos" son O(1) promedio; para "menos de 5 distintos" alcanza con mirar cuántas claves hay.', 'Árbol: O(log n) y no se pide orden.'],
+ ['Un sistema de tránsito verifica si una patente tiene multas.', 'hash', 'La patente es la clave: O(1) promedio por consulta.', 'Lista: O(n). AVL: O(log n) sin necesidad de orden.'],
+ ['Un estacionamiento obtiene la hora de entrada de un auto a partir del número de ticket.', 'hash', 'Búsqueda por clave exacta (el número de ticket): O(1) promedio.', 'Lista: O(n) por consulta.'],
+ ['En una elección hay que verificar que ningún DNI vote dos veces.', 'hash', 'Antes de cada voto se busca el DNI en una hash de "ya votaron": O(1) promedio, y si no está se inserta.', 'Lista: verificar costaría O(n) por voto.'],
+ /* ---- AVL ---- */
+ ['Un catálogo en memoria debe buscar productos por código, agregar, eliminar y obtener cada tanto un listado ordenado por código.', 'avl', 'Buscar, agregar y eliminar en O(log n) garantizado, y el recorrido inorder da el listado ordenado en O(n).', 'Hash: no guarda orden. ABB: puede degenerar a O(n). Arreglo ordenado: insertar es O(n).'],
+ ['Un sistema de reservas necesita insertar y buscar turnos ordenados por fecha.', 'avl', 'Insertar y buscar en O(log n) garantizado, y el inorder entrega los turnos ordenados por fecha.', 'Hash: no mantiene el orden. ABB: puede degenerar si las fechas llegan ordenadas.'],
+ ['Un ranking de jugadores por puntaje debe insertar y eliminar jugadores y mostrarse siempre ordenado, en memoria.', 'avl', 'Insertar y eliminar en O(log n) y el inorder da el ranking ordenado en O(n).', 'Hash: no ordena. Arreglo ordenado: insertar cuesta O(n).'],
+ ['Una agenda de contactos busca por nombre, lista alfabéticamente y agrega y borra contactos seguido. Todo en memoria.', 'avl', 'O(log n) para buscar, agregar y borrar, y el inorder da la lista alfabética.', 'Hash: no da el orden alfabético.'],
+ ['Hay que encontrar todos los productos con precio entre $1.000 y $5.000. Los datos están en memoria.', 'avl', 'Con un AVL por precio se baja hasta $1.000 en O(log n) y se recorre en inorder hasta $5.000: las búsquedas por rango necesitan orden.', 'Hash: no sirve para rangos porque no guarda orden.'],
+ ['Un diccionario debe buscar palabras y además mostrarlas en orden alfabético.', 'avl', 'Buscar en O(log n) y el inorder lista las palabras en orden alfabético en O(n).', 'Hash: busca en O(1) pero no puede listar en orden.'],
+ ['Un calendario tiene que encontrar el próximo evento después de una fecha dada, e insertar y borrar eventos.', 'avl', 'Un AVL por fecha encuentra el siguiente a una fecha en O(log n) y mantiene el orden ante altas y bajas.', 'Hash: no sabe qué fecha viene después de otra.'],
+ ['Hay que buscar alumnos por legajo y listarlos ordenados. Los legajos se cargan en orden creciente.', 'avl', 'Con datos que llegan ordenados un ABB degeneraría en lista; el AVL se rebalancea y garantiza O(log n). El inorder da el listado ordenado.', 'ABB: con datos ordenados queda como una lista, O(n).'],
+ ['Los asientos de un vuelo están en un ABB sin balancear que quedó desbalanceado después de muchas operaciones. ¿Qué conviene usar?', 'avl', 'Un AVL se rebalancea con rotaciones después de cada inserción o eliminación, así que buscar, insertar y eliminar quedan en O(log n) siempre.', 'ABB desbalanceado: las operaciones pasan a O(n).'],
+ ['Un sistema de stock en memoria consulta seguido el código mínimo y el máximo, además de buscar por código.', 'avl', 'El mínimo es el nodo de más a la izquierda y el máximo el de más a la derecha: O(log n) en un AVL, igual que buscar.', 'Hash: para el mínimo o el máximo hay que recorrer todo, O(n).'],
+ ['Una subasta inserta y retira ofertas y consulta todo el tiempo la mayor oferta.', 'avl', 'La mayor oferta es el máximo del árbol (el nodo de más a la derecha): O(log n). Insertar y retirar también O(log n).', 'Hash: encontrar el máximo cuesta O(n).'],
+ ['Se necesita garantizar O(log n) en el peor caso para buscar, aunque los datos lleguen ordenados.', 'avl', 'El AVL mantiene la altura en O(log n) con rotaciones, sin importar el orden de llegada.', 'ABB: en el peor caso (datos ordenados) es O(n).'],
+ ['Una biblioteca en memoria busca libros por título y los lista en orden alfabético.', 'avl', 'Buscar por título en O(log n) y listar en orden alfabético con el inorder en O(n).', 'Hash: no puede listar en orden alfabético.'],
+ /* ---- ABB ---- */
+ ['Un programa chico guarda unos 50 datos que llegan mezclados al azar; tiene que buscarlos y listarlos ordenados, y el código debe ser lo más simple posible.', 'abb', 'Con datos que llegan al azar un ABB queda razonablemente balanceado (O(log n) en promedio), da el listado ordenado con el inorder y su código es más simple que el de un AVL.', 'Hash: no ordena. (Un AVL también es correcto si se quiere garantía en el peor caso.)', ['avl']],
+ ['Un índice ordenado en memoria recibe las claves en orden aleatorio y se busca un código simple, sin preocuparse por el peor caso.', 'abb', 'En orden aleatorio el ABB tiene altura cercana a log n, así que buscar e insertar cuestan O(log n) en promedio, con código más simple que un AVL.', 'Si las claves pudieran llegar ordenadas, convendría AVL.', ['avl']],
+ /* ---- ÁRBOL B+ ---- */
+ ['Un sistema de archivos guarda millones de registros en disco. Deben estar ordenados y hay muchas altas, bajas y búsquedas.', 'bmas', 'En disco lo caro son las lecturas: el B+ guarda muchas claves por nodo, así que el árbol es muy bajo y cada operación lee pocos nodos. Sus hojas enlazadas mantienen el orden.', 'AVL: unos 20 niveles con un millón de datos, o sea 20 lecturas. Hash: no mantiene el orden.'],
+ ['Una universidad guarda en disco los registros de sus estudiantes. Lo más frecuente: buscar por DNI, altas, bajas y recorridos ordenados por DNI.', 'bmas', 'Disco, orden y altas y bajas: el B+ hace pocas lecturas por operación y sus hojas enlazadas resuelven los recorridos ordenados.', 'AVL: demasiados niveles para disco. Hash: no da recorridos ordenados.'],
+ ['Una base de datos necesita un índice sobre el precio para responder consultas por rango ("precios entre X e Y"). Los datos están en disco.', 'bmas', 'El B+ encuentra el comienzo del rango con pocas lecturas y después recorre las hojas enlazadas en orden. Es lo que usan los índices de MySQL o PostgreSQL.', 'Hash: no sirve para rangos.'],
+ ['Un directorio con millones de archivos en disco debe buscar archivos por nombre.', 'bmas', 'Pocas lecturas de disco por búsqueda porque el árbol es muy bajo, y se mantiene balanceado al crear y borrar archivos (NTFS y ext4 usan árboles de este tipo).', 'AVL: muchos niveles, muchas lecturas.'],
+ ['Un catálogo de productos en disco debe buscar por código, agregar, eliminar y listar ordenado por código.', 'bmas', 'En disco hay que minimizar lecturas: nodos del tamaño de un bloque con muchas claves y hojas enlazadas para el listado ordenado.', 'AVL: pensado para memoria. Hash: sin orden.'],
+ ['Un banco guarda en disco el historial de transacciones y lo consulta por rango de fechas.', 'bmas', 'B+ por fecha: pocas lecturas para llegar a la primera fecha del rango y después las hojas enlazadas se recorren en orden.', 'Hash: no permite rangos.'],
+ ['Una base de datos distribuida debe mantener los datos ordenados y accederlos desde disco con la menor cantidad de lecturas posible.', 'bmas', 'Cada nodo ocupa un bloque y guarda muchas claves: muy pocos niveles, pocas lecturas. Las hojas enlazadas mantienen el orden.', 'AVL: un nivel por lectura y tiene muchos niveles.'],
+ ['Un servidor guarda en disco miles de millones de registros de log y los busca por fecha y hora, también por rangos.', 'bmas', 'B+ por fecha y hora: pocas lecturas por búsqueda y recorrido secuencial de las hojas para los rangos.', 'Hash: no sirve para rangos. AVL: demasiadas lecturas.'],
+ ['El padrón electoral nacional está en disco: hay que buscar por DNI y sacar listados ordenados por DNI.', 'bmas', 'Muchísimos datos en disco con orden: el B+ minimiza las lecturas y lista en orden recorriendo las hojas.', 'Hash: no ordena. AVL: muchos niveles.'],
+ ['Una biblioteca nacional guarda millones de libros en disco, ordenados por ISBN.', 'bmas', 'Árbol muy bajo (pocas lecturas por búsqueda) y hojas enlazadas para recorrer en orden de ISBN.', 'AVL: unas 20 lecturas por búsqueda.'],
+ ['Los datos no entran en memoria RAM y hay que minimizar los accesos a disco en cada búsqueda.', 'bmas', 'El B+ tiene nodos grandes (muchas claves por bloque), así que su altura es muy chica y cada búsqueda lee muy pocos nodos.', 'AVL o ABB: son binarios, tienen muchos niveles y cada nivel es una lectura.'],
+ ['Un hospital guarda en disco las historias clínicas, con altas y bajas frecuentes y listados ordenados por número de paciente.', 'bmas', 'Pocas lecturas por operación, se mantiene balanceado con altas y bajas, y las hojas enlazadas dan el listado ordenado.', 'Hash: sin orden. AVL: demasiadas lecturas en disco.'],
+ /* ---- LISTA ENLAZADA ---- */
+ ['Una playlist permite agregar y quitar canciones en cualquier posición, y no tiene un tamaño fijo.', 'lista', 'Una vez ubicada la posición, insertar o quitar cuesta O(1) porque solo se cambian punteros, y crece sin límite.', 'Arreglo: insertar en el medio cuesta O(n) por los corrimientos y tiene tamaño fijo.'],
+ ['Un editor guarda las líneas de un texto y se insertan y borran líneas en el medio todo el tiempo.', 'lista', 'Insertar o borrar una línea en el medio es O(1) una vez ubicada (cambiar punteros), sin correr las demás.', 'Arreglo: cada inserción en el medio corre todas las líneas siguientes, O(n).'],
+ ['Un historial permite ir a la página anterior y a la siguiente, e insertar páginas nuevas.', 'lista', 'Lista doblemente enlazada: cada nodo apunta al anterior y al siguiente, así que se navega en los dos sentidos en O(1).', 'Lista simple: no puede ir hacia atrás. Arreglo: insertar en el medio es O(n).'],
+ ['Hay que implementar una pila que no tenga límite de tamaño.', 'lista', 'Con nodos enlazados la pila crece sin límite y apilar y desapilar siguen siendo O(1) (el tope es el primer nodo).', 'Arreglo: tiene tamaño fijo y se puede llenar.'],
+ ['Un polinomio con pocos términos (por ejemplo, 3x¹⁰⁰ + 2x + 1) se guarda término a término y se agregan y eliminan términos.', 'lista', 'Se guardan solo los términos que existen y se insertan o eliminan en O(1) una vez ubicados.', 'Arreglo de 101 posiciones: casi todo vacío.'],
+ ['En una fila de espera las personas pueden abandonar desde cualquier posición.', 'lista', 'Lista doble: sacar a alguien del medio es O(1) si se tiene su nodo, sin correr a los demás.', 'Cola común o arreglo: solo saca del frente o tiene que correr elementos.'],
+ ['La mano de un jugador de cartas cambia todo el tiempo: se agregan y sacan cartas de cualquier lugar.', 'lista', 'Insertar y sacar en cualquier posición en O(1) una vez ubicada, con tamaño variable.', 'Arreglo: corrimientos O(n) en cada cambio.'],
+ ['Varios jugadores juegan en ronda: cada uno juega y pasa el turno al siguiente, el último pasa al primero y algunos quedan eliminados.', 'lista', 'Lista circular: el último apunta al primero, así que la ronda es natural, y eliminar un jugador es cambiar un puntero en O(1).', 'Arreglo: eliminar a alguien corre a todos los que siguen.'],
+ /* ---- ARREGLO ---- */
+ ['Hay que guardar la temperatura de cada día del año (365 valores) y consultar la del día k.', 'arreglo', 'El tamaño es fijo y se accede por posición: acceso directo O(1) y sin punteros extra.', 'Lista enlazada: llegar al día k cuesta O(k).'],
+ ['Un juego de ajedrez necesita representar el tablero de 8 × 8 casillas.', 'arreglo', 'Matriz (arreglo bidimensional) de tamaño fijo: acceso directo a cualquier casilla [fila][columna] en O(1).', 'Lista enlazada: recorrer para llegar a cada casilla.'],
+ ['Se guardan las notas de 30 alumnos y se consultan por su número de lista.', 'arreglo', 'Tamaño conocido y acceso por posición: O(1), sin memoria extra para punteros.', 'Lista enlazada: acceso O(n) y más memoria.'],
+ ['Una pila guarda solo las últimas 50 acciones: ¿con qué estructura conviene implementarla?', 'arreglo', 'Se conoce el tamaño máximo: un arreglo con un índice de tope da apilar y desapilar en O(1), con memoria contigua y sin punteros.', 'Nodos enlazados: memoria extra por puntero sin necesidad, ya que el tamaño está acotado.'],
+ ['Se guardan los píxeles de una imagen de tamaño fijo.', 'arreglo', 'Tamaño fijo y acceso por coordenadas: acceso directo O(1) y memoria contigua.', 'Lista enlazada: muy lento para acceder a un píxel.'],
+ ['Se guardan las ventas de los 12 meses del año y se consultan por mes.', 'arreglo', '12 posiciones fijas y acceso por mes en O(1).', 'Lista enlazada: recorrer hasta el mes, O(n).'],
+ ['Una lista fija de códigos postales ordenados (que nunca cambia) debe permitir búsquedas rápidas.', 'arreglo', 'Arreglo ordenado: la búsqueda binaria encuentra un código en O(log n), y como no hay inserciones no pesa su costo O(n).', 'Lista enlazada: no permite búsqueda binaria (no hay acceso directo al medio).'],
+ ['Un cine con 200 butacas numeradas consulta si la butaca k está libre.', 'arreglo', 'Tamaño fijo y acceso por número de butaca: O(1).', 'Lista enlazada: O(k) para llegar a la butaca.'],
+ /* ---- GRAFO CON LISTA DE ADYACENCIA ---- */
+ ['Una empresa modela una red de 10.000 computadoras, cada una conectada con 4 o 5 más. ¿Qué representación usaría?', 'glista', 'Es un grafo disperso: la lista de adyacencia ocupa O(V + A), unas 50.000 entradas, y los recorridos cuestan O(V + A).', 'Matriz: 10.000² = 100 millones de celdas, casi todas en 0.'],
+ ['Una red social tiene millones de usuarios y cada uno tiene unos 200 amigos. ¿Cómo representar las amistades?', 'glista', 'Grafo disperso (200 conexiones contra millones posibles): la lista guarda solo las amistades que existen, O(V + A).', 'Matriz: millones × millones de celdas, imposible en memoria.'],
+ ['Un mapa tiene miles de ciudades y cada una se conecta por ruta con pocas ciudades. ¿Qué representación?', 'glista', 'Pocas conexiones por vértice: grafo disperso. La lista ocupa O(V + A) y recorrer los vecinos de una ciudad cuesta su grado.', 'Matriz: O(V²) con casi todas las celdas vacías.'],
+ ['Una empresa representa una red ferroviaria con miles de estaciones y pocas vías por estación. ¿Qué representación?', 'glista', 'Grafo ponderado y disperso: la lista de adyacencia guarda solo las vías que existen, con su distancia, en O(V + A).', 'Matriz: O(V²), casi toda vacía.'],
+ ['Hay que representar las materias de una carrera y sus correlativas (qué materia hay que aprobar antes de otra).', 'glista', 'Grafo dirigido (A → B si A es correlativa de B) y disperso: cada materia tiene pocas correlativas. Lista de adyacencia, O(V + A).', 'Matriz: casi toda vacía.'],
+ ['Un buscador representa páginas web y los links entre ellas.', 'glista', 'Grafo dirigido enorme y disperso (cada página tiene pocos links): la lista de adyacencia guarda solo los links existentes.', 'Matriz: imposible por tamaño, O(V²).'],
+ /* ---- GRAFO CON MATRIZ ---- */
+ ['Hay 20 ciudades y todas tienen vuelo directo con todas. Se consulta muchísimo si hay vuelo entre dos ciudades.', 'gmatriz', 'Es un grafo chico y denso (completo): la matriz no desperdicia espacio (400 celdas) y responde "¿hay vuelo entre A y B?" en O(1).', 'Lista: esa consulta costaría O(grado) = recorrer hasta 19 vecinos.'],
+ ['En un torneo de 16 equipos hay que registrar quién jugó contra quién y consultar rápido si dos equipos ya se enfrentaron.', 'gmatriz', 'Grafo chico (16 × 16 = 256 celdas) con consultas de adyacencia frecuentes: la matriz responde en O(1).', 'Lista: recorrer la lista de un equipo para cada consulta.'],
+ ['Un grafo pequeño y denso (casi todos conectados con todos) recibe consultas constantes de "¿están conectados u y v?".', 'gmatriz', 'Denso: la matriz casi no tiene celdas vacías, así que no desperdicia memoria, y la consulta de adyacencia es O(1).', 'Lista: O(grado) por consulta y en un grafo denso el grado es alto.'],
+ /* ---- BFS ---- */
+ ['Una empresa de logística necesita saber si es posible llegar desde un centro de distribución a otro.', 'bfs', 'Se hace un BFS desde el origen: si el destino queda visitado, existe camino. Cuesta O(V + A) con lista de adyacencia. (DFS también sirve.)', 'Dijkstra: innecesario, no se pide distancia mínima.'],
+ ['Hay que encontrar la combinación de vuelos con menos escalas entre dos ciudades.', 'bfs', 'Menos escalas = menos aristas. BFS recorre por niveles con una cola, así que la primera vez que llega al destino lo hace con la menor cantidad de aristas.', 'Dijkstra: sirve para pesos; acá todas las escalas valen lo mismo.'],
+ ['Una red social quiere calcular los grados de separación entre dos personas (amigo, amigo de un amigo…).', 'bfs', 'Los grados de separación son la cantidad de aristas del camino más corto: BFS por niveles los da directamente.', 'DFS: no garantiza el camino con menos aristas.'],
+ ['Una aplicación de navegación busca el camino con menor cantidad de ciudades intermedias.', 'bfs', 'Menos ciudades intermedias = menos aristas: BFS lo encuentra porque explora por niveles. O(V + A).', 'Dijkstra: solo hace falta si se pide la menor distancia.'],
+ ['En un laberinto de cuadrícula todos los pasos valen lo mismo y se busca salir en la menor cantidad de pasos.', 'bfs', 'Grafo sin pesos: BFS desde la entrada encuentra la salida con la menor cantidad de pasos.', 'DFS: puede encontrar un camino mucho más largo.'],
+ ['Un aviso se propaga por niveles: primero a los amigos, después a los amigos de los amigos.', 'bfs', 'Es exactamente un recorrido por niveles: BFS con una cola.', 'DFS: avanzaría por una sola rama hasta el fondo.'],
+ /* ---- DIJKSTRA ---- */
+ ['En una red ferroviaria cada vía tiene su distancia y se pide el recorrido de menor distancia entre dos estaciones.', 'dijkstra', 'Hay pesos (distancias) no negativos: Dijkstra elige siempre la estación más cercana no procesada y actualiza las distancias, O((V + A) log V).', 'BFS: encuentra el camino con menos vías, no necesariamente el más corto en kilómetros.'],
+ ['Un GPS conoce el tiempo de recorrido de cada calle y busca la ruta más rápida.', 'dijkstra', 'Aristas con peso (tiempo, nunca negativo) y se pide el mínimo: Dijkstra.', 'BFS: cuenta calles, no minutos.'],
+ ['Una empresa de colectivos busca la ruta más corta en tiempo estimado entre dos paradas.', 'dijkstra', 'Grafo ponderado por tiempo (pesos positivos): Dijkstra da el camino de menor tiempo total.', 'BFS: daría el camino con menos paradas, que puede tardar más.'],
+ ['Una red de computadoras tiene una demora (latencia) en cada enlace y se busca la ruta de menor demora total.', 'dijkstra', 'La latencia es el peso de cada arista (no negativa) y se pide el mínimo total: Dijkstra.', 'BFS: minimiza la cantidad de enlaces, no la demora.'],
+ ['Una empresa de envíos conoce el costo de cada tramo y busca el camino más barato entre dos ciudades.', 'dijkstra', 'Costos no negativos en las aristas y se pide el mínimo: Dijkstra.', 'BFS: ignora los costos.']
+];
+
 </script>
 <script>
 /* app.js — interfaz de la guía de EDD */
@@ -1868,7 +2042,7 @@ RENDER.teoria = function () {
     if (t.id === 'jump-t' && t.value) { var el = document.getElementById(t.value); if (el) el.scrollIntoView({ behavior: 'smooth' }); t.value = ''; }
   });
   P.addEventListener('click', function (e) {
-    var b = e.target.closest('.chip'); if (!b) return;
+    var b = e.target.closest('.chip[data-f]'); if (!b || !b.closest('#casos') || b.closest('#gen-casos')) return;
     filter = b.dataset.f;
     $$('.chip', P).forEach(function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
     apply();
@@ -1893,6 +2067,8 @@ RENDER.casos = function () {
     '<div class="tbl"><table><thead><tr><th>Si el enunciado pide…</th><th>Usá</th><th>Por qué</th></tr></thead><tbody>' +
     DATA.casosTabla.map(function (r) { return '<tr><td>' + r[0] + '</td><td><b>' + r[1] + '</b></td><td>' + r[2] + ' <a class="pill acc" href="#teoria" data-card="' + r[3] + '">teoría</a></td></tr>'; }).join('') + '</tbody></table></div>' +
     '<div class="warn"><b>Para sacar el puntaje completo.</b><ul>' + DATA.casosTips.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div></section>';
+  html += '<section id="gen-casos"><div><div class="eyebrow">Generador de casos</div><h2>100 situaciones: ¿qué estructura usarías?</h2></div><p class="lead">Leé la situación, elegí la estructura y escribí tu justificación como en el final: <b>estructura + costo de las operaciones + qué descartás</b>. Después corregí y comparala con la respuesta modelo.</p>' +
+    '<div class="filters" role="group"><button class="chip" data-g="todas" aria-pressed="true">Todas</button><button class="chip" data-g="mal" aria-pressed="false">Solo las que fallé</button><span class="score" id="gc-sc"></span></div><div id="gc-box"></div></section>';
   html += '<section><div><div class="eyebrow">Práctica</div><h2>Escenarios de los finales</h2></div><p class="lead">Pensá la respuesta (estructura, costo y qué descartarías) y recién después abrí la resolución.</p>' +
     '<div class="filters" role="group"><button class="chip" data-f="todos" aria-pressed="true">Todos</button><button class="chip" data-f="pend" aria-pressed="false">Sin dominar</button><button class="btn" id="cs-shuf">Mezclar</button></div><div class="concepts" id="cs-list"></div></section>';
   P.innerHTML = '<div class="wrap"><main>' + html + '</main></div>';
@@ -1920,6 +2096,40 @@ RENDER.casos = function () {
   });
   $('#cs-shuf').addEventListener('click', function () { order = shuffle(order); draw(); });
   draw();
+  /* generador de casos */
+  var G = DATA.gencasos, gst = store('gencasos') || { ok: [], mal: [] }, gmode = 'todas', gcur = -1, gdeck = [];
+  var optName = {}; DATA.gcOpts.forEach(function (o) { optName[o[0]] = o[1]; });
+  function gscore() { $('#gc-sc').textContent = gst.ok.length + ' bien · ' + gst.mal.length + ' para repasar · de ' + G.length; }
+  function gnext() {
+    var pool = G.map(function (c, i) { return i; }).filter(function (i) { return gmode === 'todas' || gst.mal.indexOf(i) >= 0; });
+    if (!pool.length) { $('#gc-box').innerHTML = '<div class="sc"><p>' + (gmode === 'mal' ? 'No tenés casos para repasar. ¡Bien!' : 'No hay casos.') + '</p></div>'; return; }
+    if (!gdeck.length || gdeck.some(function (i) { return pool.indexOf(i) < 0; })) gdeck = shuffle(pool);
+    gcur = gdeck.shift(); if (gdeck.length === 0) gdeck = shuffle(pool.filter(function (i) { return i !== gcur; }));
+    var c = G[gcur];
+    $('#gc-box').innerHTML = '<div class="sc"><div class="eyebrow">Situación ' + (gcur + 1) + ' de ' + G.length + '</div><p style="font-size:1.08rem">' + c[0] + '</p>' +
+      '<div class="sim-bar"><label>Estructura<select id="gc-opt"><option value="">Elegí…</option>' + DATA.gcOpts.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select></label></div>' +
+      '<label class="muted" for="gc-just">Tu justificación</label><textarea class="ta" id="gc-just" rows="4" placeholder="Usaría … porque … cuesta O(…). Descarto … porque …"></textarea>' +
+      '<div class="actions"><button class="btn primary" id="gc-chk">Corregir</button><button class="btn" id="gc-skip">Otra situación</button></div><div id="gc-res"></div></div>';
+    $('#gc-chk').addEventListener('click', gcheck); $('#gc-skip').addEventListener('click', gnext);
+  }
+  function gcheck() {
+    var c = G[gcur], v = $('#gc-opt').value, j = $('#gc-just').value;
+    if (!v) { $('#gc-res').innerHTML = '<p class="bad">Elegí una estructura.</p>'; return; }
+    var good = v === c[1] || (c[4] && c[4].indexOf(v) >= 0);
+    var rm = function (a, i) { var k = a.indexOf(i); if (k >= 0) a.splice(k, 1); };
+    rm(gst.ok, gcur); rm(gst.mal, gcur); (good ? gst.ok : gst.mal).push(gcur); store('gencasos', gst); gscore();
+    var hasCost = /O\s*\(/i.test(j), hasNo = /descart|no (us|elij|conviene|sirve)|en vez|en lugar|mejor que|porque la|porque el/i.test(j), hasWhy = j.trim().length > 25;
+    var chk = function (b, t) { return '<li>' + (b ? '<span class="ok">✓</span> ' : '<span class="bad">✗</span> ') + t + '</li>'; };
+    $('#gc-res').innerHTML = '<div class="q-fb ' + (good ? 'ok' : 'bad') + '"><p><b>' + (good ? '✓ Correcto: ' : '✗ Era: ') + optName[c[1]] + '</b>' + (good && v !== c[1] ? ' (también se acepta ' + optName[v] + ')' : '') + '</p><p><b>Por qué:</b> ' + c[2] + '</p><p><b>Qué descartar:</b> ' + c[3] + '</p></div>' +
+      (j.trim() ? '<p class="muted" style="margin-top:10px">Revisá tu justificación:</p><ul>' + chk(hasWhy, 'Explica por qué esa estructura encaja con las operaciones') + chk(hasCost, 'Da el costo de las operaciones (O(1), O(log n)…)') + chk(hasNo, 'Dice qué descarta y por qué') + '</ul>' : '<p class="muted" style="margin-top:10px">Tip: escribí la justificación antes de corregir; es lo que da los puntos en el final.</p>') +
+      '<div class="actions"><button class="btn primary" id="gc-nx">Siguiente situación</button></div>';
+    $('#gc-nx').addEventListener('click', gnext);
+  }
+  $('#gen-casos').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip[data-g]'); if (!b) return; e.stopPropagation();
+    gmode = b.dataset.g; $$('#gen-casos .chip').forEach(function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); }); gdeck = []; gnext();
+  });
+  gscore(); gnext();
 };
 
 /* ============ COMPLEJIDAD ============ */
@@ -2070,12 +2280,22 @@ function genHashEx() {
 }
 RENDER.hash = function () {
   var P = $('#hash');
-  P.innerHTML = '<div class="wrap"><main><section><div><div class="eyebrow">Simulador</div><h2>Tabla hash: insertar claves a mano</h2></div><p class="lead">Hash está en <b>7 de 8</b> finales (colisiones, factor de carga, y en el Modelo General te hacen insertar claves con h(k) = k mod 11). Elegí el método y mirá cada intento de sondeo.</p>' +
+  var teo = '<section><div><div class="eyebrow">Teoría</div><h2>Tablas hash en 4 ideas</h2></div><p class="lead">Hash está en <b>7 de 8</b> finales. Con estas cuatro ideas contestás casi todas las preguntas; abajo están las preguntas de los finales con su respuesta y la práctica.</p>' +
+    '<div class="concepts">' + DATA.hashIdeas.map(function (x, i) { return '<article class="concept"><div class="concept-head"><div><div class="eyebrow">Idea ' + (i + 1) + '</div><h3>' + x[0] + '</h3></div></div><div class="body"><p>' + x[1] + '</p></div></article>'; }).join('') + '</div>' +
+    '<h3 class="sub">Técnicas para resolver colisiones</h3><div class="tbl"><table><thead><tr><th>Técnica</th><th>Cómo funciona</th><th>Ventaja</th><th>Desventaja</th></tr></thead><tbody>' + DATA.hashTec.map(function (r) { return '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<h3 class="sub">Factor de carga</h3><div class="tbl"><table><thead><tr><th>α = n / m</th><th>Riesgo</th><th>Qué pasa</th></tr></thead><tbody>' + DATA.hashAlpha.map(function (r) { return '<tr><td>' + r[0] + '</td><td><b>' + r[1] + '</b></td><td>' + r[2] + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<p><b>Rehashing:</b> cuando α supera el límite se crea una tabla más grande (un primo cercano al doble) y se <b>recalcula la posición de cada elemento</b> con el nuevo m, porque la función depende del tamaño. Cuesta O(n), pero se hace pocas veces.</p>' +
+    '<h3 class="sub">Funciones hash de la cátedra</h3><div class="tbl"><table><thead><tr><th>Método</th><th>Fórmula</th><th>Comentario</th></tr></thead><tbody>' + DATA.hashFunc.map(function (r) { return '<tr><td><b>' + r[0] + '</b></td><td><code>' + r[1] + '</code></td><td>' + r[2] + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<p class="muted">Propiedades de una buena función: rápida, reparte las claves de forma uniforme y es determinista. TAD Tabla Hash: crear_tabla, agregar, buscar, eliminar, cantidad_elementos, es_vacía.</p></section>' +
+    '<section><div><div class="eyebrow">Preguntas de los finales</div><h2>Lo que preguntan de hash, con respuesta</h2></div><p class="lead">Leé la pregunta, contestala en papel y recién después abrí la respuesta.</p><div class="concepts">' +
+    DATA.hashPreg.map(function (q) { return '<article class="concept"><div class="concept-head"><div><div class="eyebrow">' + esc(q[1]) + '</div><h3>' + q[0] + '</h3></div></div><div class="body"><details><summary>Ver respuesta</summary><div class="uc-ex"><p>' + q[2] + '</p></div></details></div></article>'; }).join('') + '</div></section>';
+  P.innerHTML = '<div class="wrap"><main>' + teo + '<section><div><div class="eyebrow">Simulador</div><h2>Tabla hash: insertar claves a mano</h2></div><p class="lead">Hash está en <b>7 de 8</b> finales (colisiones, factor de carga, y en el Modelo General te hacen insertar claves con h(k) = k mod 11). Elegí el método y mirá cada intento de sondeo.</p>' +
     '<div class="filters" id="h-pre"><button class="chip" data-i="0" aria-pressed="false">Modelo General (m = 11)</button><button class="chip" data-i="1" aria-pressed="false">Muchas colisiones (m = 7)</button></div>' +
     '<div class="sim-bar"><label>Tamaño m<input class="in" id="h-m" type="number" min="2" max="31" value="11" style="width:6ch"></label><label>Claves (en orden)<input class="in wide" id="h-keys" type="text" value="22, 15, 37, 48, 59"></label><label>Método<select id="h-mode"><option value="enc">Encadenamiento</option><option value="lin">Sondeo lineal</option><option value="cuad">Sondeo cuadrático</option><option value="dob">Doble hash</option></select></label><button class="btn primary" id="h-go">Insertar</button></div>' +
     '<div class="sim-out" id="h-out"></div></section>' +
     '<section><div><div class="eyebrow">Comparar</div><h2>Las mismas claves con los cuatro métodos</h2></div><div id="h-cmp"></div></section>' +
-    '<section><div><div class="eyebrow">Práctica</div><h2>Ejercicio nuevo: sondeo lineal</h2></div><p class="lead">Con h(k) = k mod m, anotá en qué posición queda cada clave (insertadas en el orden dado, con sondeo lineal).</p><div class="actions"><button class="btn primary" id="hx-new">Ejercicio nuevo</button><span class="score" id="hx-sc"></span></div><div id="hx-box"></div></section>' +
+    '<section><div><div class="eyebrow">Práctica</div><h2>Ejercicio nuevo: ¿dónde queda cada clave?</h2></div><p class="lead">Con h(k) = k mod m, anotá en qué posición queda cada clave (insertadas en el orden dado) con el método elegido. Es el ejercicio del Modelo General.</p><div class="sim-bar"><label>Método<select id="hx-mode"><option value="lin">Sondeo lineal</option><option value="cuad">Sondeo cuadrático</option><option value="dob">Doble hash</option><option value="enc">Encadenamiento</option></select></label></div><div class="actions"><button class="btn primary" id="hx-new">Ejercicio nuevo</button><span class="score" id="hx-sc"></span></div><div id="hx-box"></div></section>' +
+    '<section><div><div class="eyebrow">Práctica</div><h2>Calcular el factor de carga</h2></div><p class="lead">Calculá α y decidí si hace falta rehashing.</p><div class="actions"><button class="btn primary" id="ax-new">Ejercicio nuevo</button><span class="score" id="ax-sc"></span></div><div id="ax-box"></div></section>' +
     '<section><div><div class="eyebrow">Factor de carga</div><h2>α y redimensionamiento</h2></div><div class="sim-bar"><label>Elementos n<input class="in" id="a-n" type="number" min="0" value="75" style="width:8ch"></label><label>Tamaño m<input class="in" id="a-m" type="number" min="1" value="100" style="width:8ch"></label></div><div id="a-out"></div></section></main></div>';
   var pre = [[11, '22, 15, 37, 48, 59', 'lin'], [7, '14, 21, 28, 35, 10, 17', 'lin']];
   function run() {
@@ -2095,18 +2315,30 @@ RENDER.hash = function () {
   run();
   var hs = { ok: 0, n: 0 };
   function newEx() {
-    var ex = genHashEx(), res = L.hashInsert(ex.m, ex.keys, 'lin'), pos = {};
+    var md = $('#hx-mode').value, ex = genHashEx(), res = L.hashInsert(ex.m, ex.keys, md), pos = {};
     res.steps.forEach(function (s) { pos[s.k] = s.pos; });
-    $('#hx-box').innerHTML = '<div class="sc"><p>Tabla de tamaño <b>' + ex.m + '</b>, h(k) = k mod ' + ex.m + ', sondeo lineal. Claves en este orden: <b>' + ex.keys.join(', ') + '</b>.</p><div class="sim-bar">' + ex.keys.map(function (k) { return '<label>Posición de ' + k + '<input class="in" type="number" min="0" max="' + (ex.m - 1) + '" data-k="' + k + '" style="width:7ch"></label>'; }).join('') + '</div><div class="actions"><button class="btn primary" id="hx-chk">Corregir</button><button class="btn" id="hx-show">Ver paso a paso</button></div><div id="hx-res"></div></div>';
+    $('#hx-box').innerHTML = '<div class="sc"><p>Tabla de tamaño <b>' + ex.m + '</b>, h(k) = k mod ' + ex.m + ', <b>' + MODES[md].toLowerCase() + '</b>' + (md === 'dob' ? ' con h₂(k) = 1 + (k mod ' + (ex.m - 1) + ')' : '') + (md === 'enc' ? ' (anotá la posición de la lista donde queda)' : '') + '. Claves en este orden: <b>' + ex.keys.join(', ') + '</b>.</p><div class="sim-bar">' + ex.keys.map(function (k) { return '<label>Posición de ' + k + '<input class="in" type="number" min="0" max="' + (ex.m - 1) + '" data-k="' + k + '" style="width:7ch"></label>'; }).join('') + '</div><div class="actions"><button class="btn primary" id="hx-chk">Corregir</button><button class="btn" id="hx-show">Ver paso a paso</button></div><div id="hx-res"></div></div>';
     $('#hx-chk').addEventListener('click', function () {
       var ok = 0;
       $$('#hx-box input').forEach(function (i) { var good = i.value !== '' && +i.value === pos[i.dataset.k]; i.classList.toggle('ok', good); i.classList.toggle('bad', !good); if (good) ok++; });
       hs.n += ex.keys.length; hs.ok += ok; $('#hx-sc').textContent = hs.ok + ' de ' + hs.n + ' bien';
       $('#hx-res').innerHTML = '<p>' + ok + ' de ' + ex.keys.length + ' posiciones bien.</p>';
     });
-    $('#hx-show').addEventListener('click', function () { $('#hx-res').innerHTML = hashTable(res, 'lin') + hashSteps(res, 'lin'); });
+    $('#hx-show').addEventListener('click', function () { $('#hx-res').innerHTML = hashTable(res, md) + hashSteps(res, md); });
   }
-  $('#hx-new').addEventListener('click', newEx); newEx();
+  $('#hx-new').addEventListener('click', newEx); $('#hx-mode').addEventListener('change', newEx); newEx();
+  var as = { ok: 0, n: 0 };
+  function newAlpha() {
+    var m = pick([10, 11, 13, 20, 50, 100]), n = 1 + rnd(Math.round(m * 0.95)), a = n / m, need = a > 0.7, ar = Math.round(a * 100) / 100;
+    $('#ax-box').innerHTML = '<div class="sc"><p>Una tabla de <b>' + m + '</b> posiciones guarda <b>' + n + '</b> elementos.</p><div class="sim-bar"><label>α (con 2 decimales)<input class="in" id="ax-a" type="text" inputmode="decimal" style="width:9ch"></label><label>¿Hace falta rehashing?<select id="ax-r"><option value="">Elegí…</option><option value="si">Sí</option><option value="no">No</option></select></label></div><div class="actions"><button class="btn primary" id="ax-chk">Corregir</button></div><div id="ax-res"></div></div>';
+    $('#ax-chk').addEventListener('click', function () {
+      var u = parseFloat(String($('#ax-a').value).replace(',', '.')), okA = Math.abs(u - a) < 0.011, okR = $('#ax-r').value === (need ? 'si' : 'no');
+      $('#ax-a').classList.toggle('ok', okA); $('#ax-a').classList.toggle('bad', !okA);
+      as.n += 2; as.ok += (okA ? 1 : 0) + (okR ? 1 : 0); $('#ax-sc').textContent = as.ok + ' de ' + as.n + ' bien';
+      $('#ax-res').innerHTML = '<p>α = n / m = ' + n + ' / ' + m + ' = <b>' + String(ar).replace('.', ',') + '</b>. ' + (need ? 'Supera 0,7: <b>sí</b> conviene rehashing a una tabla de ' + L.nextPrime(2 * m) + ' (primo siguiente al doble); el nuevo α sería ' + String(Math.round(n / L.nextPrime(2 * m) * 100) / 100).replace('.', ',') + '.' : 'No supera 0,7: <b>no</b> hace falta rehashing todavía.') + (okA && okR ? ' <span class="ok">✓ Todo bien</span>' : '') + '</p>';
+    });
+  }
+  $('#ax-new').addEventListener('click', newAlpha); newAlpha();
   function alpha() {
     var n = +$('#a-n').value || 0, m = +$('#a-m').value || 1, a = n / m;
     var nivel = a < 0.5 ? 'bajo: buena dispersión' : a <= 0.7 ? 'medio: empiezan los agrupamientos' : 'alto: zonas densas y mal rendimiento';

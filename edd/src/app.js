@@ -112,7 +112,7 @@ RENDER.teoria = function () {
     if (t.id === 'jump-t' && t.value) { var el = document.getElementById(t.value); if (el) el.scrollIntoView({ behavior: 'smooth' }); t.value = ''; }
   });
   P.addEventListener('click', function (e) {
-    var b = e.target.closest('.chip'); if (!b) return;
+    var b = e.target.closest('.chip[data-f]'); if (!b || !b.closest('#casos') || b.closest('#gen-casos')) return;
     filter = b.dataset.f;
     $$('.chip', P).forEach(function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
     apply();
@@ -137,6 +137,8 @@ RENDER.casos = function () {
     '<div class="tbl"><table><thead><tr><th>Si el enunciado pide…</th><th>Usá</th><th>Por qué</th></tr></thead><tbody>' +
     DATA.casosTabla.map(function (r) { return '<tr><td>' + r[0] + '</td><td><b>' + r[1] + '</b></td><td>' + r[2] + ' <a class="pill acc" href="#teoria" data-card="' + r[3] + '">teoría</a></td></tr>'; }).join('') + '</tbody></table></div>' +
     '<div class="warn"><b>Para sacar el puntaje completo.</b><ul>' + DATA.casosTips.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div></section>';
+  html += '<section id="gen-casos"><div><div class="eyebrow">Generador de casos</div><h2>100 situaciones: ¿qué estructura usarías?</h2></div><p class="lead">Leé la situación, elegí la estructura y escribí tu justificación como en el final: <b>estructura + costo de las operaciones + qué descartás</b>. Después corregí y comparala con la respuesta modelo.</p>' +
+    '<div class="filters" role="group"><button class="chip" data-g="todas" aria-pressed="true">Todas</button><button class="chip" data-g="mal" aria-pressed="false">Solo las que fallé</button><span class="score" id="gc-sc"></span></div><div id="gc-box"></div></section>';
   html += '<section><div><div class="eyebrow">Práctica</div><h2>Escenarios de los finales</h2></div><p class="lead">Pensá la respuesta (estructura, costo y qué descartarías) y recién después abrí la resolución.</p>' +
     '<div class="filters" role="group"><button class="chip" data-f="todos" aria-pressed="true">Todos</button><button class="chip" data-f="pend" aria-pressed="false">Sin dominar</button><button class="btn" id="cs-shuf">Mezclar</button></div><div class="concepts" id="cs-list"></div></section>';
   P.innerHTML = '<div class="wrap"><main>' + html + '</main></div>';
@@ -164,6 +166,40 @@ RENDER.casos = function () {
   });
   $('#cs-shuf').addEventListener('click', function () { order = shuffle(order); draw(); });
   draw();
+  /* generador de casos */
+  var G = DATA.gencasos, gst = store('gencasos') || { ok: [], mal: [] }, gmode = 'todas', gcur = -1, gdeck = [];
+  var optName = {}; DATA.gcOpts.forEach(function (o) { optName[o[0]] = o[1]; });
+  function gscore() { $('#gc-sc').textContent = gst.ok.length + ' bien · ' + gst.mal.length + ' para repasar · de ' + G.length; }
+  function gnext() {
+    var pool = G.map(function (c, i) { return i; }).filter(function (i) { return gmode === 'todas' || gst.mal.indexOf(i) >= 0; });
+    if (!pool.length) { $('#gc-box').innerHTML = '<div class="sc"><p>' + (gmode === 'mal' ? 'No tenés casos para repasar. ¡Bien!' : 'No hay casos.') + '</p></div>'; return; }
+    if (!gdeck.length || gdeck.some(function (i) { return pool.indexOf(i) < 0; })) gdeck = shuffle(pool);
+    gcur = gdeck.shift(); if (gdeck.length === 0) gdeck = shuffle(pool.filter(function (i) { return i !== gcur; }));
+    var c = G[gcur];
+    $('#gc-box').innerHTML = '<div class="sc"><div class="eyebrow">Situación ' + (gcur + 1) + ' de ' + G.length + '</div><p style="font-size:1.08rem">' + c[0] + '</p>' +
+      '<div class="sim-bar"><label>Estructura<select id="gc-opt"><option value="">Elegí…</option>' + DATA.gcOpts.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select></label></div>' +
+      '<label class="muted" for="gc-just">Tu justificación</label><textarea class="ta" id="gc-just" rows="4" placeholder="Usaría … porque … cuesta O(…). Descarto … porque …"></textarea>' +
+      '<div class="actions"><button class="btn primary" id="gc-chk">Corregir</button><button class="btn" id="gc-skip">Otra situación</button></div><div id="gc-res"></div></div>';
+    $('#gc-chk').addEventListener('click', gcheck); $('#gc-skip').addEventListener('click', gnext);
+  }
+  function gcheck() {
+    var c = G[gcur], v = $('#gc-opt').value, j = $('#gc-just').value;
+    if (!v) { $('#gc-res').innerHTML = '<p class="bad">Elegí una estructura.</p>'; return; }
+    var good = v === c[1] || (c[4] && c[4].indexOf(v) >= 0);
+    var rm = function (a, i) { var k = a.indexOf(i); if (k >= 0) a.splice(k, 1); };
+    rm(gst.ok, gcur); rm(gst.mal, gcur); (good ? gst.ok : gst.mal).push(gcur); store('gencasos', gst); gscore();
+    var hasCost = /O\s*\(/i.test(j), hasNo = /descart|no (us|elij|conviene|sirve)|en vez|en lugar|mejor que|porque la|porque el/i.test(j), hasWhy = j.trim().length > 25;
+    var chk = function (b, t) { return '<li>' + (b ? '<span class="ok">✓</span> ' : '<span class="bad">✗</span> ') + t + '</li>'; };
+    $('#gc-res').innerHTML = '<div class="q-fb ' + (good ? 'ok' : 'bad') + '"><p><b>' + (good ? '✓ Correcto: ' : '✗ Era: ') + optName[c[1]] + '</b>' + (good && v !== c[1] ? ' (también se acepta ' + optName[v] + ')' : '') + '</p><p><b>Por qué:</b> ' + c[2] + '</p><p><b>Qué descartar:</b> ' + c[3] + '</p></div>' +
+      (j.trim() ? '<p class="muted" style="margin-top:10px">Revisá tu justificación:</p><ul>' + chk(hasWhy, 'Explica por qué esa estructura encaja con las operaciones') + chk(hasCost, 'Da el costo de las operaciones (O(1), O(log n)…)') + chk(hasNo, 'Dice qué descarta y por qué') + '</ul>' : '<p class="muted" style="margin-top:10px">Tip: escribí la justificación antes de corregir; es lo que da los puntos en el final.</p>') +
+      '<div class="actions"><button class="btn primary" id="gc-nx">Siguiente situación</button></div>';
+    $('#gc-nx').addEventListener('click', gnext);
+  }
+  $('#gen-casos').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip[data-g]'); if (!b) return; e.stopPropagation();
+    gmode = b.dataset.g; $$('#gen-casos .chip').forEach(function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); }); gdeck = []; gnext();
+  });
+  gscore(); gnext();
 };
 
 /* ============ COMPLEJIDAD ============ */
@@ -314,12 +350,22 @@ function genHashEx() {
 }
 RENDER.hash = function () {
   var P = $('#hash');
-  P.innerHTML = '<div class="wrap"><main><section><div><div class="eyebrow">Simulador</div><h2>Tabla hash: insertar claves a mano</h2></div><p class="lead">Hash está en <b>7 de 8</b> finales (colisiones, factor de carga, y en el Modelo General te hacen insertar claves con h(k) = k mod 11). Elegí el método y mirá cada intento de sondeo.</p>' +
+  var teo = '<section><div><div class="eyebrow">Teoría</div><h2>Tablas hash en 4 ideas</h2></div><p class="lead">Hash está en <b>7 de 8</b> finales. Con estas cuatro ideas contestás casi todas las preguntas; abajo están las preguntas de los finales con su respuesta y la práctica.</p>' +
+    '<div class="concepts">' + DATA.hashIdeas.map(function (x, i) { return '<article class="concept"><div class="concept-head"><div><div class="eyebrow">Idea ' + (i + 1) + '</div><h3>' + x[0] + '</h3></div></div><div class="body"><p>' + x[1] + '</p></div></article>'; }).join('') + '</div>' +
+    '<h3 class="sub">Técnicas para resolver colisiones</h3><div class="tbl"><table><thead><tr><th>Técnica</th><th>Cómo funciona</th><th>Ventaja</th><th>Desventaja</th></tr></thead><tbody>' + DATA.hashTec.map(function (r) { return '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<h3 class="sub">Factor de carga</h3><div class="tbl"><table><thead><tr><th>α = n / m</th><th>Riesgo</th><th>Qué pasa</th></tr></thead><tbody>' + DATA.hashAlpha.map(function (r) { return '<tr><td>' + r[0] + '</td><td><b>' + r[1] + '</b></td><td>' + r[2] + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<p><b>Rehashing:</b> cuando α supera el límite se crea una tabla más grande (un primo cercano al doble) y se <b>recalcula la posición de cada elemento</b> con el nuevo m, porque la función depende del tamaño. Cuesta O(n), pero se hace pocas veces.</p>' +
+    '<h3 class="sub">Funciones hash de la cátedra</h3><div class="tbl"><table><thead><tr><th>Método</th><th>Fórmula</th><th>Comentario</th></tr></thead><tbody>' + DATA.hashFunc.map(function (r) { return '<tr><td><b>' + r[0] + '</b></td><td><code>' + r[1] + '</code></td><td>' + r[2] + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<p class="muted">Propiedades de una buena función: rápida, reparte las claves de forma uniforme y es determinista. TAD Tabla Hash: crear_tabla, agregar, buscar, eliminar, cantidad_elementos, es_vacía.</p></section>' +
+    '<section><div><div class="eyebrow">Preguntas de los finales</div><h2>Lo que preguntan de hash, con respuesta</h2></div><p class="lead">Leé la pregunta, contestala en papel y recién después abrí la respuesta.</p><div class="concepts">' +
+    DATA.hashPreg.map(function (q) { return '<article class="concept"><div class="concept-head"><div><div class="eyebrow">' + esc(q[1]) + '</div><h3>' + q[0] + '</h3></div></div><div class="body"><details><summary>Ver respuesta</summary><div class="uc-ex"><p>' + q[2] + '</p></div></details></div></article>'; }).join('') + '</div></section>';
+  P.innerHTML = '<div class="wrap"><main>' + teo + '<section><div><div class="eyebrow">Simulador</div><h2>Tabla hash: insertar claves a mano</h2></div><p class="lead">Hash está en <b>7 de 8</b> finales (colisiones, factor de carga, y en el Modelo General te hacen insertar claves con h(k) = k mod 11). Elegí el método y mirá cada intento de sondeo.</p>' +
     '<div class="filters" id="h-pre"><button class="chip" data-i="0" aria-pressed="false">Modelo General (m = 11)</button><button class="chip" data-i="1" aria-pressed="false">Muchas colisiones (m = 7)</button></div>' +
     '<div class="sim-bar"><label>Tamaño m<input class="in" id="h-m" type="number" min="2" max="31" value="11" style="width:6ch"></label><label>Claves (en orden)<input class="in wide" id="h-keys" type="text" value="22, 15, 37, 48, 59"></label><label>Método<select id="h-mode"><option value="enc">Encadenamiento</option><option value="lin">Sondeo lineal</option><option value="cuad">Sondeo cuadrático</option><option value="dob">Doble hash</option></select></label><button class="btn primary" id="h-go">Insertar</button></div>' +
     '<div class="sim-out" id="h-out"></div></section>' +
     '<section><div><div class="eyebrow">Comparar</div><h2>Las mismas claves con los cuatro métodos</h2></div><div id="h-cmp"></div></section>' +
-    '<section><div><div class="eyebrow">Práctica</div><h2>Ejercicio nuevo: sondeo lineal</h2></div><p class="lead">Con h(k) = k mod m, anotá en qué posición queda cada clave (insertadas en el orden dado, con sondeo lineal).</p><div class="actions"><button class="btn primary" id="hx-new">Ejercicio nuevo</button><span class="score" id="hx-sc"></span></div><div id="hx-box"></div></section>' +
+    '<section><div><div class="eyebrow">Práctica</div><h2>Ejercicio nuevo: ¿dónde queda cada clave?</h2></div><p class="lead">Con h(k) = k mod m, anotá en qué posición queda cada clave (insertadas en el orden dado) con el método elegido. Es el ejercicio del Modelo General.</p><div class="sim-bar"><label>Método<select id="hx-mode"><option value="lin">Sondeo lineal</option><option value="cuad">Sondeo cuadrático</option><option value="dob">Doble hash</option><option value="enc">Encadenamiento</option></select></label></div><div class="actions"><button class="btn primary" id="hx-new">Ejercicio nuevo</button><span class="score" id="hx-sc"></span></div><div id="hx-box"></div></section>' +
+    '<section><div><div class="eyebrow">Práctica</div><h2>Calcular el factor de carga</h2></div><p class="lead">Calculá α y decidí si hace falta rehashing.</p><div class="actions"><button class="btn primary" id="ax-new">Ejercicio nuevo</button><span class="score" id="ax-sc"></span></div><div id="ax-box"></div></section>' +
     '<section><div><div class="eyebrow">Factor de carga</div><h2>α y redimensionamiento</h2></div><div class="sim-bar"><label>Elementos n<input class="in" id="a-n" type="number" min="0" value="75" style="width:8ch"></label><label>Tamaño m<input class="in" id="a-m" type="number" min="1" value="100" style="width:8ch"></label></div><div id="a-out"></div></section></main></div>';
   var pre = [[11, '22, 15, 37, 48, 59', 'lin'], [7, '14, 21, 28, 35, 10, 17', 'lin']];
   function run() {
@@ -339,18 +385,30 @@ RENDER.hash = function () {
   run();
   var hs = { ok: 0, n: 0 };
   function newEx() {
-    var ex = genHashEx(), res = L.hashInsert(ex.m, ex.keys, 'lin'), pos = {};
+    var md = $('#hx-mode').value, ex = genHashEx(), res = L.hashInsert(ex.m, ex.keys, md), pos = {};
     res.steps.forEach(function (s) { pos[s.k] = s.pos; });
-    $('#hx-box').innerHTML = '<div class="sc"><p>Tabla de tamaño <b>' + ex.m + '</b>, h(k) = k mod ' + ex.m + ', sondeo lineal. Claves en este orden: <b>' + ex.keys.join(', ') + '</b>.</p><div class="sim-bar">' + ex.keys.map(function (k) { return '<label>Posición de ' + k + '<input class="in" type="number" min="0" max="' + (ex.m - 1) + '" data-k="' + k + '" style="width:7ch"></label>'; }).join('') + '</div><div class="actions"><button class="btn primary" id="hx-chk">Corregir</button><button class="btn" id="hx-show">Ver paso a paso</button></div><div id="hx-res"></div></div>';
+    $('#hx-box').innerHTML = '<div class="sc"><p>Tabla de tamaño <b>' + ex.m + '</b>, h(k) = k mod ' + ex.m + ', <b>' + MODES[md].toLowerCase() + '</b>' + (md === 'dob' ? ' con h₂(k) = 1 + (k mod ' + (ex.m - 1) + ')' : '') + (md === 'enc' ? ' (anotá la posición de la lista donde queda)' : '') + '. Claves en este orden: <b>' + ex.keys.join(', ') + '</b>.</p><div class="sim-bar">' + ex.keys.map(function (k) { return '<label>Posición de ' + k + '<input class="in" type="number" min="0" max="' + (ex.m - 1) + '" data-k="' + k + '" style="width:7ch"></label>'; }).join('') + '</div><div class="actions"><button class="btn primary" id="hx-chk">Corregir</button><button class="btn" id="hx-show">Ver paso a paso</button></div><div id="hx-res"></div></div>';
     $('#hx-chk').addEventListener('click', function () {
       var ok = 0;
       $$('#hx-box input').forEach(function (i) { var good = i.value !== '' && +i.value === pos[i.dataset.k]; i.classList.toggle('ok', good); i.classList.toggle('bad', !good); if (good) ok++; });
       hs.n += ex.keys.length; hs.ok += ok; $('#hx-sc').textContent = hs.ok + ' de ' + hs.n + ' bien';
       $('#hx-res').innerHTML = '<p>' + ok + ' de ' + ex.keys.length + ' posiciones bien.</p>';
     });
-    $('#hx-show').addEventListener('click', function () { $('#hx-res').innerHTML = hashTable(res, 'lin') + hashSteps(res, 'lin'); });
+    $('#hx-show').addEventListener('click', function () { $('#hx-res').innerHTML = hashTable(res, md) + hashSteps(res, md); });
   }
-  $('#hx-new').addEventListener('click', newEx); newEx();
+  $('#hx-new').addEventListener('click', newEx); $('#hx-mode').addEventListener('change', newEx); newEx();
+  var as = { ok: 0, n: 0 };
+  function newAlpha() {
+    var m = pick([10, 11, 13, 20, 50, 100]), n = 1 + rnd(Math.round(m * 0.95)), a = n / m, need = a > 0.7, ar = Math.round(a * 100) / 100;
+    $('#ax-box').innerHTML = '<div class="sc"><p>Una tabla de <b>' + m + '</b> posiciones guarda <b>' + n + '</b> elementos.</p><div class="sim-bar"><label>α (con 2 decimales)<input class="in" id="ax-a" type="text" inputmode="decimal" style="width:9ch"></label><label>¿Hace falta rehashing?<select id="ax-r"><option value="">Elegí…</option><option value="si">Sí</option><option value="no">No</option></select></label></div><div class="actions"><button class="btn primary" id="ax-chk">Corregir</button></div><div id="ax-res"></div></div>';
+    $('#ax-chk').addEventListener('click', function () {
+      var u = parseFloat(String($('#ax-a').value).replace(',', '.')), okA = Math.abs(u - a) < 0.011, okR = $('#ax-r').value === (need ? 'si' : 'no');
+      $('#ax-a').classList.toggle('ok', okA); $('#ax-a').classList.toggle('bad', !okA);
+      as.n += 2; as.ok += (okA ? 1 : 0) + (okR ? 1 : 0); $('#ax-sc').textContent = as.ok + ' de ' + as.n + ' bien';
+      $('#ax-res').innerHTML = '<p>α = n / m = ' + n + ' / ' + m + ' = <b>' + String(ar).replace('.', ',') + '</b>. ' + (need ? 'Supera 0,7: <b>sí</b> conviene rehashing a una tabla de ' + L.nextPrime(2 * m) + ' (primo siguiente al doble); el nuevo α sería ' + String(Math.round(n / L.nextPrime(2 * m) * 100) / 100).replace('.', ',') + '.' : 'No supera 0,7: <b>no</b> hace falta rehashing todavía.') + (okA && okR ? ' <span class="ok">✓ Todo bien</span>' : '') + '</p>';
+    });
+  }
+  $('#ax-new').addEventListener('click', newAlpha); newAlpha();
   function alpha() {
     var n = +$('#a-n').value || 0, m = +$('#a-m').value || 1, a = n / m;
     var nivel = a < 0.5 ? 'bajo: buena dispersión' : a <= 0.7 ? 'medio: empiezan los agrupamientos' : 'alto: zonas densas y mal rendimiento';
