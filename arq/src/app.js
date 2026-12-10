@@ -27,11 +27,11 @@ function plain(s) { return String(s).replace(/<[^>]+>/g, ''); }
 function cardTitle(id) { var c = card(id); return c ? plain(c.t) : id; }
 
 /* ============ TABS ============ */
-var TABS = ['teoria', 'desarrollo', 'extra', 'esqueletos', 'quizzes', 'finales', 'simulacro'];
+var TABS = ['saber', 'teoria', 'desarrollo', 'extra', 'esqueletos', 'quizzes', 'finales', 'simulacro'];
 var rendered = {};
 var RENDER = {};
 function showTab(id, anchor) {
-  if (TABS.indexOf(id) < 0) id = 'teoria';
+  if (TABS.indexOf(id) < 0) id = 'saber';
   TABS.forEach(function (t) {
     var on = t === id;
     $('#tab-' + t).setAttribute('aria-selected', on ? 'true' : 'false');
@@ -46,7 +46,7 @@ function initTabs() {
     $('#tab-' + t).addEventListener('click', function () { showTab(t); window.scrollTo(0, 0); });
   });
   window.addEventListener('hashchange', function () { showTab(location.hash.replace('#', '')); });
-  showTab(location.hash.replace('#', '') || 'teoria');
+  showTab(location.hash.replace('#', '') || 'saber');
 }
 
 /* ============ FECHA DE LA MESA ============ */
@@ -355,6 +355,120 @@ RENDER.simulacro = function () {
     total();
   }
   $('#sim-new').addEventListener('click', build); build();
+};
+
+/* ============ QUÉ SABER: lista de lo que hay que saber, con práctica por punto ============ */
+function desItem(id) { for (var i = 0; i < DATA.desarrollo.length; i++) if (DATA.desarrollo[i].id === id) return DATA.desarrollo[i]; return null; }
+/* una práctica concreta a partir de su especificación (ver content7.js) */
+function makePractice(spec) {
+  if (typeof spec === 'object') return { flash: true, t: 'De memoria', q: spec.q, a: spec.a };
+  var i = spec.indexOf(':'), kind = spec.slice(0, i), arg = spec.slice(i + 1);
+  if (kind === 'qr') { var qs = DATA.quiz.filter(function (x) { return x.r === arg; }); if (qs.length) return pick(qs); kind = 'card'; }
+  if (kind === 'card') { var c = card(arg), real = (c.qs || []).filter(function (x) { return x.charAt(0) !== '('; });
+    var q = real.length ? esc(pick(real)) : 'Explicá: ' + c.t + '.';
+    return { flash: true, t: 'Pregunta de final · ' + c.unit + (isExtra(arg) ? ' · Más temas' : ''), q: q,
+      a: (c.items && c.items.length ? '<p><b>Tiene que aparecer:</b></p><ul class="checklist">' + c.items.map(function (x) { return '<li><label><input type="checkbox"> ' + x + '</label></li>'; }).join('') + '</ul>' : '') +
+        '<details><summary>Ver respuesta modelo</summary><div class="rich">' + blk(c.def) + '</div></details>' + (c.warn ? '<div class="warn"><b>Ojo.</b> ' + c.warn + '</div>' : '') + refChips([arg]) }; }
+  if (kind === 'des') { var d = desItem(arg);
+    return { flash: true, t: 'Sección entera · escribila en papel', q: d.qs.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '<p class="muted">Son unas ' + (Math.round(words(d.txt) / 50) * 50) + ' palabras. Guion: ' + d.guion.length + ' partes. Escribila completa antes de mirar.</p>',
+      a: '<p><b>Guion:</b></p><div class="rich"><ol>' + d.guion.map(function (g) { return '<li>' + g + '</li>'; }).join('') + '</ol></div><details><summary>Ver respuesta desarrollada</summary><div class="rich">' + d.txt + '</div></details>' + (d.ojo ? '<div class="warn"><b>Ojo.</b> ' + d.ojo + '</div>' : '') }; }
+  return makePractice('card:' + DATA.teoria[0].id);
+}
+function flashCard(q, num, onAnswer) {
+  var cd = h('div', { class: 'q-card' });
+  cd.innerHTML = '<div class="q-num">' + num + '</div><div class="q-body"><div class="eyebrow">' + esc(q.t || '') + '</div><div class="q-q">' + q.q + '</div>' +
+    '<textarea class="ta" rows="5" placeholder="Escribí tu respuesta como en el final (opcional, se borra al cambiar de pregunta)"></textarea>' +
+    '<div class="q-actions"><button class="btn primary fc-show">Ver respuesta</button></div><div class="fc-ans" hidden><div class="q-fb">' + q.a + '</div>' +
+    '<div class="actions"><span class="muted">¿Tu respuesta tenía todo lo importante?</span><button class="btn fc-ok">Sí, la sabía</button><button class="btn fc-bad">Me faltó algo</button></div></div></div>';
+  $('.fc-show', cd).addEventListener('click', function () { $('.fc-ans', cd).hidden = false; this.hidden = true; });
+  function grade(ok) { $$('.fc-ans .actions .btn', cd).forEach(function (b) { b.disabled = true; }); $('.fc-ans .q-fb', cd).className = 'q-fb ' + (ok ? 'ok' : 'bad'); if (onAnswer) onAnswer(ok); }
+  $('.fc-ok', cd).addEventListener('click', function () { grade(true); });
+  $('.fc-bad', cd).addEventListener('click', function () { grade(false); });
+  return cd;
+}
+RENDER.saber = function () {
+  var P = $('#saber');
+  var st = store('saber') || {};
+  var all = []; DATA.saber.forEach(function (g) { g.items.forEach(function (it) { it.g = g; all.push(it); }); });
+  var byId = {}; all.forEach(function (it) { byId[it.id] = it; });
+  var filter = 'todos', counter = 0;
+  function S(id) { return st[id] || (st[id] = { ok: 0, bad: 0, streak: 0, dom: false }); }
+  function status(id) { var s = st[id]; if (!s || (!s.ok && !s.bad && !s.dom)) return ['', 'sin practicar'];
+    if (s.dom) return ['ok', 'lo sé'];
+    if (s.streak === 0 && s.bad) return ['alta', 'repasar'];
+    return ['acc', s.ok + ' bien · ' + s.bad + ' mal']; }
+  var html = '<section><div><div class="eyebrow">Qué saber</div><h2>Todo lo que hay que saber para el final</h2></div>' +
+    '<p class="lead">Cada punto es algo concreto que te pueden preguntar, ordenado por lo que más se repite en los 4 finales. Apretá <b>Practicar</b> para que te tome ese punto: a veces sale una pregunta real de final para responder de memoria (después tildás lo que tenía que aparecer y comparás con la respuesta modelo) y a veces una de opción múltiple que se corrige sola. Con <b>2 bien seguidas</b> el punto se marca como sabido (también lo podés tildar a mano). Tu progreso queda guardado en este navegador.</p>' +
+    '<div class="sb-prog" id="sb-prog"></div>' +
+    '<div class="actions"><button class="btn primary" id="sb-mix">Práctica mezclada</button><span class="muted">elige al azar entre lo que todavía no sabés, primero lo que marcaste para repasar</span></div><div id="sb-mixbox"></div>' +
+    '<div class="filters" id="sb-fil" role="group" aria-label="Filtrar"><span class="eyebrow">Mostrar</span><button class="chip" data-f="todos" aria-pressed="true">Todos</button><button class="chip" data-f="pend" aria-pressed="false">Lo que no sé</button><button class="chip" data-f="rep" aria-pressed="false">Para repasar</button></div></section>';
+  html += DATA.saber.map(function (g, gi) {
+    return '<section class="sb-group" id="sb-' + g.id + '"><div class="sb-ghead"><div><div class="eyebrow">' + (gi + 1) + ' · ' + esc(g.freq) + '</div><h2>' + g.t + '</h2></div><span class="tag ' + g.prio + '">' + g.prio + '</span><span class="q-score sb-gcount" data-g="' + g.id + '"></span></div><div class="sb-list">' +
+      g.items.map(function (it) {
+        return '<article class="sb-item" id="sb-i-' + it.id + '" data-id="' + it.id + '"><div class="sb-row"><label class="sb-chk"><input type="checkbox" data-id="' + it.id + '" aria-label="Lo sé"></label><div class="sb-txt"><p>' + it.s + '</p><div class="sb-meta"><span class="pill sb-st"></span>' +
+          (it.ref || []).map(function (id) { return '<a class="pill acc" href="#teoria" data-card="' + id + '">' + esc(cardTitle(id)) + '</a>'; }).join('') +
+          (it.des ? '<a class="pill" href="#desarrollo" data-des="' + it.des + '">Desarrollo →</a>' : '') + '</div></div><button class="btn sb-go" data-id="' + it.id + '">Practicar</button></div><div class="sb-box" hidden></div></article>';
+      }).join('') + '</div></section>';
+  }).join('');
+  P.innerHTML = '<div class="wrap"><main>' + html + '</main></div>';
+
+  function save() { store('saber', st); }
+  function record(id, ok) { var s = S(id); if (ok) { s.ok++; s.streak++; if (s.streak >= 2) s.dom = true; } else { s.bad++; s.streak = 0; s.dom = false; } save(); paint(); }
+  function done(id) { return !!(st[id] && st[id].dom); }
+  function paint() {
+    var tot = all.length, dom = 0;
+    all.forEach(function (it) {
+      var el = $('#sb-i-' + it.id), s = st[it.id], d = done(it.id), sv = status(it.id);
+      if (d) dom++;
+      el.classList.toggle('done', d); $('.sb-chk input', el).checked = d;
+      var pl = $('.sb-st', el); pl.className = 'pill sb-st ' + sv[0]; pl.textContent = sv[1];
+      var show = filter === 'todos' || (filter === 'pend' && !d) || (filter === 'rep' && s && !d && s.bad && s.streak === 0);
+      el.classList.toggle('hidden-by-filter', !show);
+    });
+    DATA.saber.forEach(function (g) { var n = g.items.filter(function (it) { return done(it.id); }).length; $('.sb-gcount[data-g="' + g.id + '"]', P).textContent = n + ' de ' + g.items.length;
+      $('#sb-' + g.id).classList.toggle('hidden-by-filter', g.items.every(function (it) { return $('#sb-i-' + it.id).classList.contains('hidden-by-filter'); })); });
+    $('#sb-prog').innerHTML = '<div class="sb-bar"><span style="width:' + Math.round(100 * dom / tot) + '%"></span></div><div class="q-score">' + dom + ' de ' + tot + ' puntos sabidos</div>' +
+      '<div class="sb-gbars">' + DATA.saber.map(function (g) { var n = g.items.filter(function (it) { return done(it.id); }).length; return '<a href="#saber" data-jump="sb-' + g.id + '" class="sb-gb"><span>' + g.t + '</span><span class="sb-bar sm"><span style="width:' + Math.round(100 * n / g.items.length) + '%"></span></span><span class="muted">' + n + '/' + g.items.length + '</span></a>'; }).join('') + '</div>';
+  }
+  function practice(it, box, mix) {
+    box.hidden = false; box.innerHTML = '';
+    var q = makePractice(pick(it.p)); counter++;
+    if (mix) { var head = h('div', { class: 'sb-mixhead' }); head.innerHTML = '<div class="eyebrow">' + esc(it.g.t) + '</div><p><b>' + it.s + '</b></p>'; box.appendChild(head); }
+    var cb = function (ok) { record(it.id, ok); };
+    box.appendChild(q.flash ? flashCard(q, counter, cb) : quizCard(q, counter, cb));
+    var act = h('div', { class: 'actions' });
+    act.innerHTML = '<button class="btn primary sb-next">' + (mix ? 'Siguiente punto' : 'Otra pregunta de este punto') + '</button>' + (mix ? '<button class="btn sb-same">Otra de este punto</button>' : '') + '<button class="btn sb-close">Cerrar</button>';
+    box.appendChild(act);
+    $('.sb-next', act).addEventListener('click', function () { if (mix) mixNext(); else practice(it, box); });
+    if (mix) $('.sb-same', act).addEventListener('click', function () { practice(it, box, true); });
+    $('.sb-close', act).addEventListener('click', function () { box.hidden = true; box.innerHTML = ''; });
+  }
+  var lastMix = null;
+  function mixNext() {
+    var pend = all.filter(function (it) { return !done(it.id); });
+    if (!pend.length) pend = all;
+    var rep = pend.filter(function (it) { var s = st[it.id]; return s && s.bad && s.streak === 0; });
+    var pool = rep.length && Math.random() < 0.6 ? rep : pend;
+    var alta = pool.filter(function (it) { return it.g.prio === 'alta'; });
+    if (alta.length && Math.random() < 0.75) pool = alta;
+    if (pool.length > 1) pool = pool.filter(function (it) { return it !== lastMix; });
+    var it = pick(pool); lastMix = it;
+    practice(it, $('#sb-mixbox'), true);
+  }
+  P.addEventListener('click', function (e) {
+    var b = e.target.closest('.sb-go');
+    if (b) { var it = byId[b.dataset.id]; practice(it, $('.sb-box', $('#sb-i-' + it.id))); return; }
+    if (e.target.closest('#sb-mix')) { mixNext(); $('#sb-mixbox').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+    var c = e.target.closest('#sb-fil .chip');
+    if (c) { filter = c.dataset.f; $$('#sb-fil .chip', P).forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); }); paint(); return; }
+    var d = e.target.closest('a[data-des]'); if (d) { e.preventDefault(); showTab('desarrollo', d.dataset.des); return; }
+    var j = e.target.closest('a[data-jump]'); if (j) { e.preventDefault(); var el = document.getElementById(j.dataset.jump); if (el) el.scrollIntoView({ behavior: 'smooth' }); }
+  });
+  P.addEventListener('change', function (e) {
+    var t = e.target; if (!t.matches('.sb-chk input')) return;
+    var s = S(t.dataset.id); s.dom = t.checked; if (t.checked && s.streak < 2) s.streak = 2; if (!t.checked) s.streak = 0; save(); paint();
+  });
+  paint();
 };
 
 /* ============ INICIO ============ */
